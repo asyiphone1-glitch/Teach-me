@@ -146,7 +146,7 @@
     if(S) return;
     var m=material(p,ex); if(!m) return;
     var w=screen(); w.classList.add('show'); document.body.style.overflow='hidden';
-    $('ttSub').textContent=(KN[p]||'')+' · '+m.title; cap(''); $('ttTime').textContent='';
+    $('ttSub').textContent=(KN[p]||'')+' · '+m.title; cap(''); try{ $('ttCap').style.direction=''; $('ttCap').style.fontSize=''; }catch(e){} $('ttTime').textContent='';
     state('', 'מתחברת למורה… ⏳');
     try{ speechSynthesis.cancel(); }catch(e){}
     var c=cfg();
@@ -175,7 +175,7 @@
         }
       });
       S.sess=await model.connect();
-    }catch(e){ try{ console.warn('tutor',e); }catch(_){} return fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); }
+    }catch(e){ try{ console.warn('tutor',e); }catch(_){} fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(e); return; }
     if(my!==S||S.closed){ try{ my.sess&&my.sess.close(); }catch(e){} return; }
     /* מיקרופון → המורה (רק כשהמורה לא מדברת) */
     try{
@@ -222,6 +222,11 @@
     var s=S; cleanup(s); S=null;
     state('',t); cap(''); $('ttTime').textContent='';
     var e=$('ttEnd'); if(e){ e.textContent='חזרה'; e.onclick=function(){ close(); }; }
+  }
+  /* 28.11.2026 (אושר): בטלפון של הורים (לא נעול) — הסיבה המדויקת מ-Google מתחת להודעה. הבנות לא רואות. */
+  function whyParent(e){
+    try{ if(window.TM_LOCK) return; var t=[e&&e.code,e&&e.message,e&&e.reason].filter(Boolean).join(' · ')||String(e);
+      cap('🔧 להורים: '+String(t).slice(0,300)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.85rem'; } }catch(_){}
   }
   function cleanup(s){
     if(!s) return; s.closed=true;
