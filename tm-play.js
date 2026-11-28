@@ -349,8 +349,8 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     const pid=lockPid();
     try{
       if(!pid){ navigator.clearAppBadge().catch(()=>{}); return; }
-      const n=(S().srsInfo?S().srsInfo(pid).due:0)||0;
-      if(n>0) navigator.setAppBadge(n).catch(()=>{}); else navigator.clearAppBadge().catch(()=>{});
+      /* 28.11.2026: שאלות שחוזרות הוסרו — אין מספר על האייקון */
+      navigator.clearAppBadge().catch(()=>{});
     }catch(e){}
   }
   setTimeout(badge,5000); setInterval(badge,120000);

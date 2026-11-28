@@ -9791,10 +9791,10 @@ window.TM_LOOK={
     const mis=misGet(pid), inf=srsInfo(pid), inv=myInvites(pid), s=streak(pid);
     w.innerHTML=stBar(pid)+(inv.length?'<button type="button" class="tx-inv" id="txInv">⚔️ '+esc(nm(inv[0].a))+' הזמינה אותך לדו-קרב! לחצי לשחק ←</button>':'')+
       '<div class="tx-row">'+
-      '<button type="button" class="tx-tile" id="txRev">'+(inf.due?'<span class="badge">'+inf.due+'</span>':'')+'<span class="ic">🔁</span>שאלות שחוזרות<small>'+(inf.due?inf.due+' מחכות לך':'אין היום 🎉')+'</small></button>'+
+      /* 28.11.2026: "🔁 שאלות שחוזרות" הוסר לבקשת ההורה — הבנות פחות אוהבות */
       '<button type="button" class="tx-tile" id="txDuel"><span class="ic">⚔️</span>דו-קרב אחיות<small>מי תנצח?</small></button>'+
       '</div>';
-    $('txRev').onclick=openReview; $('txDuel').onclick=openDuel; /* 3.11.2026: הוסרו לבקשת ההורה — תסבירי לינשופי + ההסברים שלי */
+    $('txDuel').onclick=openDuel; /* 3.11.2026: הוסרו לבקשת ההורה — תסבירי לינשופי + ההסברים שלי */
     if($('txInv')) $('txInv').onclick=()=>playDuel(inv[0],'b');
     try{ eveBtn(); }catch(e){}
   }
@@ -13033,7 +13033,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202611282300';
+  const TM_BUILD='202611282330';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
