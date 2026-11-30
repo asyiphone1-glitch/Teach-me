@@ -14,6 +14,7 @@
   var VOICES={Aoede:'אאודה · רכה',Leda:'לדה · צעירה',Kore:'קורה · ברורה',Zephyr:'זפיר · שמחה'};
   var DEF={on:false,kids:[],model:'gemini-2.5-flash-native-audio-preview-12-2025',voice:'Aoede',mins:20};
   var MAX_SESSION=10*60*1000;
+  var AI_AC_KEY='6LcwszouAAAAALUJdH8nKWLvrdLEGrtCXwPcp5qk'; /* Fraud Defense site key (ציבורי) — 30.11.2026 */
   var LS='tm_tcfg', CFG=null;
   try{ CFG=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ CFG=null; }
   function cfg(){ return Object.assign({},DEF,CFG||{}); }
@@ -163,7 +164,8 @@
     try{
       var A=await import('./lib/fb13/firebase-app.js'), AI=await import('./lib/fb13/firebase-ai.js');
       var app=A.getApps().find(function(a){ return a.name==='tm-ai'; })||A.initializeApp(window.TM_FB_CFG,'tm-ai');
-      if(window.TM_APPCHECK_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); AC.initializeAppCheck(app,{provider:new AC.ReCaptchaV3Provider(window.TM_APPCHECK_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){} }
+      /* 30.11.2026: Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
+      if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
       var ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
       var model=AI.getLiveGenerativeModel(ai,{
         model:MODELS[c.model]?c.model:DEF.model,
