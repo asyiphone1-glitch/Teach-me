@@ -165,7 +165,7 @@
       var A=await import('./lib/fb13/firebase-app.js'), AI=await import('./lib/fb13/firebase-ai.js');
       var app=A.getApps().find(function(a){ return a.name==='tm-ai'; })||A.initializeApp(window.TM_FB_CFG,'tm-ai');
       /* 30.11.2026: Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
-      if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
+      if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); window.__tmAcI=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
       var ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
       var model=AI.getLiveGenerativeModel(ai,{
         model:MODELS[c.model]?c.model:DEF.model,
@@ -238,8 +238,12 @@
     X.prototype=W.prototype; ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){ X[k]=W[k]; }); X.__tmWrap=1; window.WebSocket=X;
   }catch(_){} })();
   function whyParent(e){
-    try{ if(window.TM_LOCK) return; setTimeout(function(){ try{ var t=[e&&e.code,e&&e.message,e&&e.reason,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first)].filter(Boolean).join(' · ')||String(e);
-      cap('🔧 להורים: '+String(t).slice(0,500)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.85rem'; } }catch(_){} },400); }catch(_){}
+    try{ if(window.TM_LOCK) return;
+      /* 30.11: בודקים גם אם App Check הצליח להוציא אישור, ואיזו גרסה רצה */
+      var acInfo='ac: none';
+      (window.__tmAcI?import('./lib/fb13/firebase-app-check.js').then(function(AC){ return AC.getToken(window.__tmAcI,false); }).then(function(r){ acInfo='ac: '+(r&&r.error?('ERR '+(r.error.code||'')+' '+(r.error.message||'')).slice(0,220):'token ok'); },function(x){ acInfo='ac: FAIL '+String(x&&(x.code||x.message)||x).slice(0,220); }):Promise.resolve())
+      .then(function(){ try{ var t=[e&&e.code,e&&e.message,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first),acInfo,'build '+(window.TM_BUILD||'?')].filter(Boolean).join(' · ')||String(e);
+      cap('🔧 להורים: '+String(t).slice(0,700)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.8rem'; } }catch(_){} }); }catch(_){}
   }
   function cleanup(s){
     if(!s) return; s.closed=true;
