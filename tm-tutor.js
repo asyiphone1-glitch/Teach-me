@@ -224,9 +224,20 @@
     var e=$('ttEnd'); if(e){ e.textContent='חזרה'; e.onclick=function(){ close(); }; }
   }
   /* 28.11.2026 (אושר): בטלפון של הורים (לא נעול) — הסיבה המדויקת מ-Google מתחת להודעה. הבנות לא רואות. */
+  /* 30.11.2026: הסיבה האמיתית מגיעה בסגירת החיבור מ-Google (close reason) — שומרים אותה בשביל שורת ההורים */
+  var WSLOG={};
+  (function(){ try{ var W=window.WebSocket; if(!W||W.__tmWrap) return;
+    var X=function(u,p){ var ws=p!==undefined?new W(u,p):new W(u);
+      try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={};
+        ws.addEventListener('close',function(ev){ WSLOG.close=ev.code+(ev.reason?' '+ev.reason:''); });
+        ws.addEventListener('message',function(ev){ if(WSLOG.first) return; try{ var d=ev.data; if(typeof d==='string') WSLOG.first=d.slice(0,200); else if(d&&d.text) d.text().then(function(t){ if(!WSLOG.first) WSLOG.first=String(t).slice(0,200); }); }catch(_){} });
+      } }catch(_){}
+      return ws; };
+    X.prototype=W.prototype; ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){ X[k]=W[k]; }); X.__tmWrap=1; window.WebSocket=X;
+  }catch(_){} })();
   function whyParent(e){
-    try{ if(window.TM_LOCK) return; var t=[e&&e.code,e&&e.message,e&&e.reason].filter(Boolean).join(' · ')||String(e);
-      cap('🔧 להורים: '+String(t).slice(0,300)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.85rem'; } }catch(_){}
+    try{ if(window.TM_LOCK) return; setTimeout(function(){ try{ var t=[e&&e.code,e&&e.message,e&&e.reason,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first)].filter(Boolean).join(' · ')||String(e);
+      cap('🔧 להורים: '+String(t).slice(0,500)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.85rem'; } }catch(_){} },400); }catch(_){}
   }
   function cleanup(s){
     if(!s) return; s.closed=true;
