@@ -4397,7 +4397,7 @@ function lpEnd(){
 const SUBJ={math:{n:'חשבון',i:'🧮'},torah:{n:'תורה',i:'📜'},oral:{n:'תושב״ע',i:'📜',k:'תורה'},lit:{n:'ספרות',i:'📚'},eng:{n:'אנגלית',i:'🔤'},hist:{n:'היסטוריה',i:'🏛️'},geo:{n:'גיאוגרפיה',i:'🌍'},sci:{n:'מדעים',i:'🔬'}};
 const EXAMS={
   aviv:[
-    {id:'aviv-math-fractions-1',subj:'math',type:'math',title:'שברים ומספרים מעורבים · השוואת שברים',sub:'לפי דפי החזרה: עמודים 8, 9, 10, 19, 20, 23 והדף ״גדול מ-1 / קטן מ-1״',added:'2026-10-27'},
+    {id:'aviv-math-fractions-1',subj:'math',type:'math',title:'שברים ומספרים מעורבים · השוואת שברים',sub:'לפי דפי החזרה: עמודים 8, 9, 10, 19, 20, 23 והדף ״גדול מ-1 / קטן מ-1״',added:'2026-10-27',archived:true /* 30.11.2026: בארכיון — יש בחינה חדשה בחשבון (16.12). להחזיר מאזור ההורים */},
     {id:'aviv-torah-chesed-1',subj:'torah',type:'core',title:'ביקור חולים, הכנסת אורחים, צדקה, ניחום אבלים · בין אדם לחברו',added:'2026-10-27',archived:true /* 27.11.2026 (אושר): בארכיון לבד — יש בחינת תורה חדשה. להחזיר מאזור ההורים */}
   ],
   roni:[{id:'roni-lit-1',subj:'lit',type:'core',title:'מושגים ספרותיים, המדרש ״רבי טרפון ואמו״ והפיוט ״עת שערי רצון״'}],
@@ -4412,6 +4412,8 @@ EXAMS.roni.push({id:'roni-torah-bereshit-1',subj:'torah',type:'bereshit',title:'
 /* 4.11.2026: בחינה בחשבון לרוני ולהילי ב-12.11 — עוד אין חומר; כשיעלה חומר הוא ייכנס לבחינה הזאת */
 EXAMS.roni.push({id:'roni-math-1112',subj:'math',type:'up',title:'בחינה בחשבון',added:'2026-11-04'});
 EXAMS.hili.push({id:'hili-math-1112',subj:'math',type:'up',title:'בחינה בחשבון',added:'2026-11-04'});
+/* 30.11.2026: בחינה חדשה בחשבון לאביב ב-16.12 — 5 דפי חזרה. הנושאים והתרגילים ב-tm-math2.js (mt:'mix2') */
+EXAMS.aviv.push({id:'aviv-math-mixed-1216',subj:'math',type:'math',mt:'mix2',title:'מספרים מעורבים · חלק של כמות · כפל שבר במספר',sub:'לפי 5 דפי החזרה: חיבור וחיסור מספרים מעורבים, חיסור שבר משלם, חלק של כמות, כפל, בעיות מילוליות',added:'2026-11-30'});
 const LINK_DICT='dictation.html';
 function archGet(){ try{ return JSON.parse(lsGet('rh_archived')||'{}')||{}; }catch(e){ return {}; } }
 function isArch(ex){ const a=archGet(); if(a[ex.id]===1) return true; if(a[ex.id]===0) return false; return !!ex.archived; }
@@ -4549,7 +4551,7 @@ function mExamSummary(e){
   if(b.sprint!=null) parts.push('ספרינט: '+b.sprint);
   if(b.race!=null) parts.push('מרוץ: '+b.race);
   let h='<div class="rp-note">'+(parts.join(' · ')||'עוד אין ציונים')+(st.rev&&st.rev.length?' · '+st.rev.length+' תרגילים ממתינים לחזרה':'')+'</div>';
-  const rows=MT.map(T=>({T,p:(st.pr||{})[T.k]})).filter(x=>x.p&&x.p.n).sort((a,c)=>a.p.ok/a.p.n-c.p.ok/c.p.n);
+  const rows=(window.TM_MTFOR?TM_MTFOR(e):MT).map(T=>({T,p:(st.pr||{})[T.k]})).filter(x=>x.p&&x.p.n).sort((a,c)=>a.p.ok/a.p.n-c.p.ok/c.p.n);
   rows.forEach(x=>{ const pc=Math.round(100*x.p.ok/x.p.n); h+='<div class="rp-note">• '+esc(x.T.n)+': '+pc+'% ('+x.p.n+' תרגילים)'+(x.p.n>=5&&pc<70?' ⚠️':'')+'</div>'; });
   return h;
 }
@@ -7228,6 +7230,16 @@ if(!lsGet('rh_seed_hili_sci_1130')){ if(!DATES['up-hili-sci1']){ DATES['up-hili-
   const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
   if(!('up-hili-sci1' in cur)) await dateSet('up-hili-sci1','2026-11-30');
   lsSet('rh_seed_hili_sci_cloud','1');
+}catch(e){} })();
+/* בחינת החשבון של אביב — יום רביעי 16.12.2026 (במכשיר ובענן) */
+if(!lsGet('rh_seed_aviv_math_1216')){ if(!DATES['aviv-math-mixed-1216']){ DATES['aviv-math-mixed-1216']='2026-12-16'; dSetLocal(DATES); } lsSet('rh_seed_aviv_math_1216','1'); }
+(async function(){ try{
+  if(lsGet('rh_seed_aviv_math1216_cloud')) return;
+  for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+  if(!(typeof DB!=='undefined'&&DB)) return;
+  const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
+  if(!('aviv-math-mixed-1216' in cur)) await dateSet('aviv-math-mixed-1216','2026-12-16');
+  lsSet('rh_seed_aviv_math1216_cloud','1');
 }catch(e){} })();
 /* בחינת התורה של אביב — יום שני 30.11.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
 if(!lsGet('rh_seed_aviv_torah_1130')){ if(!DATES['up-aviv-torah1']){ DATES['up-aviv-torah1']='2026-11-30'; dSetLocal(DATES); } lsSet('rh_seed_aviv_torah_1130','1'); }
@@ -10445,6 +10457,7 @@ const AV_WEEKS=[
 (function(){
   const SK={
     'aviv-math-fractions-1':['aviv-math-fractions-1','אביב','חשבון — שברים'],
+    'aviv-math-mixed-1216':['aviv-math-mixed-1216','אביב','חשבון — מספרים מעורבים'],
     'aviv-torah-chesed-1':['aviv-torah-chesed-1','אביב','תורה — בין אדם לחברו'],
     'roni-lit-1':['roni-lit-1','רוני','ספרות'],
     'hili-torah-bereshit-1':['hili-torah-bereshit-1','הילי','תורה — בראשית'],
@@ -11804,7 +11817,7 @@ button:not(:disabled):active{filter:brightness(.93);}
       if(ex.type==='core'){ L=((typeof TOPIC_RULES==='object'&&TOPIC_RULES[pid])||[]).map(r=>r[0]); const d=(typeof TOPIC_DEFAULT==='object'&&TOPIC_DEFAULT[pid]); if(d&&d!=='כללי'&&!L.includes(d)) L.push(d); }
       else if(ex.type==='bereshit'){ L=[DAYS_TP].concat(bUnits(ex).map(u=>'תורה · '+u.t)); }
       else if(ex.type==='heb'){ L=HT.map(t=>'הבעה · '+t.t).concat(typeof KR!=='undefined'?KR.map(r=>'עברית · '+r.n):[]); }
-      else if(ex.type==='math'){ L=MT.map(T=>'חשבון · '+T.n); }
+      else if(ex.type==='math'){ L=(window.TM_MTFOR?TM_MTFOR(ex):MT).map(T=>'חשבון · '+T.n); }
     }catch(e){}
     try{ if(window.TM_UP) TM_UP.topics(pid,ex.id).forEach(t=>{ if(!L.includes(t)) L.push(t); }); }catch(e){}
     return L;
@@ -11895,7 +11908,7 @@ button:not(:disabled):active{filter:brightness(.93);}
     const sm=S();
     /* חשבון — ישר לתרגול של הנושא (עם דוגמה פתורה בהתחלה) */
     if(ex.type==='math'){
-      const T=MT.find(T=>'חשבון · '+T.n===tp);
+      const T=(window.TM_MTFOR?TM_MTFOR(ex):MT).find(T=>'חשבון · '+T.n===tp);
       sm.close(); PRE_SKIP=1; try{ enterExam(exId); } finally { PRE_SKIP=0; }
       if(T) setTimeout(()=>{ try{ mPractice(T.k); }catch(e){} },60);
       return;
@@ -12010,6 +12023,32 @@ button:not(:disabled):active{filter:brightness(.93);}
   const L=x=>(typeof mL==='function'?mL(x):x), F=(n,d)=>(typeof mF==='function'?mF(n,d):n+'/'+d), MX=(w,n,d)=>(typeof mMX==='function'?mMX(w,n,d):w+' '+n+'/'+d);
   const SY=v=>v<0?'&lt;':(v>0?'&gt;':'=');
   const WE={
+    /* 30.11.2026 — בחינת החשבון של אביב (16.12) */
+    amx(){ const d=ri(5,10), a=ri(Math.ceil(d/2),d-1), c=ri(d-a,d-1), w1=ri(1,4), w2=ri(1,3), s=a+c, r=s-d, g=r?(typeof mGcd==='function'?mGcd(r,d):1):1;
+      return {q:'נחבר '+L(MX(w1,a,d)+' + '+MX(w2,c,d)),steps:[
+        ['מחברים את השלמים',L(w1+' + '+w2+' = '+(w1+w2)),''],
+        ['מחברים את המונים. המכנה נשאר '+d,L(F(a,d)+' + '+F(c,d)+' = '+F(s,d)),''],
+        ['השבר גדול מ-1 או שווה ל-1? מוציאים ממנו שלם!',L(F(s,d)+' = '+(r?MX(1,r,d):'1')),'עוד שלם אחד לשלמים.'],
+        ['התשובה',L((w1+w2+1)+(r?' '+F(r,d):'')+(g>1?' = '+MX(w1+w2+1,r/g,d/g):'')),g>1?'וצמצמנו בסוף.':'']]}; },
+    smx(){ const d=ri(4,9), c=ri(1,d-2), a=ri(c+1,d-1), w2=ri(1,3), w1=w2+ri(1,4);
+      return {q:'נחסר '+L(MX(w1,a,d)+' − '+MX(w2,c,d)),steps:[
+        ['שלם משלם',L(w1+' − '+w2+' = '+(w1-w2)),''],
+        ['שבר משבר. המכנה נשאר '+d,L(F(a,d)+' − '+F(c,d)+' = '+F(a-c,d)),''],
+        ['התשובה',L(MX(w1-w2,a-c,d)),'אם אפשר — מצמצמים.']]}; },
+    wmf(){ const d=ri(3,8), a=ri(1,d-1), W=ri(2,5);
+      return {q:'נחסר '+L(W+' − '+F(a,d)),steps:[
+        ['"שוברים" שלם אחד ל-'+d+' חלקים 🍕',L(W+' = '+MX(W-1,d,d)),''],
+        ['מחסרים את השבר',L(F(d,d)+' − '+F(a,d)+' = '+F(d-a,d)),''],
+        ['התשובה',L(W+' − '+F(a,d)+' = '+MX(W-1,d-a,d)),'בדיקה: מחברים בחזרה ומקבלים '+W+'.']]}; },
+    fof(){ const n=ri(3,9), k=ri(3,12), N=n*k;
+      return {q:'כמה זה '+L(F(1,n))+' מ-'+N+'?',steps:[
+        ['המכנה אומר לכמה לחלק: '+n,'',''],
+        ['כותבים קודם את הכמות',L(N+' : '+n+' = '+k),''],
+        ['בדיקה',L(k+' × '+n+' = '+N),'✔️']]}; },
+    wxf(){ const d=ri(7,15), a=ri(1,3), k=ri(2,Math.floor((d-1)/a));
+      return {q:'נכפול '+L(k+' × '+F(a,d)),steps:[
+        ['כופלים רק את המונה',L(k+' × '+a+' = '+(k*a)),''],
+        ['המכנה נשאר '+d,L(k+' × '+F(a,d)+' = '+F(k*a,d)),'']]}; },
     mix(){ const d=ri(3,8), w=ri(1,4), r=ri(1,d-1), n=w*d+r, wd=w*d;
       return {q:'נהפוך את '+L(F(n,d))+' למספר מעורב',steps:[
         ['כמה פעמים <b>'+d+'</b> נכנס ב-<b>'+n+'</b>?',L(w+' × '+d+' = '+wd),'נכנס <b>'+w+'</b> פעמים — זה מספר השלמים.'],
@@ -13033,7 +13072,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202611302345';
+  const TM_BUILD='202612010030';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -14283,7 +14322,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
 
   /* ======================= 🗺️ מפת זיכרון (מיכל) ======================= */
   const MM={
-    'aviv-math-fractions-1':1,'roni-lit-1':1,
+    'aviv-math-fractions-1':1,'aviv-math-mixed-1216':1,'roni-lit-1':1,
     'aviv-torah-chesed-1':2,'hili-lit-1':2,'hili-torah-bereshit-1':2,'ziv-eng-1':2,'ziv-heb-1':2,
     'roni-torah-bereshit-1':['hili-torah-bereshit-1',2],'ziv-heb-kesher-1':['ziv-heb-1',2]
   };
@@ -14732,6 +14771,19 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
 
   /* ---------- 🎧 סיכום לשמיעה ---------- */
   const AU={
+'aviv-math-mixed-1216':[
+'סיכום לשמיעה: מספרים מעורבים, חלק של כמות, וכפל שבר במספר.',
+'חיבור מספרים מעורבים: מחברים שלמים עם שלמים, ושברים עם שברים. המכנה לא משתנה.',
+'אם אחרי החיבור המונה גדול מהמכנה, או שווה לו, זה שבר שמן. מוציאים ממנו שלם, ומוסיפים אותו לשלמים.',
+'למשל: שלוש ושבע עשיריות, ועוד אחת ושבע עשיריות. שלמים: ארבע. מונים: ארבע עשרה עשיריות. זה שלם ועוד ארבע עשיריות. התשובה: חמש וארבע עשיריות, שזה חמש ושתי חמישיות.',
+'חיסור מספרים מעורבים: שלם משלם, ושבר משבר. ובסוף, אם אפשר, מצמצמים.',
+'חיסור שבר ממספר שלם: שוברים שלם אחד לחתיכות. למשל, שלוש פחות רבע: שלוש זה שתיים וארבעה רבעים. נשארים שתיים ושלושה רבעים.',
+'קיצור דרך: השלם קטן באחד, והשבר הוא מה שחסר עד שלם.',
+'חלק של כמות: המכנה אומר לכמה לחלק. חמישית מארבעים, זה ארבעים לחלק לחמש, שמונה. כותבים קודם את הכמות.',
+'מספר שלם כפול שבר: כופלים רק את המונה. המכנה נשאר. שלוש כפול שתי אחת עשרה, זה שש אחת עשרה.',
+'בבעיות מילוליות מחפשים את המילים: השאר, נשארו, בסך הכול, ביחד. הן אומרות שיש עוד שלב.',
+'בהצלחה במבחן, אביב! את יכולה!'
+],
 'aviv-math-fractions-1':[
 'סיכום לשמיעה: שברים ומספרים מעורבים.',
 'שבר בנוי משני מספרים. המספר למעלה הוא המונה. הוא אומר כמה חלקים לקחנו.',
@@ -15292,7 +15344,7 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
   const locked=()=>{ try{ return !!localStorage.getItem('tm_lock'); }catch(e){ return false; } };
 
   /* ---------------- 🟠 חסר חומר ---------------- */
-  const HAS={'aviv-math-fractions-1':1,'aviv-torah-chesed-1':1,'hili-lit-1':1,'hili-torah-bereshit-1':1,'roni-lit-1':1,'roni-torah-bereshit-1':1,'ziv-eng-1':1,'ziv-heb-1':1,'ziv-heb-kesher-1':1};
+  const HAS={'aviv-math-fractions-1':1,'aviv-math-mixed-1216':1,'aviv-torah-chesed-1':1,'hili-lit-1':1,'hili-torah-bereshit-1':1,'roni-lit-1':1,'roni-torah-bereshit-1':1,'ziv-eng-1':1,'ziv-heb-1':1,'ziv-heb-kesher-1':1};
   function hasMat(pid,x){
     if(!x||!x.id||HAS[x.id]) return true;
     try{ if(window.TM_READY&&TM_READY.pct(pid,x)!=null) return true; }catch(e){}
@@ -17265,12 +17317,12 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
           hint:'איזה מספר כפול '+a+' נותן '+c+'?'}; }};
       const _to=mTopicOf; mTopicOf=function(t){ return (t==='kMul'||t==='kDiv')?'kefel':_to(t); };
       const _mb=mBuild; mBuild=function(spec){ const it=_mb(spec); if(spec&&(spec.t==='kMul'||spec.t==='kDiv')) it.tp='חשבון · ✖️ לוח הכפל'; return it; };
-      const fracTy=MT.flatMap(T=>T.ty);
       const mixKF=function(){
         const seen=new Set(), rv=[], items=[];
         MS.st.rev.slice(0,3).forEach(r=>{ const it=mBuild(r.s); it._rv=1; rv.push(it); seen.add(JSON.stringify(r.s)); });
         for(let k=0;k<10;k++) items.push(mMakeUnique(k<7?'kMul':'kDiv',seen));
-        for(let k=0;k<10;k++) items.push(mMakeUnique(k<4?(k%2?'addDiff':'addMult'):mpick(fracTy),seen));
+        const fracTy=MT.flatMap(T=>T.ty), oldSet=MT.some(T=>T.k==='add');
+        for(let k=0;k<10;k++) items.push(mMakeUnique(oldSet&&k<4?(k%2?'addDiff':'addMult'):mpick(fracTy),seen));
         const all=rv.concat(shuffleArr(items)).slice(0,20);
         mSeq({title:'✖️ כפל ושברים',items:all,mode:'practice',game:'m_pr',back:mPracticeList,onEnd:r=>mPracticeEnd(r,mixKF,'כפל ושברים')});
       };
@@ -17503,6 +17555,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
   document.head.appendChild(st);
 })();
 </script>
+<script src="tm-math2.js"></script>
 <script src="tm-play.js"></script>
 <script src="tm-book.js"></script>
 <script src="tm-errs.js"></script>
