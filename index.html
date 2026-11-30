@@ -9801,7 +9801,8 @@ window.TM_LOOK={
     const grid=hbx.querySelector('.hub-grid');
     if(!w){ w=document.createElement('div'); w.id='txTiles'; const before=hbx.querySelector('.wk-hub')||grid; if(before) before.before(w); else hbx.appendChild(w); }
     const mis=misGet(pid), inf=srsInfo(pid), inv=myInvites(pid), s=streak(pid);
-    w.innerHTML=stBar(pid)+(inv.length?'<button type="button" class="tx-inv" id="txInv">⚔️ '+esc(nm(inv[0].a))+' הזמינה אותך לדו-קרב! לחצי לשחק ←</button>':'')+
+    /* 1.12.2026: כרטיס הרצף (🔥⭐🛡️🌴 + "היום: X מתוך 5 שאלות") הוסר לבקשת ההורה. stBar נשאר בקוד */
+    w.innerHTML=(inv.length?'<button type="button" class="tx-inv" id="txInv">⚔️ '+esc(nm(inv[0].a))+' הזמינה אותך לדו-קרב! לחצי לשחק ←</button>':'')+
       '<div class="tx-row">'+
       /* 28.11.2026: "🔁 שאלות שחוזרות" הוסר לבקשת ההורה — הבנות פחות אוהבות */
       '<button type="button" class="tx-tile" id="txDuel"><span class="ic">⚔️</span>דו-קרב אחיות<small>מי תנצח?</small></button>'+
@@ -9819,7 +9820,7 @@ window.TM_LOOK={
   function memCard(){
     if(!PROFILE) return; const pid=PROFILE.id, now=Date.now();
     if(ov.classList.contains('show')) return;
-    try{ if(stPop(pid)) return; }catch(e){}
+    /* 1.12.2026: בלי הודעות "הרצף נשבר"/"המגן שמר" — כרטיס הרצף הוסר */
     const kS='tm_mc_seen_'+pid, kC='tm_mc_card_'+pid, kA='tm_mc_asked_'+pid;
     const seen=+(lsg(kS)||0); lss(kS,String(now));
     /* ☀️ שאלת בוקר: הכרטיס מאתמול (או לפני), פעם אחת ביום, מ-05:00 */
@@ -10221,6 +10222,8 @@ const AV_WEEKS=[
 
   /* ---------- כרטיס במסך המקצועות ---------- */
   function tile(){
+    /* 1.12.2026: "📖 משנה ליום" הוסר לבקשת ההורה. הקוד נשאר — להחזיר רק באישור */
+    { const o=$('avTile'); if(o) o.remove(); return; }
     if(!PROFILE) return; const hbx=$('hubBox'); if(!hbx) return;
     let w=$('avTile');
     if(!w){ w=document.createElement('div'); w.id='avTile'; const anchor=$('txTiles'); if(anchor) anchor.after(w); else { const g=hbx.querySelector('.hub-grid'); if(g) g.before(w); else hbx.appendChild(w); } }
@@ -13072,7 +13075,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612010035';
+  const TM_BUILD='202612010100';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
