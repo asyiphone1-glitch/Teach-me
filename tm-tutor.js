@@ -241,7 +241,7 @@
     try{ if(window.TM_LOCK) return;
       /* 30.11: בודקים גם אם App Check הצליח להוציא אישור, ואיזו גרסה רצה */
       var acInfo='ac: none';
-      (window.__tmAcI?import('./lib/fb13/firebase-app-check.js').then(function(AC){ return AC.getToken(window.__tmAcI,false); }).then(function(r){ acInfo='ac: '+(r&&r.error?('ERR '+(r.error.code||'')+' '+(r.error.message||'')).slice(0,220):'token ok'); },function(x){ acInfo='ac: FAIL '+String(x&&(x.code||x.message)||x).slice(0,220); }):Promise.resolve())
+      (window.__tmAcI?import('./lib/fb13/firebase-app-check.js').then(function(AC){ return AC.getToken(window.__tmAcI,false); }).then(function(r){ acInfo='ac: '+(r&&r.error?('ERR '+(r.error.code||'')+' '+(r.error.message||'')).slice(0,220):'token ok'); },function(x){ acInfo='ac: FAIL '+String(x&&((x.code||'')+' '+(x.message||''))||x).slice(0,260); }):Promise.resolve())
       .then(function(){ try{ var t=[e&&e.code,e&&e.message,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first),acInfo,'build '+(window.TM_BUILD||'?')].filter(Boolean).join(' · ')||String(e);
       cap('🔧 להורים: '+String(t).slice(0,700)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.8rem'; } }catch(_){} }); }catch(_){}
   }
