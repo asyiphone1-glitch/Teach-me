@@ -1,5 +1,8 @@
 /* teach-me — 🎓 המורה שלי (18.11.2026, אושר ע״י ההורה: "מקבל את כל ההמלצות")
-   שיחה קולית עם מורה אישית שמכירה רק את החומר של הבחינה. Gemini Live דרך Firebase AI Logic (בלי שרת שלנו).
+   1.12.2026 (אושר): "תור-תור" במקום Gemini Live — השיחה החיה לא שולחת App Check מהדפדפן ולכן נחסמת.
+   עכשיו: הילדה מדברת → הקלטה (WAV) → Gemini רגיל (שומע את הקול, מחזיר {heard,say}) → קול: Gemini TTS / הילה / הטלפון.
+   + 🧠 זיכרון בין שיעורים (נושאים חלשים, טעויות פתוחות, סיכומי השיחות הקודמות) + 📚 חומר מלא (40,000 תווים, כל השאלות).
+   שיחה קולית עם מורה אישית שמכירה רק את החומר של הבחינה. Firebase AI Logic + App Check (בלי שרת שלנו).
    - כפתור אחד במסך החומר של הבחינה ("🎓 לדבר עם המורה"), רק לבנות שההורים סימנו באזור ההורים (גרסת ניסיון).
    - המורה מדברת בגובה עיניים, שואלת שאלות, לא נותנת תשובה מיד. מדברת רק על החומר.
    - לא נשמרות הקלטות. נשמר רק תמליל קצר (tutor/<תאריך>_<שעה>_<ילדה>) שההורים רואים באזור ההורים. נמחק אחרי 30 יום.
@@ -10,14 +13,16 @@
   if(window.__tmTutor) return; window.__tmTutor=1;
   var KN={aviv:'אביב',roni:'רוני',hili:'הילי',ziv:'זיו'};
   var AGE={aviv:'בת 10, כיתה ה׳',roni:'בת 12, כיתה ו׳',hili:'בת 12, כיתה ו׳',ziv:'בת 13, כיתה ח׳'};
-  var MODELS={'gemini-2.5-flash-native-audio-preview-12-2025':'Gemini 2.5 (יציב)','gemini-3.1-flash-live-preview':'Gemini 3.1 (חדש)'};
-  var VOICES={Aoede:'אאודה · רכה',Leda:'לדה · צעירה',Kore:'קורה · ברורה',Zephyr:'זפיר · שמחה'};
-  var DEF={on:false,kids:[],model:'gemini-2.5-flash-native-audio-preview-12-2025',voice:'Aoede',mins:20};
+  var MODELS={'gemini-3.8-flash':'Gemini 3.8 Flash (מומלץ)','gemini-3.5-flash-lite':'Gemini 3.5 Flash Lite (מהיר)'};
+  var MODEL_ALT={'gemini-3.8-flash':'gemini-3.5-flash-lite','gemini-3.5-flash-lite':'gemini-3.8-flash'};
+  var VOICES={Aoede:'Gemini · אאודה (רכה)',Leda:'Gemini · לדה (צעירה)',Kore:'Gemini · קורה (ברורה)',Zephyr:'Gemini · זפיר (שמחה)',hila:'הילה (Azure) / קול הטלפון'};
+  var TTS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts'];
+  var DEF={on:false,kids:[],model:'gemini-3.8-flash',voice:'Aoede',mins:20};
   var MAX_SESSION=10*60*1000;
   var AI_AC_KEY='6LcwszouAAAAALUJdH8nKWLvrdLEGrtCXwPcp5qk'; /* Fraud Defense site key (ציבורי) — 30.11.2026 */
   var LS='tm_tcfg', CFG=null;
   try{ CFG=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ CFG=null; }
-  function cfg(){ return Object.assign({},DEF,CFG||{}); }
+  function cfg(){ var c=Object.assign({},DEF,CFG||{}); if(!MODELS[c.model]) c.model=DEF.model; if(!VOICES[c.voice]) c.voice=DEF.voice; return c; }
   function db(){ try{ return (typeof DB!=='undefined'&&DB)?DB:null; }catch(e){ return null; } }
   function pid(){ try{ return (typeof PROFILE!=='undefined'&&PROFILE)?PROFILE.id:null; }catch(e){ return null; } }
   function exam(){ try{ return (typeof CUR_EXAM!=='undefined'&&CUR_EXAM)?CUR_EXAM:null; }catch(e){ return null; } }
@@ -45,18 +50,18 @@
     var out=[], qs=[];
     B.forEach(function(r){ ((r.mat&&r.mat.topics)||[]).forEach(function(t){
       out.push('## '+t.t+'\n'+String(t.ex||'')+(t.tip?'\nטריק לזכור: '+t.tip:''));
-      (t.q||[]).slice(0,3).forEach(function(q){ if(q&&q.o&&q.o[q.a]!=null) qs.push('- '+q.q+' → '+q.o[q.a]); });
+      (t.q||[]).forEach(function(q){ if(q&&q.o&&q.o[q.a]!=null) qs.push('- '+q.q+' → '+q.o[q.a]); });
     }); });
     if(!out.length){
       var au=null; try{ au=window.TM_AU&&TM_AU[ex.id]; }catch(e){}
       if(Array.isArray(au)&&au.length) out.push(au.join('\n'));
     }
     if(!out.length) return null;
-    var txt=out.join('\n\n'); if(txt.length>14000) txt=txt.slice(0,14000);
-    var qt=qs.join('\n'); if(qt.length>5000) qt=qt.slice(0,5000);
+    var txt=out.join('\n\n'); if(txt.length>40000) txt=txt.slice(0,40000);
+    var qt=qs.join('\n'); if(qt.length>15000) qt=qt.slice(0,15000);
     return {txt:txt,qs:qt,title:(ex.title||(B[0]&&B[0].mat&&B[0].mat.title)||'')};
   }
-  function allowed(p){ var c=cfg(); return !!(c.on&&p&&Array.isArray(c.kids)&&c.kids.indexOf(p)>=0&&window.TM_FB_CFG&&window.isSecureContext!==false&&navigator.mediaDevices); }
+  function allowed(p){ var c=cfg(); return !!(c.on&&p&&Array.isArray(c.kids)&&c.kids.indexOf(p)>=0&&window.TM_FB_CFG&&window.isSecureContext!==false&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia); }
 
   /* ---------- הכפתור במסך החומר ---------- */
   function paintBtn(){
@@ -73,7 +78,7 @@
   var pt=0; new MutationObserver(function(){ if(pt) return; pt=setTimeout(function(){ pt=0; try{ paintBtn(); }catch(e){} },150); }).observe(document.documentElement,{childList:true,subtree:true});
 
   /* ---------- הוראות למורה ---------- */
-  function sysPrompt(p,m){
+  function sysPrompt(p,m,mem){
     var n=KN[p]||'';
     return [
       'את מורה פרטית חמה וסבלנית בשם "המורה". את מדברת רק בעברית, תמיד בעברית ישראלית טבעית, גם אם שומעים מילה בשפה אחרת.',
@@ -85,7 +90,10 @@
       'גבולות: מדברים רק על החומר של הבחינה ועל לימודים. אם היא שואלת על משהו אחר — עונים במשפט אחד בעדינות ומחזירים לחומר. לא שואלים פרטים אישיים (כתובת, טלפון, בית ספר, חברים). לא מבטיחים דברים ולא מדברים על נושאים לא מתאימים לילדות.',
       'אם היא נשמעת עצובה, לחוצה מאוד או מספרת על משהו שמדאיג — עונים בחום במשפט אחד ואומרים לה שכדאי לספר לאבא או לאמא עכשיו.',
       'אל תמציאי עובדות שלא נמצאות בחומר. אם לא בטוחה — תגידי שכדאי לבדוק בחוברת או לשאול את המורה בכיתה.',
-      'פתיחה: תגידי "היי '+n+'!" ומשפט אחד על הנושא, ותשאלי במה היא רוצה להתחיל או מה הכי קשה לה.',
+      'פתיחה: תגידי "היי '+n+'!" ומשפט אחד על הנושא. אם יש זיכרון משיעורים קודמים — תמשיכי משם (למשל "בפעם הקודמת עבדנו על… בואי נבדוק אם זה נשאר"). אחרת — תשאלי במה היא רוצה להתחיל או מה הכי קשה לה.',
+      'השיחה מתנהלת בתורות: את מקבלת הקלטה של מה שהיא אמרה (או הודעה בסוגריים מהאפליקציה). אם ההקלטה שקטה או לא ברורה — תבקשי בעדינות שתגיד שוב.',
+      'פורמט התשובה — תמיד JSON בלבד, בלי שום טקסט מסביב: {"heard":"מה שהיא אמרה, מילה במילה, בעברית (ריק אם לא היה דיבור)","say":"מה שאת אומרת לה עכשיו"}. ב-say: בלי אימוג׳ים, בלי כוכביות, בלי רשימות — רק טקסט שמקריאים בקול. מספרים ושברים כתובים במילים (למשל "שלושה רבעים").',
+      mem?'\n=== זיכרון: מה שידוע על '+n+' (לשימוש שלך, לא להקריא כרשימה) ===\n'+mem:'',
       '',
       '=== החומר לבחינה (זה כל מה שמלמדים) ===',
       m.txt,
@@ -108,11 +116,11 @@
     var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
     w=document.createElement('div'); w.id='tmTutor'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','המורה שלי');
     w.innerHTML='<div><div class="tt-h">🎓 המורה שלי</div><div class="tt-s" id="ttSub"></div></div>'+
-      '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-o" id="ttOrb" aria-label="נגיעה = אני רוצה לדבר">👩‍🏫</button><div class="tt-st" id="ttSt"></div><div class="tt-cap" id="ttCap"></div></div>'+
+      '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-o" id="ttOrb" aria-label="נגיעה = רגע / סיימתי לדבר">👩‍🏫</button><div class="tt-st" id="ttSt"></div><div class="tt-cap" id="ttCap"></div></div>'+
       '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-end" id="ttEnd">סיימתי ✋</button><div class="tt-t" id="ttTime"></div></div>';
     document.body.appendChild(w);
     $('ttEnd').onclick=function(){ stop('end'); };
-    $('ttOrb').onclick=function(){ if(S&&S.playing) cutPlayback(true); };
+    $('ttOrb').onclick=orbTap;
     return w;
   }
   function state(cls,txt){ var w=$('tmTutor'); if(!w) return; w.classList.remove('talk','listen'); if(cls) w.classList.add(cls); $('ttSt').textContent=txt||''; }
@@ -126,21 +134,168 @@
     },function(){ return 0; });
   }
 
-  /* ---------- קול: מיקרופון 16kHz החוצה, 24kHz פנימה ---------- */
-  var WORKLET="class P extends AudioWorkletProcessor{constructor(o){super();this.t=o.processorOptions.t;this.r=sampleRate;this.b=[];}process(i){var x=i[0];if(x&&x[0]&&x[0].length){var d=x[0],n=Math.round(d.length*this.t/this.r),q=d.length/n,o=new Int16Array(n);for(var k=0;k<n;k++){var s=Math.max(-1,Math.min(1,d[Math.floor(k*q)]));o[k]=s<0?s*32768:s*32767;}this.port.postMessage(o);}return true;}}registerProcessor('tm-mic',P);";
-  function b64(u8){ var s='',i,C=0x8000; for(i=0;i<u8.length;i+=C) s+=String.fromCharCode.apply(null,u8.subarray(i,i+C)); return btoa(s); }
-  function cutPlayback(byKid){
-    if(!S) return;
-    S.srcs.forEach(function(x){ try{ x.stop(); }catch(e){} }); S.srcs=[]; S.next=0; S.playing=false;
-    if(byKid){ S.skipTurn=true; state('listen','אני מקשיבה לך… 👂'); }
+  /* ---------- 🧠 זיכרון בין שיעורים (1.12.2026, אושר) ---------- */
+  var LVN=['עוד לא תרגלה','ניסתה, עוד לא יודעת','יודעת','שולטת'];
+  function tpName(t){ return String(t||'').replace(/^(תורה|הבעה|חשבון|עברית|תושב״ע) · /,''); }
+  function memory(p,ex){
+    var L=[];
+    try{ var M=window.TM_MAP&&TM_MAP.mastery(p,ex);
+      if(M&&M.rows&&M.rows.length){
+        var weak=M.rows.filter(function(r){ return r.lv<2; }).map(function(r){ return tpName(r.t)+' ('+LVN[r.lv]+')'; });
+        var good=M.rows.filter(function(r){ return r.lv>=2; }).map(function(r){ return tpName(r.t); });
+        if(weak.length) L.push('נושאים שעוד צריך לחזק: '+weak.slice(0,12).join('; '));
+        if(good.length) L.push('נושאים שהיא כבר יודעת: '+good.slice(0,12).join('; '));
+      } }catch(e){}
+    try{ var E=((window.TM_ERRS&&TM_ERRS.collect(p))||[]).filter(function(r){ return r.ex===ex.id&&!r.fixed; }).sort(function(a,b){ return b.bad-a.bad; }).slice(0,8);
+      if(E.length) L.push('טעויות שעוד לא תוקנו (כדאי לחזור עליהן בעדינות):\n'+E.map(function(r){ return '- '+r.q+' → נכון: '+r.right+(r.wr&&r.wr.length?' (היא ענתה: '+r.wr[0]+')':''); }).join('\n'));
+    }catch(e){}
+    return L;
   }
-  function playPcm(b64s){
-    var ctx=S.ctx, bin=atob(b64s), n=bin.length>>1, buf=ctx.createBuffer(1,n,24000), ch=buf.getChannelData(0);
-    for(var i=0;i<n;i++){ var v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8); if(v>=32768) v-=65536; ch[i]=v/32768; }
-    var src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination);
-    S.srcs.push(src); S.playing=true; state('talk','המורה מדברת… (נגיעה בעיגול = רגע!)');
-    src.onended=function(){ if(!S) return; S.srcs=S.srcs.filter(function(x){ return x!==src; }); if(!S.srcs.length){ clearTimeout(S.quiet); S.quiet=setTimeout(function(){ if(S&&!S.srcs.length){ S.playing=false; state('listen','אני מקשיבה לך… 👂'); } },350); } };
-    S.next=Math.max(ctx.currentTime+0.03,S.next||0); src.start(S.next); S.next+=buf.duration;
+  function pastSums(p,ex){
+    var d=db(); if(!d) return Promise.resolve([]);
+    return d.collection('tutor').since(dayKey(Date.now()-30*864e5)).get().then(function(s){
+      return s.docs.map(function(x){ return x.data()||{}; }).filter(function(v){ return v.pid===p&&v.ex===ex.id&&v.sum; })
+        .sort(function(a,b){ return (a.at||0)-(b.at||0); }).slice(-3)
+        .map(function(v){ var t=new Date(v.at||0); return '- שיעור ב-'+t.getDate()+'.'+(t.getMonth()+1)+': '+v.sum; });
+    },function(){ return []; });
+  }
+
+  /* ---------- קול: מיקרופון 16kHz (WAV) החוצה, קול המורה פנימה ---------- */
+  var WORKLET="class P extends AudioWorkletProcessor{constructor(o){super();this.t=o.processorOptions.t;this.r=sampleRate;}process(i){var x=i[0];if(x&&x[0]&&x[0].length){var d=x[0],n=Math.round(d.length*this.t/this.r),q=d.length/n,o=new Int16Array(n);for(var k=0;k<n;k++){var s=Math.max(-1,Math.min(1,d[Math.floor(k*q)]));o[k]=s<0?s*32768:s*32767;}this.port.postMessage(o);}return true;}}registerProcessor('tm-mic',P);";
+  var RATE=16000, SPEAK_RMS=900, END_SIL=1300, MAX_TALK=25000, WAIT_TALK=12000;
+  function b64(u8){ var s='',i,C=0x8000; for(i=0;i<u8.length;i+=C) s+=String.fromCharCode.apply(null,u8.subarray(i,i+C)); return btoa(s); }
+  function wav(chunks){
+    var n=0; chunks.forEach(function(c){ n+=c.length; });
+    var buf=new ArrayBuffer(44+n*2), v=new DataView(buf), o=0;
+    function str(t){ for(var i=0;i<t.length;i++) v.setUint8(o++,t.charCodeAt(i)); }
+    str('RIFF'); v.setUint32(o,36+n*2,true); o+=4; str('WAVE'); str('fmt '); v.setUint32(o,16,true); o+=4; v.setUint16(o,1,true); o+=2; v.setUint16(o,1,true); o+=2;
+    v.setUint32(o,RATE,true); o+=4; v.setUint32(o,RATE*2,true); o+=4; v.setUint16(o,2,true); o+=2; v.setUint16(o,16,true); o+=2; str('data'); v.setUint32(o,n*2,true); o+=4;
+    chunks.forEach(function(c){ for(var i=0;i<c.length;i++){ v.setInt16(o,c[i],true); o+=2; } });
+    return new Uint8Array(buf);
+  }
+  function rms(c){ var s=0; for(var i=0;i<c.length;i++) s+=c[i]*c[i]; return Math.sqrt(s/Math.max(1,c.length)); }
+
+  /* ---------- מקשיבים לה ---------- */
+  function listen(){
+    if(!S||S.closed||S.busy) return;
+    S.mode='listen'; S.chunks=[]; S.pre=[]; S.heard=false; S.lastLoud=0; S.recT0=Date.now();
+    state('listen','אני מקשיבה לך… 👂 (דברי, ואז שקט קטן)');
+  }
+  function onMic(c){
+    if(!S||S.closed||S.mode!=='listen') return;
+    var now=Date.now(), loud=rms(c)>SPEAK_RMS;
+    if(!S.heard){
+      S.pre.push(c); if(S.pre.length>8) S.pre.shift();
+      if(loud){ S.heard=true; S.lastLoud=now; S.talkT0=now; S.chunks=S.pre.slice(); state('listen','שומעת… 👂'); }
+      else if(now-S.recT0>WAIT_TALK){ S.mode='wait'; state('','נגיעה בעיגול כשאת רוצה לדבר 👆'); }
+      return;
+    }
+    S.chunks.push(c); if(loud) S.lastLoud=now;
+    if(now-S.lastLoud>END_SIL||now-S.talkT0>MAX_TALK) finishTalk();
+  }
+  function finishTalk(){
+    if(!S||S.mode!=='listen') return;
+    var ch=S.chunks; S.mode='think'; S.chunks=[];
+    if(!S.heard||!ch.length){ listen(); return; }
+    turn({inlineData:{mimeType:'audio/wav',data:b64(wav(ch))}});
+  }
+
+  /* ---------- Gemini: תור אחד ---------- */
+  async function gen(model,req,noThink){
+    var m=S.AI.getGenerativeModel(S.ai,{model:model,systemInstruction:S.sys,
+      generationConfig:Object.assign({responseMimeType:'application/json',temperature:0.7,maxOutputTokens:600},noThink?{}:{thinkingConfig:{thinkingLevel:'MINIMAL'}})});
+    return m.generateContent(req);
+  }
+  async function ask(parts){
+    var c=cfg(), first=c.model, list=[first,MODEL_ALT[first]], last=null;
+    var req={contents:S.hist.concat([{role:'user',parts:parts}])};
+    for(var i=0;i<list.length;i++){
+      for(var nt=0;nt<2;nt++){
+        try{ var r=await gen(list[i],req,nt===1); return r.response; }
+        catch(e){ last=e; if(!/thinking|400/i.test(String(e&&e.message))) break; }
+      }
+    }
+    throw last;
+  }
+  function parse(t){
+    t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
+    try{ var j=JSON.parse(t); return {heard:String(j.heard||'').trim(),say:String(j.say||'').trim()}; }catch(e){}
+    var m=t.match(/"say"\s*:\s*"([\s\S]*?)"\s*[,}]/); if(m) return {heard:'',say:m[1].replace(/\\n/g,' ').replace(/\\"/g,'"')};
+    return {heard:'',say:t.replace(/[{}"]/g,'').slice(0,600)};
+  }
+  async function turn(part){
+    var my=S; if(!my||my.closed) return;
+    my.busy=true; my.mode='think'; state('','המורה חושבת… 💭'); cap('');
+    var parts=[part];
+    if(my.wrapNow&&!my.wrapSent){ my.wrapSent=true; parts.push({text:'(הודעה מהאפליקציה: נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)'}); }
+    var res=null;
+    try{ res=await ask(parts); }catch(e){ if(my!==S||my.closed) return; my.busy=false; try{ console.warn('tutor ask',e); }catch(_){}
+      my.errs=(my.errs||0)+1;
+      if(my.errs>=2||!my.t0){ fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(e); return; }
+      state('','משהו השתבש לרגע. נגיעה בעיגול ונסי שוב 🙏'); my.mode='wait'; return; }
+    if(my!==S||my.closed) return;
+    my.errs=0;
+    var txt=''; try{ txt=res.text(); }catch(e){ txt=''; }
+    var o=parse(txt);
+    if(!o.say) o.say='סליחה, לא הבנתי. את יכולה להגיד שוב?';
+    var kidSaid=part.text?part.text:(o.heard||'(לא ברור)');
+    if(part.inlineData&&o.heard) my.lines.push({w:'k',s:o.heard.slice(0,400)});
+    my.lines.push({w:'t',s:o.say.slice(0,600)});
+    my.hist.push({role:'user',parts:[{text:kidSaid}]});
+    my.hist.push({role:'model',parts:[{text:JSON.stringify({heard:o.heard,say:o.say})}]});
+    if(my.hist.length>60) my.hist=my.hist.slice(-60);
+    if(!my.t0){ my.t0=Date.now(); my.tick=setInterval(tick,1000); }
+    await speak(o.say);
+    if(my!==S||my.closed) return;
+    my.busy=false;
+    if(my.timeUp){ stop('time'); return; }
+    listen();
+  }
+
+  /* ---------- המורה מדברת ---------- */
+  function stopVoice(){
+    if(!S) return;
+    try{ S.src&&S.src.stop(); }catch(e){} S.src=null;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    if(S.vDone){ var f=S.vDone; S.vDone=null; f(); }
+  }
+  async function ttsGemini(text){
+    var c=cfg(); if(c.voice==='hila'||S.ttsOff) return null;
+    for(var i=0;i<TTS.length;i++){
+      try{
+        var m=S.AI.getGenerativeModel(S.ai,{model:TTS[i],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c.voice}}}}});
+        var r=await m.generateContent('Read this aloud in natural Israeli Hebrew, in a warm, calm, encouraging teacher voice speaking to a girl: '+text);
+        var P=(r.response.inlineDataParts&&r.response.inlineDataParts())||[];
+        var d=P[0]&&P[0].inlineData; if(d&&d.data) return d;
+      }catch(e){ try{ console.warn('tutor tts',TTS[i],e); }catch(_){} }
+    }
+    S.ttsOff=true; return null;
+  }
+  function speak(text){
+    var my=S;
+    return new Promise(async function(done){
+      var fin=function(){ if(my.vDone===fin) my.vDone=null; clearTimeout(my.vTo); done(); };
+      my.vDone=fin; state('talk','המורה מדברת… (נגיעה בעיגול = רגע!)'); cap(text);
+      var d=null; try{ d=await ttsGemini(text); }catch(e){ d=null; }
+      if(my!==S||my.closed||my.vDone!==fin){ return fin(); }
+      if(d){
+        try{
+          var rate=+((/rate=(\d+)/.exec(d.mimeType||'')||[])[1])||24000;
+          var bin=atob(d.data), n=bin.length>>1, ctx=my.ctx, buf=ctx.createBuffer(1,n,rate), ch=buf.getChannelData(0);
+          for(var i=0;i<n;i++){ var v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8); if(v>=32768) v-=65536; ch[i]=v/32768; }
+          if(ctx.state==='suspended') await ctx.resume();
+          var src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); my.src=src;
+          src.onended=function(){ if(my.src===src) my.src=null; fin(); };
+          src.start(); my.vTo=setTimeout(fin,buf.duration*1000+4000); return;
+        }catch(e){ try{ console.warn('tutor play',e); }catch(_){} }
+      }
+      /* בלי Gemini TTS: הילה (Azure, אם הוגדרה) או הקול של הטלפון */
+      try{
+        var u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1;
+        u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
+        my.vTo=setTimeout(fin,Math.min(60000,text.length*110+6000));
+      }catch(e){ fin(); }
+    });
   }
 
   async function open(p,ex){
@@ -149,9 +304,10 @@
     var w=screen(); w.classList.add('show'); document.body.style.overflow='hidden';
     $('ttSub').textContent=(KN[p]||'')+' · '+m.title; cap(''); try{ $('ttCap').style.direction=''; $('ttCap').style.fontSize=''; }catch(e){} $('ttTime').textContent='';
     state('', 'מתחברת למורה… ⏳');
-    try{ speechSynthesis.cancel(); }catch(e){}
+    var e0=$('ttEnd'); if(e0){ e0.textContent='סיימתי ✋'; e0.onclick=function(){ stop('end'); }; }
+    try{ speechSynthesis.cancel(); var wu=new SpeechSynthesisUtterance(' '); wu.volume=0; speechSynthesis.speak(wu); }catch(e){}
     var c=cfg();
-    S={p:p,ex:ex,m:m,t0:0,lines:[],srcs:[],next:0,playing:false,closed:false,kidBuf:'',tBuf:''};
+    S={p:p,ex:ex,m:m,t0:0,lines:[],hist:[],mode:'',busy:false,closed:false};
     var my=S;
     /* חייב לקרות מיד בתוך הנגיעה (אייפון) */
     try{ S.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(S.ctx.state==='suspended') await S.ctx.resume(); }catch(e){ return fail('בטלפון הזה אי אפשר לדבר עם המורה 😕'); }
@@ -164,63 +320,38 @@
     try{
       var A=await import('./lib/fb13/firebase-app.js'), AI=await import('./lib/fb13/firebase-ai.js');
       var app=A.getApps().find(function(a){ return a.name==='tm-ai'; })||A.initializeApp(window.TM_FB_CFG,'tm-ai');
-      /* 30.11.2026: Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
+      /* Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
       if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); window.__tmAcI=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
-      /* 1.12 (ניסיון 1, אושר): Firebase לא מצרפת App Check לשיחה החיה — מביאים את האישור מראש ומצרפים לכתובת */
-      window.__tmAcTok=null; if(window.__tmAcI){ try{ var AC2=await import('./lib/fb13/firebase-app-check.js'); var tk=await AC2.getToken(window.__tmAcI,false); if(tk&&tk.token&&!tk.error) window.__tmAcTok=tk.token; }catch(e){} }
-      var ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
-      var model=AI.getLiveGenerativeModel(ai,{
-        model:MODELS[c.model]?c.model:DEF.model,
-        systemInstruction:sysPrompt(p,m),
-        generationConfig:{
-          responseModalities:[AI.ResponseModality.AUDIO],
-          speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:VOICES[c.voice]?c.voice:DEF.voice}}},
-          inputAudioTranscription:{}, outputAudioTranscription:{}
-        }
-      });
-      S.sess=await model.connect();
+      S.AI=AI; S.ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
+      var mem=memory(p,ex), past=await pastSums(p,ex);
+      if(past.length) mem.push('סיכומי השיעורים הקודמים איתך:\n'+past.join('\n'));
+      S.sys=sysPrompt(p,m,mem.join('\n'));
     }catch(e){ try{ console.warn('tutor',e); }catch(_){} fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(e); return; }
-    if(my!==S||S.closed){ try{ my.sess&&my.sess.close(); }catch(e){} return; }
-    /* מיקרופון → המורה (רק כשהמורה לא מדברת) */
+    if(my!==S||S.closed) return;
     try{
       var url=URL.createObjectURL(new Blob([WORKLET],{type:'application/javascript'}));
       await S.ctx.audioWorklet.addModule(url);
       S.srcNode=S.ctx.createMediaStreamSource(S.stream);
-      S.node=new AudioWorkletNode(S.ctx,'tm-mic',{processorOptions:{t:16000}});
-      S.node.port.onmessage=function(ev){ if(!S||S.closed||S.playing) return; try{ S.sess.sendAudioRealtime({mimeType:'audio/pcm;rate=16000',data:b64(new Uint8Array(ev.data.buffer))}); }catch(e){} };
+      S.node=new AudioWorkletNode(S.ctx,'tm-mic',{processorOptions:{t:RATE}});
+      S.node.port.onmessage=function(ev){ try{ onMic(ev.data); }catch(e){} };
       S.srcNode.connect(S.node);
     }catch(e){ return fail('בטלפון הזה אי אפשר לדבר עם המורה 😕'); }
-    S.t0=Date.now();
     try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ if(S) S.lock=l; },function(){}); }catch(e){}
-    S.tick=setInterval(tick,1000);
-    receive(my);
-    try{ await S.sess.send('(הילדה נכנסה עכשיו. תפתחי את השיחה.)',true); }catch(e){}
-    state('', 'המורה מתחילה… 🎓');
+    turn({text:'(הודעה מהאפליקציה: הילדה נכנסה עכשיו. תפתחי את השיחה.)'});
   }
-  function flushKid(){ if(S&&S.kidBuf.trim()){ S.lines.push({w:'k',s:S.kidBuf.trim().slice(0,400)}); S.kidBuf=''; } }
-  function flushT(){ if(S&&S.tBuf.trim()){ S.lines.push({w:'t',s:S.tBuf.trim().slice(0,600)}); S.tBuf=''; } }
-  async function receive(my){
-    try{
-      for await (var msg of my.sess.receive()){
-        if(S!==my||my.closed) break;
-        if(msg.type==='serverContent'){
-          if(msg.interrupted){ cutPlayback(false); }
-          if(msg.inputTranscription&&msg.inputTranscription.text){ flushT(); my.kidBuf+=msg.inputTranscription.text; }
-          if(msg.outputTranscription&&msg.outputTranscription.text){ flushKid(); my.tBuf+=msg.outputTranscription.text; cap(my.tBuf.slice(-180)); }
-          var parts=(msg.modelTurn&&msg.modelTurn.parts)||[];
-          for(var i=0;i<parts.length;i++){ var pa=parts[i]; if(pa&&pa.inlineData&&/^audio\//.test(pa.inlineData.mimeType||'')){ if(my.skipTurn) continue; playPcm(pa.inlineData.data); } }
-          if(msg.turnComplete){ my.skipTurn=false; flushT(); }
-        } else if(msg.type==='goingAwayNotice'){ /* השרת עומד לסגור — מסיימים יפה */ }
-      }
-    }catch(e){ try{ console.warn('tutor recv',e); }catch(_){} }
-    if(S===my&&!my.closed) stop('net');
+  function orbTap(){
+    if(!S||S.closed) return;
+    if(S.mode==='listen'&&S.heard){ finishTalk(); return; }
+    if(S.vDone){ stopVoice(); return; }
+    if(S.mode==='wait'||S.mode==='listen'){ listen(); }
   }
   function tick(){
     if(!S||!S.t0) return;
     var el=Date.now()-S.t0, left=S.limit-el;
     $('ttTime').textContent='עוד '+Math.max(0,Math.ceil(left/60000))+' דק׳';
-    if(left<60000&&!S.warned){ S.warned=true; try{ S.sess.send('(נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)',true); }catch(e){} }
-    if(left<=0) stop('time');
+    if(left<60000) S.wrapNow=true;
+    if(left<=0){ S.timeUp=true; if(!S.busy) stop('time'); }
+    if(left<-45000) stop('time');
   }
   function fail(t){
     var s=S; cleanup(s); S=null;
@@ -228,19 +359,7 @@
     var e=$('ttEnd'); if(e){ e.textContent='חזרה'; e.onclick=function(){ close(); }; }
   }
   /* 28.11.2026 (אושר): בטלפון של הורים (לא נעול) — הסיבה המדויקת מ-Google מתחת להודעה. הבנות לא רואות. */
-  /* 30.11.2026: הסיבה האמיתית מגיעה בסגירת החיבור מ-Google (close reason) — שומרים אותה בשביל שורת ההורים */
   var WSLOG={};
-  (function(){ try{ var W=window.WebSocket; if(!W||W.__tmWrap) return;
-    var X=function(u,p){
-      try{ if(window.__tmAcTok&&/firebasevertexai\.googleapis\.com/.test(String(u))){ var U=new URL(String(u)); U.searchParams.set('$httpHeaders','X-Firebase-AppCheck:'+window.__tmAcTok); u=U.toString(); } }catch(_){}
-      var ws=p!==undefined?new W(u,p):new W(u);
-      try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={acBody:WSLOG.acBody};
-        ws.addEventListener('close',function(ev){ WSLOG.close=ev.code+(ev.reason?' '+ev.reason:''); });
-        ws.addEventListener('message',function(ev){ if(WSLOG.first) return; try{ var d=ev.data; if(typeof d==='string') WSLOG.first=d.slice(0,200); else if(d&&d.text) d.text().then(function(t){ if(!WSLOG.first) WSLOG.first=String(t).slice(0,200); }); }catch(_){} });
-      } }catch(_){}
-      return ws; };
-    X.prototype=W.prototype; ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){ X[k]=W[k]; }); X.__tmWrap=1; window.WebSocket=X;
-  }catch(_){} })();
   /* 1.12: גוף התשובה של Firebase App Check (למה 403) — רק בשביל שורת ההורים */
   (function(){ try{ var F=window.fetch; if(!F||F.__tmAc) return;
     var G=function(u,o){ var p=F.apply(this,arguments);
@@ -257,11 +376,11 @@
   }
   function cleanup(s){
     if(!s) return; s.closed=true;
-    try{ clearInterval(s.tick); clearTimeout(s.quiet); }catch(e){}
+    try{ clearInterval(s.tick); clearTimeout(s.vTo); }catch(e){}
     try{ s.node&&(s.node.port.onmessage=null); s.srcNode&&s.srcNode.disconnect(); }catch(e){}
     try{ s.stream&&s.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
-    try{ s.srcs.forEach(function(x){ x.stop(); }); }catch(e){}
-    try{ s.sess&&s.sess.close(); }catch(e){}
+    try{ s.src&&s.src.stop(); }catch(e){}
+    try{ speechSynthesis.cancel(); }catch(e){}
     try{ s.lock&&s.lock.release(); }catch(e){}
     try{ s.ctx&&s.ctx.close(); }catch(e){}
   }
@@ -270,12 +389,20 @@
     var dur=Date.now()-s.t0; if(dur<5000&&!s.lines.length) return;
     var d=db(); if(!d) return;
     var t=new Date(s.t0), id=dayKey(s.t0)+'_'+pad(t.getHours())+pad(t.getMinutes())+pad(t.getSeconds())+'_'+s.p;
-    var L=s.lines.slice(-160);
-    try{ d.doc('tutor/'+id).set({pid:s.p,ex:s.ex.id,exT:s.m.title,at:s.t0,dur:dur,L:L}).catch(function(){}); }catch(e){}
+    var L=s.lines.slice(-160), rec={pid:s.p,ex:s.ex.id,exT:s.m.title,at:s.t0,dur:dur,L:L};
+    try{ d.doc('tutor/'+id).set(rec).catch(function(){}); }catch(e){}
+    /* 🧠 סיכום קצר לשיעור הבא (רק אם היא באמת דיברה) */
+    if(!s.ai||L.filter(function(l){ return l.w==='k'; }).length<2) return;
+    try{
+      var tr=L.map(function(l){ return (l.w==='k'?(KN[s.p]||'הילדה'):'המורה')+': '+l.s; }).join('\n').slice(-12000);
+      var m=s.AI.getGenerativeModel(s.ai,{model:cfg().model,generationConfig:{temperature:0.3,maxOutputTokens:300}});
+      m.generateContent('זה תמליל של שיעור פרטי עם '+(KN[s.p]||'')+' על "'+s.m.title+'". כתבי 2–3 משפטים קצרים בעברית, בשביל המורה בשיעור הבא: על מה עבדו, מה היא כבר יודעת, ומה עוד קשה לה. בלי פתיח ובלי רשימות.\n\n'+tr)
+        .then(function(r){ var t=''; try{ t=String(r.response.text()||'').trim().slice(0,600); }catch(e){} if(t){ rec.sum=t; d.doc('tutor/'+id).set(rec).catch(function(){}); } },function(){});
+    }catch(e){}
   }
   function stop(why){
     var s=S; if(!s) { close(); return; }
-    flushKid(); flushT(); S=null; cleanup(s); save(s);
+    S=null; cleanup(s); save(s);
     if(why==='end'){ close(); return; }
     state('', why==='time'?'הזמן נגמר להיום. כל הכבוד! 🌟':'השיחה נקטעה. אפשר להתחיל שוב 🙏');
     var e=$('ttEnd'); if(e){ e.textContent='חזרה'; e.onclick=function(){ close(); }; }
@@ -303,9 +430,9 @@
     b.innerHTML='<h3>🎓 המורה שלי <small style="font-weight:400;color:#7A849A">(ניסיון)</small></h3>'+
       '<div style="margin:6px 0"><label><input type="checkbox" id="dtOn"'+(c.on?' checked':'')+'> פעיל</label></div>'+
       '<div style="font-size:.9rem;color:#55607A">מי יכולה לדבר עם המורה:</div><div>'+Object.keys(KN).map(chip).join('')+'</div>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><span>מודל:</span>'+sel('dtModel',MODELS,c.model)+'<span>קול:</span>'+sel('dtVoice',VOICES,c.voice)+'</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center"><span>מוח:</span>'+sel('dtModel',MODELS,c.model)+'<span>קול:</span>'+sel('dtVoice',VOICES,c.voice)+'</div>'+
       '<div style="margin-top:8px">עד <input id="dtMins" type="number" min="5" max="120" value="'+(+c.mins||20)+'" style="width:4.5em;font:inherit;padding:4px;border-radius:8px;border:1px solid #D5DBE8"> דק׳ ביום לכל ילדה</div>'+
-      '<div style="font-size:.82rem;color:#7A849A;margin-top:6px">הכפתור מופיע במסך החומר של בחינה שהועלתה ("🎓 לדבר עם המורה"). לא נשמרות הקלטות — רק תמליל, ל-30 יום.</div>'+
+      '<div style="font-size:.82rem;color:#7A849A;margin-top:6px">הכפתור מופיע במסך החומר של בחינה שהועלתה ("🎓 לדבר עם המורה"). שיחה בתורות: היא מדברת, המורה עונה. המורה זוכרת את השיעורים הקודמים (סיכום קצר) ואת הנושאים החלשים. לא נשמרות הקלטות — רק תמליל וסיכום, ל-30 יום.</div>'+
       '<button type="button" id="dtSave" class="restart-btn" style="margin-top:8px">💾 לשמור</button> <span id="dtNote" style="font-size:.88rem"></span>'+
       '<details id="dtLog" style="margin-top:10px"><summary>💬 שיחות אחרונות</summary><div id="dtLogB" style="font-size:.9rem">טוענת…</div></details>'+
       '<hr style="border:none;border-top:1px solid #E6E9F0;margin:14px 0">'+
@@ -344,7 +471,7 @@
       if(!L.length){ el.textContent='עוד אין שיחות.'; return; }
       el.innerHTML=L.map(function(it){ var v=it.v, t=new Date(v.at||0);
         return '<details style="border-top:1px solid #E6E9F0;padding:6px 0"><summary>'+esc(KN[v.pid]||v.pid)+' · '+esc(v.exT||'')+' · '+t.getDate()+'.'+(t.getMonth()+1)+' '+pad(t.getHours())+':'+pad(t.getMinutes())+' · '+Math.max(1,Math.round((v.dur||0)/60000))+' דק׳</summary>'+
-          (v.L||[]).map(function(l){ return '<div style="margin:4px 0;'+(l.w==='k'?'color:#1F55B8':'color:#33405F')+'"><b>'+(l.w==='k'?esc(KN[v.pid]||'')+':':'🎓')+'</b> '+esc(l.s)+'</div>'; }).join('')+'</details>'; }).join('');
+          (v.sum?'<div style="margin:4px 0;background:#F3F6FF;border-radius:8px;padding:6px 8px">🧠 '+esc(v.sum)+'</div>':'')+(v.L||[]).map(function(l){ return '<div style="margin:4px 0;'+(l.w==='k'?'color:#1F55B8':'color:#33405F')+'"><b>'+(l.w==='k'?esc(KN[v.pid]||'')+':':'🎓')+'</b> '+esc(l.s)+'</div>'; }).join('')+'</details>'; }).join('');
     },function(){ el.textContent='לא הצלחתי לטעון.'; });
   }
   function hookDash(){

@@ -78,3 +78,10 @@
 - כרטיס הרצף במסך הילדה (🔥⭐🛡️🌴 + "היום: X מתוך 5 שאלות") — `stBar` לא מוצג, ואין הודעות `stPop`. הקוד נשאר.
 - "📖 משנה ליום" (פרקי אבות, 10 ₪) — `tile()` מסיר את `#avTile`. הקוד נשאר. לא להחזיר בלי אישור.
 - ☀️ שאלת הבוקר "זוכרת את הכרטיס מאתמול?" (`memCard`) — מבוטלת ב-`if(false&&…)`. הקוד נשאר. לא להחזיר בלי אישור.
+
+## 🎓 המורה שלי — תור-תור (1.12.2026, אושר)
+- Gemini Live לא עובד מהדפדפן: Firebase לא מצרפת App Check לשיחה החיה (גם בגרסה החדשה), ו-App Check חובה ל-AI Logic. לא לחזור ל-Live.
+- `tm-tutor.js`: הקלטה (AudioWorklet 16kHz → WAV, זיהוי שקט) → `generateContent` רגיל (JSON `{heard,say}`) → קול: Gemini TTS (`gemini-3.8-flash-tts`) או `speechSynthesis` (הילה דרך tm-voice / קול הטלפון).
+- App Check: Fraud Defense, `AI_AC_KEY` בתוך tm-tutor.js (רק לאפליקציית המורה `tm-ai`). ב-Firebase AI Logic = Enforced.
+- 🧠 זיכרון: `memory()` (TM_MAP.mastery + TM_ERRS.collect) + `pastSums()` (שדה `sum` ב-`tutor/*`, נכתב בסוף כל שיחה). חומר: עד 40,000 תווים + כל השאלות.
+- שורת "🔧 להורים" (`whyParent`) רק בטלפון לא נעול.
