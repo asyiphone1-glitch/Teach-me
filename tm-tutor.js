@@ -305,6 +305,22 @@
     }
     if(S) S.ttsOff=true; return null;
   }
+  /* 2.12 (ביקש ההורה): בלי "רעש של מכשיר קשר" בסוף משפט — חותכים את הזנב אחרי הדיבור האחרון + כניסה ויציאה רכות */
+  function clean(ctx,buf,rate){
+    try{
+      var ch=buf.getChannelData(0), n=ch.length, W=Math.max(1,Math.round(rate*0.02)), peak=0, i, j;
+      for(i=0;i<n;i++){ var a=Math.abs(ch[i]); if(a>peak) peak=a; }
+      if(!peak) return buf;
+      var thr=Math.max(0.02,peak*0.12), end=n, start=0;
+      /* סוף: החלון האחרון שיש בו דיבור אמיתי (חזק מספיק ולא "שלג") */
+      for(i=n-W;i>0;i-=W){ var e=0; for(j=i;j<i+W;j++) e+=ch[j]*ch[j]; if(Math.sqrt(e/W)>thr){ end=Math.min(n,i+W+Math.round(rate*0.12)); break; } }
+      for(i=0;i<n-W;i+=W){ var e2=0; for(j=i;j<i+W;j++) e2+=ch[j]*ch[j]; if(Math.sqrt(e2/W)>thr){ start=Math.max(0,i-Math.round(rate*0.05)); break; } }
+      if(end-start<rate*0.2){ start=0; end=n; }
+      var len=end-start, out=ctx.createBuffer(1,len,rate), o=out.getChannelData(0), fi=Math.min(len>>2,Math.round(rate*0.015)), fo=Math.min(len>>2,Math.round(rate*0.12));
+      for(i=0;i<len;i++){ var g=1; if(i<fi) g=i/fi; else if(i>len-fo) g=(len-i)/fo; o[i]=ch[start+i]*g*g; }
+      return out;
+    }catch(e){ return buf; }
+  }
   function playOne(my,it,shown){
     return new Promise(async function(done){
       var fin=function(){ if(my.vDone===fin) my.vDone=null; clearTimeout(my.vTo); done(); };
@@ -317,6 +333,7 @@
           var rate=+((/rate=(\d+)/.exec(d.mimeType||'')||[])[1])||24000;
           var bin=atob(d.data), n=bin.length>>1, ctx=my.ctx, buf=ctx.createBuffer(1,n,rate), ch=buf.getChannelData(0);
           for(var i=0;i<n;i++){ var v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8); if(v>=32768) v-=65536; ch[i]=v/32768; }
+          buf=clean(ctx,buf,rate);
           if(ctx.state==='suspended') await ctx.resume();
           var src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); my.src=src;
           src.onended=function(){ if(my.src===src) my.src=null; fin(); };
