@@ -230,19 +230,25 @@
   var WSLOG={};
   (function(){ try{ var W=window.WebSocket; if(!W||W.__tmWrap) return;
     var X=function(u,p){ var ws=p!==undefined?new W(u,p):new W(u);
-      try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={};
+      try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={acBody:WSLOG.acBody};
         ws.addEventListener('close',function(ev){ WSLOG.close=ev.code+(ev.reason?' '+ev.reason:''); });
         ws.addEventListener('message',function(ev){ if(WSLOG.first) return; try{ var d=ev.data; if(typeof d==='string') WSLOG.first=d.slice(0,200); else if(d&&d.text) d.text().then(function(t){ if(!WSLOG.first) WSLOG.first=String(t).slice(0,200); }); }catch(_){} });
       } }catch(_){}
       return ws; };
     X.prototype=W.prototype; ['CONNECTING','OPEN','CLOSING','CLOSED'].forEach(function(k){ X[k]=W[k]; }); X.__tmWrap=1; window.WebSocket=X;
   }catch(_){} })();
+  /* 1.12: גוף התשובה של Firebase App Check (למה 403) — רק בשביל שורת ההורים */
+  (function(){ try{ var F=window.fetch; if(!F||F.__tmAc) return;
+    var G=function(u,o){ var p=F.apply(this,arguments);
+      try{ var url=String(u&&u.url||u); if(/firebaseappcheck\.googleapis\.com/.test(url)) p.then(function(r){ if(r&&!r.ok) r.clone().text().then(function(t){ WSLOG.acBody=r.status+' '+String(t).replace(/\s+/g,' ').slice(0,260); }); },function(){}); }catch(_){}
+      return p; };
+    G.__tmAc=1; window.fetch=G; }catch(_){} })();
   function whyParent(e){
     try{ if(window.TM_LOCK) return;
       /* 30.11: בודקים גם אם App Check הצליח להוציא אישור, ואיזו גרסה רצה */
       var acInfo='ac: none';
       (window.__tmAcI?import('./lib/fb13/firebase-app-check.js').then(function(AC){ return AC.getToken(window.__tmAcI,false); }).then(function(r){ acInfo='ac: '+(r&&r.error?('ERR '+(r.error.code||'')+' '+(r.error.message||'')).slice(0,220):'token ok'); },function(x){ acInfo='ac: FAIL '+String(x&&((x.code||'')+' '+(x.message||''))||x).slice(0,260); }):Promise.resolve())
-      .then(function(){ try{ var t=[e&&e.code,e&&e.message,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first),acInfo,'build '+(window.TM_BUILD||'?')].filter(Boolean).join(' · ')||String(e);
+      .then(function(){ try{ var t=[e&&e.code,e&&e.message,WSLOG.close&&('close: '+WSLOG.close),WSLOG.first&&('first: '+WSLOG.first),acInfo,WSLOG.acBody&&('acBody: '+WSLOG.acBody),'build '+(window.TM_BUILD||'?')].filter(Boolean).join(' · ')||String(e);
       cap('🔧 להורים: '+String(t).slice(0,700)); var c=$('ttCap'); if(c){ c.style.direction='ltr'; c.style.fontSize='.8rem'; } }catch(_){} }); }catch(_){}
   }
   function cleanup(s){
