@@ -166,6 +166,8 @@
       var app=A.getApps().find(function(a){ return a.name==='tm-ai'; })||A.initializeApp(window.TM_FB_CFG,'tm-ai');
       /* 30.11.2026: Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
       if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); window.__tmAcI=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
+      /* 1.12 (ניסיון 1, אושר): Firebase לא מצרפת App Check לשיחה החיה — מביאים את האישור מראש ומצרפים לכתובת */
+      window.__tmAcTok=null; if(window.__tmAcI){ try{ var AC2=await import('./lib/fb13/firebase-app-check.js'); var tk=await AC2.getToken(window.__tmAcI,false); if(tk&&tk.token&&!tk.error) window.__tmAcTok=tk.token; }catch(e){} }
       var ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
       var model=AI.getLiveGenerativeModel(ai,{
         model:MODELS[c.model]?c.model:DEF.model,
@@ -229,7 +231,9 @@
   /* 30.11.2026: הסיבה האמיתית מגיעה בסגירת החיבור מ-Google (close reason) — שומרים אותה בשביל שורת ההורים */
   var WSLOG={};
   (function(){ try{ var W=window.WebSocket; if(!W||W.__tmWrap) return;
-    var X=function(u,p){ var ws=p!==undefined?new W(u,p):new W(u);
+    var X=function(u,p){
+      try{ if(window.__tmAcTok&&/firebasevertexai\.googleapis\.com/.test(String(u))){ var U=new URL(String(u)); U.searchParams.set('X-Firebase-AppCheck',window.__tmAcTok); U.searchParams.set('$httpHeaders','X-Firebase-AppCheck:'+window.__tmAcTok); u=U.toString(); } }catch(_){}
+      var ws=p!==undefined?new W(u,p):new W(u);
       try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={acBody:WSLOG.acBody};
         ws.addEventListener('close',function(ev){ WSLOG.close=ev.code+(ev.reason?' '+ev.reason:''); });
         ws.addEventListener('message',function(ev){ if(WSLOG.first) return; try{ var d=ev.data; if(typeof d==='string') WSLOG.first=d.slice(0,200); else if(d&&d.text) d.text().then(function(t){ if(!WSLOG.first) WSLOG.first=String(t).slice(0,200); }); }catch(_){} });
