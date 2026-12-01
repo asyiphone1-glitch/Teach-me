@@ -9845,7 +9845,8 @@ window.TM_LOOK={
     const seen=+(lsg(kS)||0); lss(kS,String(now));
     /* ☀️ שאלת בוקר: הכרטיס מאתמול (או לפני), פעם אחת ביום, מ-05:00 */
     let pend=null; try{ pend=JSON.parse(lsg(kC)||'null'); }catch(e){}
-    if(pend&&d0(pend.t)<d0(now)&&new Date().getHours()>=5&&lsg(kA)!==String(d0(now))){
+    /* ❌ 1.12.2026: שאלת הבוקר הוסרה (ביקש ההורה — מציק). הקוד נשאר. לא להחזיר בלי אישור. */
+    if(false&&pend&&d0(pend.t)<d0(now)&&new Date().getHours()>=5&&lsg(kA)!==String(d0(now))){
       const {list,byTp}=cards(pid), c=list.find(x=>x.key===pend.key);
       if(c){ lss(kA,String(d0(now)));
         mcPop('<div class="mc-top">'+mcAv(pid)+'<div><h2>☀️ בוקר טוב '+esc(PROFILE.name)+'!</h2><p>זוכרת את הכרטיס מאתמול? שאלה אחת קטנה.</p></div></div>'+
@@ -13097,7 +13098,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612012150';
+  const TM_BUILD='202612012200';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
