@@ -1852,8 +1852,20 @@ const WORDS_ZIV_3 = [
   { en:"strongly", he:"מאוד, בעוצמה", icon:"💪" },
   { en:"virus", he:"וירוס", icon:"🦠" }
 ];
+const WORDS_AVIV_T10 = [  /* Spelling test 10 — הכתבה 3.12.2026 */
+  { en:"country", he:"מדינה / ארץ", icon:"🌍" },
+  { en:"hour",    he:"שעה",         icon:"⏰" },
+  { en:"many",    he:"הרבה",        icon:"🔢" },
+  { en:"first",   he:"ראשון",       icon:"🥇" },
+  { en:"how",     he:"איך",         icon:"❓" },
+  { en:"prepare", he:"להתכונן",     icon:"🎒" },
+  { en:"hard",    he:"קשה",         icon:"🪨" },
+  { en:"later",   he:"אחר כך",      icon:"⏳" },
+  { en:"need",    he:"צריך",        icon:"🙏" },
+  { en:"was",     he:"היה",         icon:"⌛" }
+];
 const PROFILES = {
-  'אביב': { current: WORDS_AVIV_UNIT1, archive: ARCHIVE_WORDS_AVIV.concat(CURRENT_WORDS, WORDS_AVIV_NEW, WORDS_AVIV_NEWEST).filter((w,i,a)=>!WORDS_AVIV_UNIT1.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
+  'אביב': { current: WORDS_AVIV_T10, archive: WORDS_AVIV_UNIT1.concat(ARCHIVE_WORDS_AVIV, CURRENT_WORDS, WORDS_AVIV_NEW, WORDS_AVIV_NEWEST).filter((w,i,a)=>!WORDS_AVIV_T10.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   'רוני': { current: WORDS_RONI_HILI_2, archive: WORDS_RONI_ELI },
   'הילי': { current: WORDS_RONI_HILI_2, archive: WORDS_RONI_ELI },
   'זיו':  { current: WORDS_ZIV_3, archive: WORDS_ZIV_2.concat(WORDS_ZIV).filter((w,i,a)=>!WORDS_ZIV_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
