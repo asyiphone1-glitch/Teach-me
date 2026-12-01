@@ -232,7 +232,7 @@
   var WSLOG={};
   (function(){ try{ var W=window.WebSocket; if(!W||W.__tmWrap) return;
     var X=function(u,p){
-      try{ if(window.__tmAcTok&&/firebasevertexai\.googleapis\.com/.test(String(u))){ var U=new URL(String(u)); U.searchParams.set('X-Firebase-AppCheck',window.__tmAcTok); U.searchParams.set('$httpHeaders','X-Firebase-AppCheck:'+window.__tmAcTok); u=U.toString(); } }catch(_){}
+      try{ if(window.__tmAcTok&&/firebasevertexai\.googleapis\.com/.test(String(u))){ var U=new URL(String(u)); U.searchParams.set('$httpHeaders','X-Firebase-AppCheck:'+window.__tmAcTok); u=U.toString(); } }catch(_){}
       var ws=p!==undefined?new W(u,p):new W(u);
       try{ if(/firebasevertexai|generativelanguage/.test(String(u))){ WSLOG={acBody:WSLOG.acBody};
         ws.addEventListener('close',function(ev){ WSLOG.close=ev.code+(ev.reason?' '+ev.reason:''); });
