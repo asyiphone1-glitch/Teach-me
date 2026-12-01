@@ -92,7 +92,8 @@
       'אל תמציאי עובדות שלא נמצאות בחומר. אם לא בטוחה — תגידי שכדאי לבדוק בחוברת או לשאול את המורה בכיתה.',
       'פתיחה: תגידי "היי '+n+'!" ומשפט אחד על הנושא. אם יש זיכרון משיעורים קודמים — תמשיכי משם (למשל "בפעם הקודמת עבדנו על… בואי נבדוק אם זה נשאר"). אחרת — תשאלי במה היא רוצה להתחיל או מה הכי קשה לה.',
       'השיחה מתנהלת בתורות: את מקבלת הקלטה של מה שהיא אמרה (או הודעה בסוגריים מהאפליקציה). אם ההקלטה שקטה או לא ברורה — תבקשי בעדינות שתגיד שוב.',
-      'פורמט התשובה — תמיד JSON בלבד, בלי שום טקסט מסביב: {"heard":"מה שהיא אמרה, מילה במילה, בעברית (ריק אם לא היה דיבור)","say":"מה שאת אומרת לה עכשיו"}. ב-say: בלי אימוג׳ים, בלי כוכביות, בלי רשימות — רק טקסט שמקריאים בקול. מספרים ושברים כתובים במילים (למשל "שלושה רבעים").',
+      'שפה: כל מה שאת אומרת — רק בעברית. גם הסברים, גם מילים קשות, גם כשהחומר באנגלית או כשהיא מדברת באנגלית. אף פעם לא משפט באנגלית.',
+      'פורמט התשובה (חובה): שורה ראשונה — "ש: " ואחריו מה שהיא אמרה, מילה במילה בעברית (או "ש: -" אם זו הודעה מהאפליקציה או שלא היה דיבור). מהשורה השנייה — מה שאת אומרת לה, בלבד. בלי אימוג׳ים, בלי כוכביות, בלי רשימות ובלי כותרות — רק טקסט שמקריאים בקול. מספרים ושברים במילים (למשל "שלושה רבעים"). המשפט הראשון קצר.',
       mem?'\n=== זיכרון: מה שידוע על '+n+' (לשימוש שלך, לא להקריא כרשימה) ===\n'+mem:'',
       '',
       '=== החומר לבחינה (זה כל מה שמלמדים) ===',
@@ -162,7 +163,7 @@
 
   /* ---------- קול: מיקרופון 16kHz (WAV) החוצה, קול המורה פנימה ---------- */
   var WORKLET="class P extends AudioWorkletProcessor{constructor(o){super();this.t=o.processorOptions.t;this.r=sampleRate;}process(i){var x=i[0];if(x&&x[0]&&x[0].length){var d=x[0],n=Math.round(d.length*this.t/this.r),q=d.length/n,o=new Int16Array(n);for(var k=0;k<n;k++){var s=Math.max(-1,Math.min(1,d[Math.floor(k*q)]));o[k]=s<0?s*32768:s*32767;}this.port.postMessage(o);}return true;}}registerProcessor('tm-mic',P);";
-  var RATE=16000, SPEAK_RMS=900, END_SIL=1300, MAX_TALK=25000, WAIT_TALK=12000;
+  var RATE=16000, SPEAK_RMS=900, END_SIL=900, MAX_TALK=25000, WAIT_TALK=12000;
   function b64(u8){ var s='',i,C=0x8000; for(i=0;i<u8.length;i+=C) s+=String.fromCharCode.apply(null,u8.subarray(i,i+C)); return btoa(s); }
   function wav(chunks){
     var n=0; chunks.forEach(function(c){ n+=c.length; });
@@ -200,52 +201,83 @@
     turn({inlineData:{mimeType:'audio/wav',data:b64(wav(ch))}});
   }
 
-  /* ---------- Gemini: תור אחד ---------- */
-  async function gen(model,req,noThink){
-    var m=S.AI.getGenerativeModel(S.ai,{model:model,systemInstruction:S.sys,
-      generationConfig:Object.assign({responseMimeType:'application/json',temperature:0.7,maxOutputTokens:600},noThink?{}:{thinkingConfig:{thinkingLevel:'MINIMAL'}})});
-    return m.generateContent(req);
+  /* ---------- Gemini: תור אחד (2.12: זרימה — משפט ראשון מתחיל להישמע לפני שהתשובה נגמרה) ---------- */
+  function mkModel(model,noThink){
+    return S.AI.getGenerativeModel(S.ai,{model:model,systemInstruction:S.sys,
+      generationConfig:Object.assign({temperature:0.7,maxOutputTokens:500},noThink?{}:{thinkingConfig:{thinkingLevel:'MINIMAL'}})});
   }
-  async function ask(parts){
-    var c=cfg(), first=c.model, list=[first,MODEL_ALT[first]], last=null;
+  async function askStream(parts,onText){
+    var c=cfg(), list=[c.model,MODEL_ALT[c.model]], last=null;
     var req={contents:S.hist.concat([{role:'user',parts:parts}])};
     for(var i=0;i<list.length;i++){
       for(var nt=0;nt<2;nt++){
-        try{ var r=await gen(list[i],req,nt===1); return r.response; }
-        catch(e){ last=e; if(!/thinking|400/i.test(String(e&&e.message))) break; }
+        var got=false;
+        try{
+          var r=await mkModel(list[i],nt===1).generateContentStream(req);
+          for await (var ch of r.stream){ var t=''; try{ t=ch.text(); }catch(e){ t=''; } if(t){ got=true; onText(t); } }
+          return;
+        }catch(e){ last=e; if(got) return; if(!/thinking|400/i.test(String(e&&e.message))) break; }
       }
     }
     throw last;
   }
-  function parse(t){
-    t=String(t||'').trim().replace(/^```(?:json)?/i,'').replace(/```$/,'').trim();
-    try{ var j=JSON.parse(t); return {heard:String(j.heard||'').trim(),say:String(j.say||'').trim()}; }catch(e){}
-    var m=t.match(/"say"\s*:\s*"([\s\S]*?)"\s*[,}]/); if(m) return {heard:'',say:m[1].replace(/\\n/g,' ').replace(/\\"/g,'"')};
-    return {heard:'',say:t.replace(/[{}"]/g,'').slice(0,600)};
+  /* מפרקים לשורת "ש:" (מה ששמעה) ולמשפטים שהמורה אומרת */
+  function splitter(onHeard,onSentence){
+    var buf='', headDone=false;
+    function clean(t){ return t.replace(/[*_#`]/g,'').replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,'').replace(/\s+/g,' ').trim(); }
+    function sentences(final){
+      var re=/^([\s\S]*?[.!?…](?=\s)|[\s\S]*?\n)/;
+      for(;;){ var m=re.exec(buf); if(!m) break; var s=clean(m[1]); buf=buf.slice(m[1].length); if(s.length>1) onSentence(s); }
+      if(final){ var s2=clean(buf); buf=''; if(s2.length>1) onSentence(s2); }
+    }
+    return {
+      push:function(t){
+        buf+=t;
+        if(!headDone){
+          var s=buf.replace(/^\s+/,'');
+          if(/^ש\s*[:：]/.test(s)){ var nl=s.indexOf('\n'); if(nl<0) return; onHeard(s.slice(0,nl).replace(/^ש\s*[:：]\s*/,'').trim()); buf=s.slice(nl+1); headDone=true; }
+          else if(s.length>3||/^[^ש]/.test(s)){ headDone=true; }
+          else return;
+        }
+        sentences(false);
+      },
+      end:function(){ if(!headDone){ headDone=true; } sentences(true); }
+    };
   }
   async function turn(part){
     var my=S; if(!my||my.closed) return;
-    my.busy=true; my.mode='think'; state('','המורה חושבת… 💭'); cap('');
+    my.busy=true; my.mode='think'; my.cut=false; state('','המורה חושבת… 💭'); cap('');
     var parts=[part];
     if(my.wrapNow&&!my.wrapSent){ my.wrapSent=true; parts.push({text:'(הודעה מהאפליקציה: נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)'}); }
-    var res=null;
-    try{ res=await ask(parts); }catch(e){ if(my!==S||my.closed) return; my.busy=false; try{ console.warn('tutor ask',e); }catch(_){}
-      my.errs=(my.errs||0)+1;
-      if(my.errs>=2||!my.t0){ fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(e); return; }
-      state('','משהו השתבש לרגע. נגיעה בעיגול ונסי שוב 🙏'); my.mode='wait'; return; }
+    var heard='', said=[], raw='', items=[], streamDone=false, wake=null;
+    function kick(){ if(wake){ var w=wake; wake=null; w(); } }
+    var sp=splitter(function(h){ heard=h; },function(s){ said.push(s); items.push({t:s,p:tts(s)}); kick(); });
+    var player=(async function(){
+      var i=0;
+      for(;;){
+        if(my!==S||my.closed||my.cut) return;
+        if(i<items.length){ await playOne(my,items[i],said.slice(0,i+1).join(' ')); i++; }
+        else if(streamDone) return;
+        else await new Promise(function(r){ wake=r; });
+      }
+    })();
+    var err=null;
+    try{ await askStream(parts,function(t){ raw+=t; sp.push(t); }); sp.end(); }catch(e){ err=e; }
+    streamDone=true; kick();
     if(my!==S||my.closed) return;
+    if(err&&!said.length){ my.busy=false; try{ console.warn('tutor ask',err); }catch(_){}
+      my.errs=(my.errs||0)+1;
+      if(my.errs>=2||!my.t0){ fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(err); return; }
+      state('','משהו השתבש לרגע. נגיעה בעיגול ונסי שוב 🙏'); my.mode='wait'; return; }
     my.errs=0;
-    var txt=''; try{ txt=res.text(); }catch(e){ txt=''; }
-    var o=parse(txt);
-    if(!o.say) o.say='סליחה, לא הבנתי. את יכולה להגיד שוב?';
-    var kidSaid=part.text?part.text:(o.heard||'(לא ברור)');
-    if(part.inlineData&&o.heard) my.lines.push({w:'k',s:o.heard.slice(0,400)});
-    my.lines.push({w:'t',s:o.say.slice(0,600)});
-    my.hist.push({role:'user',parts:[{text:kidSaid}]});
-    my.hist.push({role:'model',parts:[{text:JSON.stringify({heard:o.heard,say:o.say})}]});
+    if(!said.length){ var fb='סליחה, לא שמעתי טוב. את יכולה להגיד שוב?'; said.push(fb); items.push({t:fb,p:tts(fb)}); kick(); }
+    if(part.inlineData&&heard&&heard!=='-') my.lines.push({w:'k',s:heard.slice(0,400)});
+    my.lines.push({w:'t',s:said.join(' ').slice(0,600)});
+    my.hist.push({role:'user',parts:[{text:part.text?part.text:(heard||'(לא ברור)')}]});
+    my.hist.push({role:'model',parts:[{text:raw||('ש: '+(heard||'-')+'\n'+said.join(' '))}]});
     if(my.hist.length>60) my.hist=my.hist.slice(-60);
     if(!my.t0){ my.t0=Date.now(); my.tick=setInterval(tick,1000); }
-    await speak(o.say);
+    await player;
     if(my!==S||my.closed) return;
     my.busy=false;
     if(my.timeUp){ stop('time'); return; }
@@ -255,29 +287,31 @@
   /* ---------- המורה מדברת ---------- */
   function stopVoice(){
     if(!S) return;
+    S.cut=true;
     try{ S.src&&S.src.stop(); }catch(e){} S.src=null;
     try{ speechSynthesis.cancel(); }catch(e){}
     if(S.vDone){ var f=S.vDone; S.vDone=null; f(); }
   }
-  async function ttsGemini(text){
-    var c=cfg(); if(c.voice==='hila'||S.ttsOff) return null;
+  /* 2.12: שולחים לקול רק את הטקסט העברי — בלי הוראות באנגלית (הן הוקראו בקול) */
+  async function tts(text){
+    var c=cfg(); if(c.voice==='hila'||!S||S.ttsOff) return null;
     for(var i=0;i<TTS.length;i++){
       try{
         var m=S.AI.getGenerativeModel(S.ai,{model:TTS[i],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:c.voice}}}}});
-        var r=await m.generateContent('Read this aloud in natural Israeli Hebrew, in a warm, calm, encouraging teacher voice speaking to a girl: '+text);
+        var r=await m.generateContent(text);
         var P=(r.response.inlineDataParts&&r.response.inlineDataParts())||[];
         var d=P[0]&&P[0].inlineData; if(d&&d.data) return d;
       }catch(e){ try{ console.warn('tutor tts',TTS[i],e); }catch(_){} }
     }
-    S.ttsOff=true; return null;
+    if(S) S.ttsOff=true; return null;
   }
-  function speak(text){
-    var my=S;
+  function playOne(my,it,shown){
     return new Promise(async function(done){
       var fin=function(){ if(my.vDone===fin) my.vDone=null; clearTimeout(my.vTo); done(); };
-      my.vDone=fin; state('talk','המורה מדברת… (נגיעה בעיגול = רגע!)'); cap(text);
-      var d=null; try{ d=await ttsGemini(text); }catch(e){ d=null; }
-      if(my!==S||my.closed||my.vDone!==fin){ return fin(); }
+      my.vDone=fin;
+      var d=null; try{ d=await it.p; }catch(e){ d=null; }
+      if(my!==S||my.closed||my.cut||my.vDone!==fin) return fin();
+      state('talk','המורה מדברת… (נגיעה בעיגול = רגע!)'); cap(shown);
       if(d){
         try{
           var rate=+((/rate=(\d+)/.exec(d.mimeType||'')||[])[1])||24000;
@@ -286,14 +320,14 @@
           if(ctx.state==='suspended') await ctx.resume();
           var src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); my.src=src;
           src.onended=function(){ if(my.src===src) my.src=null; fin(); };
-          src.start(); my.vTo=setTimeout(fin,buf.duration*1000+4000); return;
+          src.start(); my.vTo=setTimeout(fin,buf.duration*1000+3000); return;
         }catch(e){ try{ console.warn('tutor play',e); }catch(_){} }
       }
       /* בלי Gemini TTS: הילה (Azure, אם הוגדרה) או הקול של הטלפון */
       try{
-        var u=new SpeechSynthesisUtterance(text); u.lang='he-IL'; u.rate=1;
+        var u=new SpeechSynthesisUtterance(it.t); u.lang='he-IL'; u.rate=1;
         u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
-        my.vTo=setTimeout(fin,Math.min(60000,text.length*110+6000));
+        my.vTo=setTimeout(fin,Math.min(40000,it.t.length*110+5000));
       }catch(e){ fin(); }
     });
   }
