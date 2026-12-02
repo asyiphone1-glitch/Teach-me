@@ -56,6 +56,20 @@ function builtin(){
   }
   return out;
 }
+// 🧮 3.12.2026 (ישיבת צוות, עומר): גם בחינות שנכתבות בקוד (EXAMS.<ילדה>.push — למשל חשבון של אביב) שולחות התראה.
+// נבחנות רק שורות עם added מ-3 הימים האחרונים, כדי לא לשלוח על בחינות ישנות.
+function codeExams(){
+  const out=[]; let src='';
+  try{ src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); }catch(e){ return out; }
+  const re=/EXAMS\.(aviv|roni|hili|ziv)\.push\(\{id:'([^']+)',subj:'([^']+)'[^\n]*?title:'([^']*)'[^\n]*?added:'(\d{4}-\d{2}-\d{2})'/g;
+  let m; while((m=re.exec(src))){
+    const line=src.slice(m.index,src.indexOf('\n',m.index));
+    if(/archived:true|hide:true/.test(line)) continue;
+    const at=Date.parse(m[5]+'T08:00:00+02:00');
+    out.push({id:'code-'+m[2],pid:m[1],subj:m[3],st:'ready',at,mat:{title:m[4],topics:[1]}});
+  }
+  return out;
+}
 const hourIL=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(new Date());
 
 await signIn();
@@ -78,7 +92,7 @@ try{
   }
 }catch(e){ console.log('shop check failed',e.message); }
 const recs=new Map();
-for(const r of [...await listCol('uploads'),...builtin()]){
+for(const r of [...await listCol('uploads'),...builtin(),...codeExams()]){
   if(!r||!r.id||!NM[r.pid]||r.st!=='ready'||r.hide) continue;
   if(!r.mat||!(r.mat.topics||[]).length) continue;
   if(!recs.has(r.id)) recs.set(r.id,r);

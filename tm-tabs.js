@@ -154,11 +154,17 @@
     if(!D||typeof fmtDate!=='function') return;
     box.querySelectorAll('.hub-grid .hub-sbtn[data-ex]').forEach(b=>{
       if(b.closest('details')) return;
-      const v=D[b.dataset.ex]; const t=v?fmtDate(v):'';
+      const v=D[b.dataset.ex]; let t=v?fmtDate(v):'';
+      /* 🎉 3.12.2026 (ישיבת צוות, שירה): ביום הבחינה מ-14:00 (וגם אחרי שהתאריך עבר) הכפתור יורד לסוף הרשימה,
+         כדי שהבחינה הבאה תופיע ראשונה. "הסתיימה" נשאר בהחלטת ההורה. */
+      const now=new Date(), td=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      const vs=v?String(v).slice(0,10):'', down=!!vs&&(vs<td||(vs===td&&now.getHours()>=14));
+      const ord=down?'99':''; if(b.style.order!==ord) b.style.order=ord;
+      let lbl=t?'📅 '+t:''; if(vs===td&&now.getHours()>=14) lbl='🎉 הבחינה הייתה היום';
       let i=b.querySelector(':scope > .tt-dt');
-      if(!t){ if(i) i.remove(); return; }
+      if(!lbl){ if(i) i.remove(); return; }
       if(!i){ i=document.createElement('i'); i.className='tt-dt'; const chip=b.querySelector(':scope > .cd-chip'); if(chip) chip.before(i); else b.appendChild(i); }
-      if(i._h!==t){ i._h=t; i.textContent='📅 '+t; }
+      if(i._h!==lbl){ i._h=lbl; i.textContent=lbl; }
     });
   }
 

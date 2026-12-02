@@ -47,8 +47,8 @@
       '<br>✅ התשובה: '+L(res)+(G(N,d)>1&&N%d?' (אחרי צמצום)':'');
     it.explain=steps;
     it.check=v=>{ const r=chkMix(v,N,d);
-      if(r.imp){ it.explain=IMP_TIP(r.A,r.B)+steps; return false; }
-      if(!r.ok&&r.W===Wt&&(r.A===a||r.A===c)&&(r.B===d)&&s!==a&&s!==c){ it.explain='⚠️ חיברת רק את השלמים. צריך לחבר <b>גם את המונים</b>: '+L(a+' + '+c+' = '+s)+'.<br>'+steps; return false; }
+      if(r.imp){ it.explain=IMP_TIP(r.A,r.B)+steps; scafReset(); return false; }
+      if(!r.ok&&r.W===Wt&&(r.A===a||r.A===c)&&(r.B===d)&&s!==a&&s!==c){ scafReset(); it.explain='⚠️ חיברת רק את השלמים. צריך לחבר <b>גם את המונים</b>: '+L(a+' + '+c+' = '+s)+'.<br>'+steps; return false; }
       if(r.ok) it.okNote=simpNote(r,N,d);
       return r.ok; };
     return it;
@@ -56,6 +56,58 @@
   MTY.amA={gen(){ for(;;){ const d=pick([3,4,5,6,7,8,9,10,10,12,15]), a=ri(1,d-1), c=ri(1,d-1), w1=ri(1,5), w2=ri(1,4);
       const s=a+c; if(Math.random()<.7&&s<d) continue; return {w1,a,w2,c,d}; } }, build:p=>addBuild(p,false)};
   MTY.amArrow={gen(){ for(;;){ const d=pick([4,5,6,8,10]), a=ri(1,d-1), c=ri(1,d-1), w1=ri(2,7), w2=Math.random()<.6?0:ri(1,2); if(a+c<d&&Math.random()<.5) continue; return {w1,a,w2,c,d}; } }, build:p=>addBuild(p,true)};
+
+  /* 🪜 "בשני צעדים" (ישיבת צוות 3.12.2026, אושר — ד״ר נועה ופרופ׳ אריאל)
+     בדפים של אביב: חיברה רק שלמים, או השאירה שבר "שמן" (5 8/8). בתרגול (לא במבחן/במשחקי זמן)
+     חיבור מספרים מעורבים מגיע בשני צעדים: קודם שלמים + שבר בנפרד, ואז "השבר גדול מ-1?".
+     אחרי 3 נכונות ברצף בצעדים — מהסבב הבא בלי צעדים. אם אחת משתי הטעויות חוזרת — הצעדים חוזרים. */
+  const SK=()=>'tm_am2_'+((typeof PROFILE==='object'&&PROFILE&&PROFILE.id)||'x');
+  const scafN=()=>+(lsGet(SK())||0);
+  const scafOn=()=>scafN()<3;
+  function scafReset(){ try{ lsSet(SK(),'0'); }catch(e){} }
+  function addSteps(p){
+    const {w1,a,w2,c,d}=p, s=a+c, Wt=w1+w2, N=(w1*d+a)+(w2*d+c), res=nice(N,d), whole=N%d===0;
+    const left=MX(w1,a,d), right=w2?MX(w2,c,d):F(c,d);
+    const mid='<span style="display:inline-flex;align-items:center;white-space:nowrap"><span class="mx">'+BX('sw')+'</span>'+OP('+')+'<span class="fr"><span class="nu">'+BX('sa')+'</span><span class="de">'+d+'</span></span></span>';
+    const it={kind:'keypad',ins:'🪜 בשני צעדים<small>1️⃣ שלמים לחוד, שברים לחוד · 2️⃣ השבר גדול מ-1? הופכים אותו לשלם</small>',
+      q:RT(w1,a,d)+' + '+RT(w2,c,d)+' = ?',
+      expr:left+OP('+')+right+EQ+mid+'<span style="display:inline-flex;align-items:center;white-space:nowrap">'+EQ+ansMix(d,false,whole)+'</span>',
+      show:L(left+' + '+right+' = '+W(Wt)+' + '+F(s,d)+' = '+res),
+      hint:'1️⃣ שלמים: '+L(w1+' + '+w2)+'. מונים: '+L(a+' + '+c)+'. 2️⃣ אם המונה גדול מהמכנה או שווה לו — יש עוד שלם!'};
+    const steps='1️⃣ שלמים: '+L(w1+' + '+w2+' = '+Wt)+' · שברים: '+L(F(a,d)+' + '+F(c,d)+' = '+F(s,d))+
+      (s>=d?'<br>2️⃣ '+L(F(s,d))+(s===d?' = 1 שלם':' = '+MX(1,s-d,d))+' ← עוד שלם! '+L(Wt+' + 1 = '+(Wt+1)):'<br>2️⃣ '+L(F(s,d))+' קטן מ-1, אז הוא נשאר כמו שהוא.')+
+      '<br>✅ התשובה: '+L(res);
+    it.explain=steps;
+    it.check=v=>{
+      const sw=+v.sw, sa=+v.sa;
+      if(sw!==Wt){ it.explain='⚠️ צעד 1: מחברים את השלמים: '+L(w1+' + '+w2+' = '+Wt)+'.<br>'+steps; scafReset(); return false; }
+      if(sa!==s){ it.explain='⚠️ צעד 1: מחברים <b>גם את המונים</b>: '+L(a+' + '+c+' = '+s)+'. המכנה נשאר '+d+'.<br>'+steps; scafReset(); return false; }
+      const r=chkMix(v,N,d);
+      if(r.imp){ it.explain=IMP_TIP(r.A,r.B)+steps; scafReset(); return false; }
+      if(!r.ok){ scafReset(); return false; }
+      try{ lsSet(SK(),String(scafN()+1)); }catch(e){}
+      it.okNote=simpNote(r,N,d)||(scafN()>=3?'🎉 3 נכונות ברצף! מהסבב הבא בלי הצעדים — את כבר יודעת לבד.':'');
+      return true; };
+    it.onMount=host=>{
+      const box=host.querySelector('.mbox[data-k="sa"]'), tip=document.createElement('div');
+      tip.className='m-ins'; tip.style.cssText='font-size:15px;margin-top:6px;min-height:1.4em';
+      const ex=host.querySelector('.mexp'); if(!box||!ex) return; ex.after(tip);
+      const upd=()=>{ const t=box.textContent; if(!t){ tip.innerHTML=''; return; } const n=+t;
+        if(n!==s||String(n).length<String(s).length){ tip.innerHTML=''; return; }
+        tip.innerHTML=n>d?'🤔 '+L(F(n,d))+' גדול מ-1? כן! יש בו עוד שלם — הוסיפי אותו לשלמים.':(n===d?'🤔 '+L(F(n,d))+' = שלם אחד! הוסיפי אותו לשלמים.':'👍 '+L(F(n,d))+' קטן מ-1 — הוא נשאר כמו שהוא.'); };
+      try{ new MutationObserver(upd).observe(box,{childList:true,characterData:true,subtree:true}); }catch(e){}
+    };
+    return it;
+  }
+  if(typeof mSeq==='function'){
+    const _seq=mSeq;
+    mSeq=function(o){
+      try{ if(o&&o.mode==='practice'&&MS&&MS.ex&&MS.ex.id===EXID&&scafOn()&&Array.isArray(o.items))
+        o.items=o.items.map(it=>{ if(!it||it.t!=='amA'||!it.spec) return it; const n=addSteps(it.spec.p); n.t=it.t; n.spec=it.spec; n.tp=it.tp; if(it._rv) n._rv=it._rv; return n; });
+      }catch(e){}
+      return _seq.apply(this,arguments);
+    };
+  }
 
   /* ➖ חיסור מספרים מעורבים, אותו מכנה (עמוד 2) */
   function subBuild(p){

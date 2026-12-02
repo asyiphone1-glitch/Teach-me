@@ -633,3 +633,96 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
 
   window.TM_PLAY={openAlbum,albumOf,pbInfo,showChest,badge,combo:()=>Object.assign({},CB),openZoo,eggsOf,openShop,openShopPar,tower:()=>Object.assign({},TW)};
 })();
+
+/* ================================================================
+   💬 "איך היה?" אחרי בחינה (ישיבת צוות 3.12.2026, אושר — ד״ר נועה)
+   - בטלפון של ילדה (נעול): בכניסה הראשונה אחרי הבחינה (ביום הבחינה מ-14:00, או עד 7 ימים אחרי)
+     שאלה אחת: 😀 / 😐 / 😕. בלי ציון ובלי שאלות נוספות. "לא עכשיו" = לא שואלים שוב על הבחינה הזו.
+   - נשמר ב-feel/<ילדה> ({ex:{<id>:{f,t,d}}}).
+   - טלפון הורים (לא נעול): ברבע של כל ילדה במסך הפתיחה — שורה "💬 איך היה" לבחינות של 4 הימים האחרונים.
+   ================================================================ */
+(function(){
+  const $=id=>document.getElementById(id);
+  const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+  const ls=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+  const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const KIDS=['aviv','roni','hili','ziv'];
+  const dk=t=>{ const d=new Date(t||Date.now()); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const lockPid=()=>{ const l=lg('tm_lock')||window.TM_LOCK||null; return KIDS.indexOf(l)>=0?l:null; };
+  const curPid=()=>{ try{ return (typeof PROFILE!=='undefined'&&PROFILE)?PROFILE.id:null; }catch(e){ return null; } };
+  const hubOpen=()=>{ const h=$('hub'); return !!h&&!h.classList.contains('hide'); };
+  const dbx=()=>{ try{ return (typeof DB!=='undefined'&&DB)?DB:null; }catch(e){ return null; } };
+  const sj=ex=>{ try{ const s=SUBJ[ex.subj]; return s?s.i+' '+s.n:(ex.title||''); }catch(e){ return (ex&&ex.title)||''; } };
+  let FEEL={}; try{ FEEL=JSON.parse(lg('tm_feel')||'{}')||{}; }catch(e){ FEEL={}; }
+  const save=()=>ls('tm_feel',JSON.stringify(FEEL));
+  const dayDiff=(a,b)=>Math.round((Date.parse(a+'T12:00:00')-Date.parse(b+'T12:00:00'))/864e5);
+
+  function examDay(id){ let v=null; try{ v=DATES[id]; }catch(e){} return v?String(v).slice(0,10):null; }
+  /* הבחינה כבר הייתה? ביום עצמו רק מ-14:00 */
+  function wasOver(id,maxDays){ const v=examDay(id); if(!v) return false; const td=dk(), n=dayDiff(td,v);
+    if(n<0||n>maxDays) return false; return n>0||new Date().getHours()>=14; }
+  function pending(pid){
+    const F=FEEL[pid]||{}; let L=[]; try{ L=(EXAMS[pid]||[]).filter(x=>x&&x.subj!=='dict'); }catch(e){}
+    return L.filter(x=>!F[x.id]&&wasOver(x.id,7)).sort((a,b)=>examDay(a.id)<examDay(b.id)?1:-1)[0]||null;
+  }
+  async function push(pid){ const D=dbx(); if(!D) return; try{ await D.doc('feel/'+pid).set({pid,ex:FEEL[pid]||{},up:Date.now()}); }catch(e){} }
+  function answer(pid,ex,f){
+    (FEEL[pid]||(FEEL[pid]={}))[ex.id]={f,t:Date.now(),d:examDay(ex.id)}; save(); push(pid);
+  }
+
+  const css=document.createElement('style');
+  css.textContent=`
+#tmFeel{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,14,40,.82);font-family:'Heebo',sans-serif;direction:rtl;}
+#tmFeel .b{background:#fff;color:#3A2E22;border-radius:24px;padding:22px 18px 16px;width:min(360px,100%);text-align:center;box-sizing:border-box;}
+#tmFeel h3{margin:0 0 4px;font-size:1.35rem;font-weight:900;}
+#tmFeel p{margin:0 0 14px;font-size:1rem;color:#6b5c48;}
+#tmFeel .r{display:flex;gap:10px;justify-content:center;}
+#tmFeel .r button{font-size:2.6rem;width:84px;height:84px;border-radius:22px;border:2px solid #E3DED3;background:#FFFBF3;cursor:pointer;line-height:1;}
+#tmFeel .r button:active{transform:scale(.94);}
+#tmFeel .x{margin-top:14px;background:none;border:none;color:#8a7a66;font:inherit;font-size:.95rem;cursor:pointer;min-height:40px;}
+#tmFeel .t{font-size:1.15rem;font-weight:800;margin:10px 0 4px;}
+.tm-feelL{margin-top:4px;font-size:.82rem;font-weight:700;line-height:1.35;}`;
+  document.head.appendChild(css);
+
+  /* ---- הילדה ---- */
+  function ask(){
+    const pid=lockPid(); if(!pid||curPid()!==pid||!hubOpen()) return;
+    if($('tmFeel')||$('tmChest')||$('tmHatch')) return;
+    const ex=pending(pid); if(!ex) return;
+    const o=document.createElement('div'); o.id='tmFeel'; o.setAttribute('role','dialog');
+    const td=examDay(ex.id)===dk();
+    o.innerHTML='<div class="b"><h3>איך היה המבחן?</h3><p>'+E(sj(ex))+(td?' · היום':'')+'</p><div class="r">'+
+      ['😀','😐','😕'].map(f=>'<button type="button" data-f="'+f+'" aria-label="'+f+'">'+f+'</button>').join('')+
+      '</div><button type="button" class="x">לא עכשיו</button></div>';
+    document.body.appendChild(o);
+    const close=()=>{ try{ o.remove(); }catch(e){} };
+    o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; answer(pid,ex,f);
+      const msg=f==='😀'?'יופי! 🎉 כל הלימוד השתלם.':(f==='😐'?'תודה שסיפרת 💛 עשית את המקסימום.':'זה בסדר 💛 הכי חשוב שלמדת. בפעם הבאה נתכונן יחד.');
+      o.querySelector('.b').innerHTML='<div style="font-size:3rem">'+f+'</div><div class="t">'+msg+'</div>'; setTimeout(close,1800); });
+    o.querySelector('.x').onclick=()=>{ answer(pid,ex,'-'); close(); };
+  }
+  setTimeout(ask,4000); setInterval(ask,30000);
+  if(typeof window.showHub==='function'){ const _sh=window.showHub; window.showHub=function(){ const r=_sh.apply(this,arguments); setTimeout(ask,1500); return r; }; }
+
+  /* ---- ההורים: שורה ברבע של כל ילדה ---- */
+  function deco(){
+    if(lockPid()) return;
+    const g=$('gate'); if(!g) return;
+    KIDS.forEach(pid=>{
+      const btn=g.querySelector('.gate-btn[data-p="'+pid+'"]'), info=btn&&btn.querySelector('.gq-info'); if(!info) return;
+      const F=FEEL[pid]||{}, td=dk(); let L=[]; try{ L=EXAMS[pid]||[]; }catch(e){}
+      const rows=Object.keys(F).filter(id=>F[id]&&F[id].f&&F[id].f!=='-'&&F[id].d&&dayDiff(td,F[id].d)<=4)
+        .map(id=>{ const ex=L.find(x=>x.id===id)||{id,subj:''}; return (sj(ex)||'מבחן')+' '+F[id].f; });
+      const h=rows.length?'💬 איך היה: '+rows.join(' · '):'';
+      let el=info.querySelector(':scope > .tm-feelL');
+      if(!h){ if(el) el.remove(); return; }
+      if(!el){ el=document.createElement('div'); el.className='tm-feelL'; info.appendChild(el); }
+      if(el._h!==h){ el._h=h; el.textContent=h; }
+    });
+  }
+  (function sub(n){ if(lockPid()) return; const D=dbx(); if(!D){ if(n<120) setTimeout(()=>sub(n+1),1000); return; }
+    try{ D.collection('feel').onSnapshot(s=>{ try{ (s.docs||[]).map(d=>d.data&&d.data()).filter(Boolean).forEach(o=>{ if(o.pid&&KIDS.indexOf(o.pid)>=0) FEEL[o.pid]=Object.assign({},FEEL[o.pid]||{},o.ex||{}); }); save(); deco(); }catch(e){} },()=>{}); }catch(e){} })(0);
+  if(typeof window.renderGate==='function'){ const _rg=window.renderGate; window.renderGate=function(){ const r=_rg.apply(this,arguments); try{ deco(); }catch(e){} return r; }; }
+  setTimeout(deco,2500); setInterval(deco,30000);
+  window.TM_FEEL={ask,deco,pending,all:()=>JSON.parse(JSON.stringify(FEEL))};
+})();

@@ -47,6 +47,9 @@
 .er-q .r{color:#1E8449;margin-top:2px;line-height:1.35;}
 .er-q .m{font-size:.78rem;color:var(--muted,#6b5c48);margin-top:3px;}
 .er-q.fixed{opacity:.7;}
+.er-q .cf{font-size:.82rem;font-weight:700;color:#8E5A00;margin-top:3px;line-height:1.35;}
+.er-cf{background:#FFF8E1;border:1.5px solid #E2C46A;border-radius:12px;padding:8px 10px;margin:4px 0 8px;color:#3A2E22;line-height:1.45;font-size:.9rem;}
+.er-cf small{color:#6b5c48;}
 .er-send{margin-top:10px;}
 .er-send button{font:inherit;font-weight:800;font-size:.92rem;min-height:42px;border-radius:12px;cursor:pointer;padding:6px 12px;border:1.5px solid var(--acc-fg,#2E5FD8);background:var(--surface,#fff);color:var(--acc-fg,#2E5FD8);}
 .er-send button.pri{background:var(--acc,#2E5FD8);color:var(--on-acc,#fff);border-color:var(--acc,#2E5FD8);}
@@ -70,9 +73,12 @@ details.er-old>summary{cursor:pointer;font-weight:800;margin:14px 0 4px;}
   function collect(pid){
     let list=[]; try{ list=S().cards(pid).list||[]; }catch(e){}
     /* מה הייתה התשובה האחרונה על כל שאלה, ומתי טעתה לאחרונה */
-    const last={}, lastWrong={};
-    try{ (S().allLog(pid)||[]).forEach(e=>{ const k=e.rid||e.id; if(!k) return; last[k]=e.ok?1:0; if(!e.ok) lastWrong[k]=e.t; }); }catch(e){}
-    return list.filter(c=>c.n>c.ok).map(c=>({c,key:c.key,q:c.q,right:c.c,wr:[...c.wr],bad:c.n-c.ok,n:c.n,
+    const last={}, lastWrong={}, wc={};
+    try{ (S().allLog(pid)||[]).forEach(e=>{ const k=e.rid||e.id; if(!k) return; last[k]=e.ok?1:0; if(!e.ok){ lastWrong[k]=e.t;
+      if(e.a){ const a=String(e.a).trim(); if(a){ const m=wc[k]||(wc[k]={}); m[a]=(m[a]||0)+1; } } } }); }catch(e){}
+    /* 🧩 3.12.2026 (ישיבת צוות, פרופ׳ אריאל): אותה תשובה שגויה 2+ פעמים = משהו שהיא מבלבלת */
+    const repOf=(k,right)=>{ const m=wc[k]; if(!m) return null; let b=null; Object.keys(m).forEach(a=>{ if(a!==String(right)&&m[a]>=2&&(!b||m[a]>b.n)) b={a,n:m[a]}; }); return b; };
+    return list.filter(c=>c.n>c.ok).map(c=>({c,key:c.key,q:c.q,right:c.c,wr:[...c.wr],bad:c.n-c.ok,n:c.n,rep:repOf(c.key,c.c),
       fixed:last[c.key]===1, lw:lastWrong[c.key]||c.last, ex:c.ex||null, tp:tpShow(c.tp)||'שונות'}));
   }
   function groups(pid){
@@ -100,6 +106,7 @@ details.er-old>summary{cursor:pointer;font-weight:800;margin:14px 0 4px;}
     const w=r.wr.length?r.wr.map(E).join(' · '):'(לא נשמרה התשובה)';
     return '<div class="er-q'+(r.fixed?' fixed':'')+'"><div class="q">'+E(r.q)+'</div>'+
       '<div class="w">❌ ענתה: '+w+'</div><div class="r">✅ התשובה: '+E(r.right)+'</div>'+
+      (r.rep?'<div class="cf">🧩 בחרה '+r.rep.n+' פעמים "'+E(r.rep.a)+'" במקום "'+E(r.right)+'"</div>':'')+
       '<div class="m">טעתה '+(r.bad===1?'פעם אחת':r.bad+' פעמים')+' מתוך '+r.n+' · '+(r.fixed?'✓ אחר כך ענתה נכון':'⏳ עוד לא ענתה נכון')+'</div></div>';
   }
   function exHtml(pid,g,i){
@@ -107,7 +114,10 @@ details.er-old>summary{cursor:pointer;font-weight:800;margin:14px 0 4px;}
     const T=new Map(); L.forEach(r=>{ if(!T.has(r.tp)) T.set(r.tp,[]); T.get(r.tp).push(r); });
     const tps=[...T.entries()].sort((a,b)=>b[1].length-a[1].length);
     const open=g.L.filter(r=>!r.fixed).length;
-    let h='<div class="er-ex"><h3>'+E(g.title)+'</h3><div class="d">'+(g.date?'📅 '+E(g.date)+' · ':'')+L.length+' שאלות'+(open?' · '+open+' עוד פתוחות':'')+'</div>'+
+    /* 🧩 מה היא מבלבלת — עד 3 שורות לבחינה, הכי חוזרות קודם (רק צפייה) */
+    const cf=L.filter(r=>r.rep).sort((a,b)=>b.rep.n-a.rep.n).slice(0,3);
+    const cfH=cf.length?'<div class="er-cf"><b>🧩 מה היא מבלבלת</b>'+cf.map(r=>'<div>מתבלבלת בין "'+E(r.rep.a)+'" ל-"'+E(r.right)+'" <small>('+r.rep.n+' פעמים'+(r.fixed?' · ✓ אחר כך ענתה נכון':'')+')</small></div>').join('')+'</div>':'';
+    let h='<div class="er-ex"><h3>'+E(g.title)+'</h3><div class="d">'+(g.date?'📅 '+E(g.date)+' · ':'')+L.length+' שאלות'+(open?' · '+open+' עוד פתוחות':'')+'</div>'+cfH+
       tps.map(([tp,R])=>(tps.length>1||tp!=='שונות'?'<div class="er-tp">'+E(tp)+' ('+R.length+')</div>':'')+R.sort((a,b)=>(a.fixed-b.fixed)||b.bad-a.bad).map(qHtml).join('')).join('');
     /* שליחת תרגול — רק לבחינה פעילה, ורק אחרי אישור */
     if(g.ex&&!g.old&&open){
