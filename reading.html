@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<script src="tm-err.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>קריאה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="tm-voice.js"></script>
+<style>
+/* 📖 יחידת קריאה לאביב (8.12.2026, ביקש ההורה): "הדרך הביתה" — סיפור בהמשכים עם ידע אמיתי על צבי ים.
+   לפי המחקר ששלח ההורה: 6 תחנות קבועות, עמודים קצרים בדפדוף (בלי גלילה ארוכה), שער עצירה בסוף כל עמוד,
+   רנטגן מילים, הקראה בקול של הילה עם סימון המילה, "מה העיקר?", 4 שאלות מדורגות עם סימון ההוכחה בטקסט, וכיול בסוף.
+   בלי שעון, בלי ספירה לאחור ובלי ניקוד על מהירות. */
+:root{
+  --paper:#FBF6EC; --card:#fff; --ink:#2B3245; --soft:#5E6678; --line:#E7DFCC;
+  --acc:#1E6B7A; --acc-soft:#DDEFF2; --ok:#2F8F57; --ok-soft:#E3F5EA; --warn:#A86A12; --warn-soft:#FFF3DA;
+  --pre:#2D6CDF; --pre-soft:#E1ECFF; --root:#D9731A; --root-soft:#FFEBD7; --suf:#8A4FC8; --suf-soft:#F1E6FC;
+  --hl:#FFE79A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;overscroll-behavior:none;}
+body{background:var(--paper);font-family:'Heebo',sans-serif;color:var(--ink);}
+button{font-family:inherit;cursor:pointer;color:inherit;}
+.app{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;}
+/* מסלול 6 התחנות */
+.trail{display:flex;gap:4px;padding:8px 12px 6px;}
+.trail i{flex:1;height:6px;border-radius:4px;background:#E8DFCB;}
+.trail i.done{background:#9CC9C0;} .trail i.now{background:var(--acc);}
+.stn{font-size:.82rem;color:var(--soft);padding:0 14px 4px;font-weight:700;}
+#main{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 12px calc(10px + env(safe-area-inset-bottom,0px));}
+.scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin:8px 0;}
+h1{font-size:1.55rem;margin:6px 0 4px;} h2{font-size:1.2rem;margin:4px 0 8px;} h3{font-size:1.02rem;margin:2px 0 6px;}
+p{margin:0 0 8px;line-height:1.6;}
+.mut{color:var(--soft);font-size:.92rem;}
+.go{display:block;width:100%;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:1.15rem;font-weight:800;padding:14px;margin-top:10px;box-shadow:0 3px 0 #134650;}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #134650;}
+.go[disabled]{opacity:.45;box-shadow:none;}
+.ghost{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:.98rem;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font-weight:600;font-size:1rem;text-align:right;line-height:1.35;}
+.chip.on{border-color:var(--acc);background:var(--acc-soft);}
+.chip.ok{border-color:var(--ok);background:var(--ok-soft);}
+.chip.no{border-color:#D9A3A0;background:#FBEDEC;}
+.opts{display:flex;flex-direction:column;gap:8px;margin:8px 0;}
+.opts .chip{width:100%;}
+.coach{display:flex;gap:10px;align-items:flex-start;background:var(--acc-soft);border-radius:16px;padding:10px 12px;margin:8px 0;font-size:.98rem;line-height:1.55;animation:pop .25s ease;}
+.coach .av{font-size:1.5rem;line-height:1;}
+.coach.ok{background:var(--ok-soft);} .coach.warn{background:var(--warn-soft);}
+@keyframes pop{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+textarea{width:100%;min-height:84px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:1.05rem;line-height:1.5;resize:vertical;background:#fff;color:var(--ink);}
+textarea:focus{outline:2px solid var(--acc);border-color:transparent;}
+
+/* הספר */
+.book{flex:1;min-height:0;display:flex;flex-direction:column;}
+.bk-top{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;}
+.bk-top .pg{font-weight:800;color:var(--acc);font-size:.95rem;flex:1;}
+.sq{width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center;padding:0;}
+.sq.on{background:var(--acc);border-color:var(--acc);color:#fff;}
+.spd{height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:.85rem;padding:0 10px;}
+.leaf{flex:1;min-height:0;overflow:auto;background:#FFFDF8;border:1.5px solid var(--line);border-radius:20px;padding:18px 18px 14px;box-shadow:0 2px 0 #EFE6D2, 0 10px 24px rgba(60,40,10,.06);position:relative;}
+.leaf.in-l{animation:inL .28s ease;} .leaf.in-r{animation:inR .28s ease;}
+@keyframes inL{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:none;}}
+@keyframes inR{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:none;}}
+.txt{font-family:'Frank Ruhl Libre','Heebo',serif;font-size:1.32rem;line-height:1.95;}
+.txt p{margin:0 0 .65em;line-height:1.95;}
+.s{border-radius:6px;transition:background .2s;}
+.s.say{background:#FFF6CF;}
+.s.mark{background:#FFE08A;box-shadow:0 0 0 2px #F3C343;}
+.s.hint{background:#E8F4D9;box-shadow:0 0 0 2px #A9D18E;}
+.s.ctx{background:#EAF2FF;}
+.w{border-radius:5px;padding:0 1px;}
+.w.x{border-bottom:2.5px dotted var(--root);}
+.w.say{background:var(--hl);}
+.w.pick{background:#FFD3B3;}
+.markmode .s{cursor:pointer;}
+.markmode .s:hover{background:#FFF6CF;}
+.purpose{background:var(--warn-soft);border-radius:14px;padding:9px 12px;font-size:.95rem;margin:0 0 8px;line-height:1.5;}
+.gate{display:flex;gap:8px;margin-top:8px;}
+.gate button{flex:1;border-radius:16px;padding:13px 8px;font-size:1.05rem;font-weight:800;border:2px solid var(--line);background:#fff;}
+.gate .yes{border-color:#A9D3B9;background:var(--ok-soft);color:#1E6A40;}
+.gate .stuck{border-color:#E9CF9D;background:var(--warn-soft);color:#7A4E0E;}
+.nav{display:flex;gap:8px;margin-top:8px;}
+.nav .go{margin:0;flex:2;} .nav .ghost{flex:1;}
+.tip{font-size:.9rem;color:var(--soft);text-align:center;margin-top:6px;min-height:1.2em;}
+
+/* תצוגה מפוצלת: הטקסט תמיד גלוי ליד אזור העבודה */
+.split{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,44%) minmax(0,1fr);gap:8px;}
+.split .pane{min-height:0;display:flex;flex-direction:column;}
+.split .pane .leaf{padding:12px 14px;}
+.split .pane .txt{font-size:1.12rem;line-height:1.8;}
+.split .pane .txt p{line-height:1.8;}
+.pane-nav{display:flex;align-items:center;gap:6px;padding:0 2px 4px;font-size:.85rem;font-weight:800;color:var(--acc);}
+.pane-nav span{flex:1;}
+.pane-nav button{width:36px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;}
+.work{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;}
+@media (min-width:760px) and (orientation:landscape), (min-width:900px){
+  .split{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+}
+.steps{display:flex;gap:6px;margin:2px 0 6px;}
+.steps b{flex:1;height:5px;border-radius:4px;background:#E8DFCB;} .steps b.on{background:var(--acc);}
+
+/* מילים ורנטגן */
+.kw{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.kwc{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;min-height:96px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
+.kwc b{font-size:1.35rem;font-family:'Frank Ruhl Libre',serif;}
+.kwc.open{background:var(--acc-soft);text-align:right;align-items:stretch;justify-content:flex-start;}
+.kwc .d{font-size:.92rem;line-height:1.45;}
+.kwc .e{font-size:.85rem;color:var(--soft);line-height:1.4;}
+.xr{display:flex;direction:rtl;justify-content:center;gap:3px;flex-wrap:wrap;margin:8px 0;}
+.xr span{font-family:'Frank Ruhl Libre',serif;font-size:1.9rem;font-weight:700;padding:2px 9px;border-radius:12px;}
+.xr .pre{background:var(--pre-soft);color:var(--pre);} .xr .root{background:var(--root-soft);color:var(--root);} .xr .suf{background:var(--suf-soft);color:var(--suf);}
+.xl{list-style:none;padding:0;margin:4px 0;}
+.xl li{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:.96rem;line-height:1.45;}
+.xl li b{min-width:3.2em;text-align:center;border-radius:8px;padding:1px 6px;font-family:'Frank Ruhl Libre',serif;font-size:1.1rem;}
+.xl .pre b{background:var(--pre-soft);color:var(--pre);} .xl .root b{background:var(--root-soft);color:var(--root);} .xl .suf b{background:var(--suf-soft);color:var(--suf);}
+.legend{display:flex;gap:10px;justify-content:center;font-size:.8rem;color:var(--soft);margin-top:4px;}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:middle;}
+.nik{font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;text-align:center;margin:4px 0;}
+.build{display:flex;direction:rtl;justify-content:center;gap:4px;min-height:58px;border:2px dashed var(--line);border-radius:16px;padding:6px;margin:10px 0;align-items:center;}
+.build span{font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+.pieces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;}
+.pieces button{font-family:'Frank Ruhl Libre',serif;font-size:1.7rem;font-weight:700;min-width:64px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 12px;}
+.pieces button[disabled]{opacity:.25;}
+.shake{animation:shk .35s;}
+@keyframes shk{20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+
+/* חלונית בשוליים (נפתחת בעדינות מלמטה) */
+#veil{position:fixed;inset:0;background:rgba(30,30,40,.18);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;}
+#veil.on{opacity:1;pointer-events:auto;}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-height:78%;overflow:auto;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.14);padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .26s ease;z-index:21;max-width:640px;margin:0 auto;}
+#sheet.on{transform:none;}
+#sheet .grab{width:44px;height:5px;border-radius:3px;background:#E2D9C5;margin:0 auto 8px;}
+#sheet .x{position:absolute;left:12px;top:10px;width:36px;height:36px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:1rem;}
+.sbtns{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.sbtns button{text-align:right;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px;font-weight:700;font-size:1rem;}
+.conn .a{background:#E5EEFF;border-radius:6px;padding:0 3px;} .conn .b{background:#E3F5EA;border-radius:6px;padding:0 3px;} .conn .c{background:#FFE08A;border-radius:6px;padding:0 4px;font-weight:800;}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;margin:8px 0;font-size:.95rem;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;}
+.tbl th,.tbl td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45;}
+.tbl th{background:#F6F0E2;} .tbl tr:last-child td{border-bottom:0;}
+.ends{font-family:'Frank Ruhl Libre',serif;font-size:1.15rem;line-height:1.8;background:#FFFDF8;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;}
+.cover{text-align:center;padding:10px 4px;}
+.cover .big{font-size:4rem;line-height:1.1;}
+.eps{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+.ep{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px;text-align:right;}
+.ep .n{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;}
+.ep.lock{opacity:.55;} .ep.lock .n{background:#B9B2A2;}
+.ep div{flex:1;} .ep small{display:block;color:var(--soft);}
+.ep.done .n{background:var(--ok);}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30;}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 2.8s ease-in forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="trail" id="trail"></div>
+  <div class="stn" id="stn"></div>
+  <div id="main"></div>
+</div>
+<div id="veil"></div>
+<div id="sheet"><div class="grab"></div><button type="button" class="x" id="sheetX" aria-label="סגירה">✕</button><div id="sheetIn"></div></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const H=new URLSearchParams(location.hash.slice(1));
+const NAME=H.get('p')||'', PID=H.get('pid')||'aviv';
+const UNIT='hb1';
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=w=>String(w).replace(/[^א-תa-zA-Z0-9]/g,'');
+const send=o=>{ try{ parent.postMessage(Object.assign({pid:PID,unit:UNIT},o),'*'); }catch(e){} };
+
+/* ===================== התוכן: פרק 1 ===================== */
+/* כל עמוד = פסקה אחת או שתיים (שלא יהיה צריך לגלול). seg = לאיזה מקטע של "מה העיקר?" העמוד שייך. */
+const PAGES=[
+ {seg:0,p:[[`אמא אמרה שזה יהיה "שבוע של שקט".`,`אני הייתי בטוחה שזה יהיה שבוע של שעמום.`],
+          [`דודה שירה היא פקחית ברשות הטבע והגנים, והיא גרה בבית קטן ליד החוף במכמורת.`,`אין לה טלוויזיה, הקליטה בטלפון נעלמת בכל פעם שמתרחקים מהחלון, והדבר הכי מרגש שקרה ביום הראשון היה שחף שגנב לי חצי כריך.`]]},
+ {seg:0,p:[[`ואז, ביום השלישי, בעשר וחצי בלילה, הטלפון של דודה שירה צלצל.`,`היא הקשיבה, אמרה רק "בדרך", ותפסה פנס.`],
+          [`"תנעלי נעליים," היא אמרה לי.`,`"הלילה את הולכת לראות משהו שרוב האנשים לא רואים אף פעם בחיים."`]]},
+ {seg:0,p:[[`החוף היה חשוך לגמרי.`,`דודה שירה הדליקה פנס עם אור אדום וחלש, ולא הסכימה שאדליק את הפנס של הטלפון.`,`"אור לבן עלול לבלבל אותם," היא לחשה.`,`לא הבנתי את מי.`]]},
+ {seg:0,p:[[`הלכנו עד אזור קטן שהיה מגודר ברשת.`,`בתוכו היו כמה ריבועים של חול, ובכל ריבוע היה שלט קטן עם תאריך.`,`"אלה קנים של צבי ים," הסבירה דודה שירה.`,`"לפני כחודשיים, צבות ים יצאו בלילה מהמים, חפרו בור עמוק בחול והטילו בו בערך מאה ביצים.`,`אנחנו העברנו את הביצים לכאן, כדי ששום שועל או כלב לא יחפור אותן ושאף אחד לא ידרוך עליהן."`],
+          [`היא כיוונה את הפנס לאחד הריבועים.`,`"תסתכלי טוב. ואל תזוזי."`]]},
+ {seg:1,p:[[`בהתחלה לא ראיתי כלום.`,`אחר כך החול זז.`,`רק קצת, כאילו מישהו נושם מתחתיו.`,`ואז, בבת אחת, הוא התחיל "לרתוח".`],
+          [`ראש קטנטן הציץ מתוך החול, אחריו עוד אחד, ועוד אחד, ותוך דקה עשרות צבונים בגודל של מפתח טיפסו זה על גבי זה.`,`הם לא חיכו אפילו שנייה.`,`כולם התחילו לדדות, מהר ובמאמץ, לכיוון אחד בדיוק: הים.`]]},
+ {seg:1,p:[[`"איך הם יודעים לאן ללכת?" שאלתי כשהתכופפתי אליהם.`,`"אף אחד לא הראה להם."`],
+          [`"הם הולכים לכיוון האופק הכי בהיר," ענתה דודה שירה.`,`"בלילה, הים מחזיר את האור של הירח והכוכבים, ולכן הוא בהיר יותר מהיבשה.`,`זה אינסטינקט. הם יודעים את זה מהרגע שבקעו."`]]},
+ {seg:1,p:[[`אבל צבון אחד לא הלך לים.`,`הוא הסתובב והתחיל לדדות בדיוק לכיוון ההפוך: אל האורות הצהובים של בית הקפה בקצה החוף.`],
+          [`"דודה!" לחשתי בבהלה.`],
+          [`"זאת בדיוק הבעיה," היא אמרה, והרימה אותו בעדינות.`,`"האורות של בני האדם חזקים יותר מהירח.`,`לכן הצבונים מתבלבלים והולכים לכביש או לחניה, ושם הם מתייבשים או נדרסים."`]]},
+ {seg:1,p:[[`היא הניחה אותו על החול הרטוב, קרוב לגלים.`,`הפעם הוא לא התבלבל.`,`גל קטן הגיע, הרים אותו, והוא נעלם בחושך.`],
+          [`נשארתי לעמוד שם, והלב שלי דפק.`,`רק לפני שתי דקות הוא עוד היה בתוך ביצה.`]]},
+ {seg:2,p:[[`כשהאחרון נכנס למים, דודה שירה התיישבה על החול.`,`"את יודעת מה הכי מטורף?" היא אמרה.`,`"את הקן הזה הטילה צבה שאנחנו מכירים כבר הרבה שנים.`,`יש לה תג מתכת קטן על הסנפיר, ואנחנו קוראים לה 'סבתא'.`,`כל שנתיים או שלוש היא חוזרת בדיוק לחוף הזה."`]]},
+ {seg:2,p:[[`"למה דווקא לפה?"`],
+          [`"חוקרים גילו שצבות ים חוזרות להטיל ביצים ליד החוף שבו הן עצמן בקעו.`,`כנראה שגם סבתא יצאה מהחול כאן, לפני יותר משלושים שנה."`],
+          [`"רגע. היא נכנסה לים כשהייתה בגודל של מפתח, נעלמה לשלושים שנה, ואז מצאה בדיוק את החוף שלה?"`],
+          [`"בלי מפה, בלי GPS, אחרי אלפי קילומטרים בים."`]]},
+ {seg:2,p:[[`רציתי לשאול איך, אבל אז ראיתי משהו בקן.`,`החול כבר היה שקט, אבל בפינה, משהו עוד זז.`],
+          [`"דודה שירה," לחשתי.`,`"נשאר שם עוד אחד."`],
+          [`היא כיוונה לשם את הפנס, ופתאום הפנים שלה השתנו.`]]}
+];
+const NP=PAGES.length;
+/* מזהה לכל משפט: "עמוד-מספר" */
+const SENT={};
+PAGES.forEach((pg,pi)=>{ let k=0; pg.p.forEach(par=>par.forEach(s=>{ SENT[pi+'-'+k]=s; k++; })); });
+const sid=(pi,startsWith)=>{ for(const k in SENT){ if(k.split('-')[0]==String(pi)&&SENT[k].indexOf(startsWith)===0) return k; } return null; };
+
+/* רנטגן מילים: אותיות שימוש ותחיליות (כחול) · השורש (כתום) · סופית ונטייה (סגול) */
+const XR={
+ 'כשהתכופפתי':{nik:'כְּשֶׁהִתְכּוֹפַפְתִּי',say:'כשהתכופפתי',parts:[['כש','pre','כאשר — מתי זה קרה'],['הת','pre','עשיתי את זה לגוף שלי'],['כופפ','root','השורש כ־פ־פ: לכופף, להתעקם'],['תי','suf','אני, בזמן עבר']],fam:['כיפוף','כפוף','לכופף'],mean:'כשהורדתי את הגוף שלי למטה, אליהם.'},
+ 'הצבונים':{nik:'הַצָּבוֹנִים',parts:[['ה','pre','ה׳ הידיעה — הצבונים האלה, שכבר דיברנו עליהם'],['צב','root','המילה צב'],['ון','suf','ון = קטן (כמו דובון, ספרון)'],['ים','suf','ים = הרבה, רבים']],fam:['צב','צבה','צבי ים'],mean:'הצבים הקטנים, שרק עכשיו בקעו.'},
+ 'מתבלבלים':{nik:'מִתְבַּלְבְּלִים',parts:[['מת','pre','קורה להם, לבד'],['בלבל','root','השורש ב־ל־ב־ל'],['ים','suf','הם, הרבה']],fam:['בלבול','מבולבל','לבלבל'],mean:'לא יודעים לאן ללכת, ולכן הולכים לכיוון הלא נכון.'},
+ 'מגודר':{nik:'מְגֻדָּר',parts:[['מ','pre','מצב — ככה הוא נראה'],['גודר','root','השורש ג־ד־ר: גדר']],fam:['גדר','לגדר','גידור'],mean:'יש מסביבו גדר.'},
+ 'והטילו':{nik:'וְהֵטִילוּ',parts:[['ו','pre','וגם'],['הטיל','root','להטיל ביצים = להוציא ביצים מהגוף'],['ו','suf','הם, בזמן עבר']],fam:['להטיל','הטלה'],mean:'וגם הוציאו ביצים מהגוף שלהן.'},
+ 'הטילה':{nik:'הֵטִילָה',parts:[['הטיל','root','להטיל ביצים = להוציא ביצים מהגוף'],['ה','suf','היא, בזמן עבר']],fam:['להטיל','הטלה','הטילו'],mean:'היא הוציאה את הביצים מהגוף שלה.'},
+ 'שבקעו':{nik:'שֶׁבָּקְעוּ',parts:[['ש','pre','ש = אשר'],['בקע','root','השורש ב־ק־ע: לשבור ולצאת'],['ו','suf','הם, בזמן עבר']],fam:['בקיעה','לבקוע','בקע (סדק)'],mean:'שיצאו מתוך הביצה.'},
+ 'בקעו':{nik:'בָּקְעוּ',parts:[['בקע','root','השורש ב־ק־ע: לשבור ולצאת'],['ו','suf','הן, בזמן עבר']],fam:['בקיעה','לבקוע','שבקעו'],mean:'יצאו מתוך הביצה.'},
+ 'מתייבשים':{nik:'מִתְיַבְּשִׁים',parts:[['מת','pre','קורה להם, לבד'],['ייבש','root','השורש י־ב־ש: יבש'],['ים','suf','הם, הרבה']],fam:['יבש','יבשה','לייבש'],mean:'נהיים יבשים בלי מים, וזה מסוכן לצב ים.'},
+ 'נדרסים':{nik:'נִדְרָסִים',parts:[['נ','pre','קורה להם (מישהו אחר עושה את זה)'],['דרס','root','השורש ד־ר־ס: רכב עובר על משהו'],['ים','suf','הם, הרבה']],fam:['דריסה','לדרוס','דרוס'],mean:'מכונית עוברת עליהם.'},
+ 'האופק':{nik:'הָאֹפֶק',parts:[['ה','pre','ה׳ הידיעה'],['אופק','root','מילה בפני עצמה']],fam:['אופקי (שוכב לרוחב)','אופקים (רבים)'],mean:'הקו הרחוק שבו נדמה שהשמיים נוגעים בים.'},
+ 'שמתרחקים':{nik:'שֶׁמִּתְרַחֲקִים',parts:[['ש','pre','ש = אשר'],['מת','pre','עושים את זה בעצמנו'],['רחק','root','השורש ר־ח־ק: רחוק'],['ים','suf','אנחנו, הרבה']],fam:['רחוק','מרחק','להתרחק'],mean:'כשהולכים רחוק יותר.'},
+ 'התיישבה':{nik:'הִתְיַשְּׁבָה',parts:[['הת','pre','עשתה את זה בעצמה'],['ישב','root','השורש י־ש־ב: לשבת'],['ה','suf','היא, בזמן עבר']],fam:['ישיבה','מושב','לשבת'],mean:'היא ישבה למטה.'},
+ 'כשהאחרון':{nik:'כְּשֶׁהָאַחֲרוֹן',parts:[['כש','pre','כאשר — מתי'],['ה','pre','ה׳ הידיעה'],['אחרון','root','השורש א־ח־ר: אחרי, אחר כך']],fam:['אחרי','אחר כך','אחרונה'],mean:'כשהצבון האחרון מכולם…'}
+};
+/* 4 מילות מפתח עיוניות */
+const KEYW=[
+ {w:'קֵן',d:'המקום שבו בעל חיים מטיל ביצים או מגדל את הצאצאים שלו.',e:'ציפור בונה קן מענפים. צבת ים חופרת קן בחול.'},
+ {w:'בְּקִיעָה',d:'הרגע שבו גוזל או צבון שובר את הביצה ויוצא ממנה.',e:'כמו אפרוח שמנקר את הקליפה מבפנים.'},
+ {w:'אֹפֶק',d:'הקו הרחוק שבו נדמה שהשמיים נוגעים בים או באדמה.',e:'בשקיעה, השמש "נכנסת" לאופק.'},
+ {w:'אִינְסְטִינְקְט',d:'משהו שבעל חיים יודע לעשות מהרגע שנולד, בלי שאף אחד לימד אותו.',e:'תינוק יודע לינוק בלי שיעור.'}
+];
+/* "בנה ופרק": 3 מילים מורכבות מהפרק */
+const BUILD=[
+ {w:'כשהתכופפתי',parts:[['כש','pre'],['הת','pre'],['כופפ','root'],['תי','suf']]},
+ {w:'הצבונים',parts:[['ה','pre'],['צב','root'],['ון','suf'],['ים','suf']]},
+ {w:'מתבלבלים',parts:[['מת','pre'],['בלבל','root'],['ים','suf']]}
+];
+/* מילות קישור — לאשף "נתקעתי" */
+const CONN={'לכן':['תוצאה','מה יצא מזה'],'ולכן':['תוצאה','מה יצא מזה'],'כי':['סיבה','למה זה קרה'],'אבל':['ניגוד','משהו אחר ממה שציפינו'],'כדי':['מטרה','בשביל מה'],'כאילו':['השוואה','זה דומה ל…'],'ואז':['רצף','מה קרה אחר כך'],'אחר':['רצף','מה קרה אחר כך'],'אחריו':['רצף','מה בא אחר כך'],'כשהאחרון':['זמן','מתי זה קרה'],'כשהתכופפתי':['זמן','מתי זה קרה']};
+
+/* "מה העיקר?" — 3 מקטעים */
+const SEGS=[
+ {pages:[0,1,2,3],name:'מקטע 1: הלילה על החוף',
+  topic:{opts:['דודה שירה והקנים של צבי הים','השחף שגנב חצי כריך','הטלפון בלי קליטה'],ok:0,why:'רוב העמודים מספרים על הלילה שבו דודה שירה לקחה אותך אל הקנים.'},
+  struct:{ok:['רצף','תיאור'],why:'דברים קורים אחד אחרי השני: שבוע משעמם → טלפון בלילה → החוף → הקנים.'},
+  keys:['צב','צבי','צבות','קן','קנים','ביצים','ביצה','דודה','חוף','פקחית'],
+  hint1:'מי לקחה אותה בלילה לחוף, ומה היא הראתה לה שם?',key:'3-2',
+  starter:'דודה שירה לקחה אותי בלילה אל…',
+  pick:['דודה שירה, פקחית, לקחה אותה בלילה לחוף כדי להראות לה קנים של צבי ים שמוגנים ברשת.','היא הייתה אצל הדודה שלה והשתעממה.']},
+ {pages:[4,5,6,7],name:'מקטע 2: הבקיעה',
+  topic:{opts:['הצבונים שבקעו ורצו לים','בית הקפה בקצה החוף','הפנס האדום'],ok:0,why:'בכל העמודים האלה הצבונים בוקעים ורצים לים — ואחד מהם מתבלבל.'},
+  struct:{ok:['בעיה ופתרון','סיבה ותוצאה','רצף'],why:'יש פה בעיה (האורות מבלבלים צבון) ופתרון (דודה שירה מעבירה אותו לגלים).'},
+  keys:['צבון','צבונים','ים','בקעו','אור','אורות','בהיר','התבלבל','מתבלבלים','רצו'],
+  hint1:'לאן כל הצבונים הלכו — ולמה צבון אחד הלך למקום אחר?',key:'6-4',
+  starter:'הצבונים בקעו ורצו אל… אבל אחד…',
+  pick:['הצבונים בקעו ורצו לים כי הוא הכי בהיר, ואחד שהתבלבל מהאורות של בית הקפה ניצל.','יצאו הרבה צבים קטנים מהחול.']},
+ {pages:[8,9,10],name:'מקטע 3: הסוד של סבתא',
+  topic:{opts:['הצבה "סבתא" שחוזרת לחוף שבו נולדה','תג המתכת על הסנפיר','הפנס של דודה שירה'],ok:0,why:'העמודים האלה מספרים על הצבה שחוזרת שוב ושוב לאותו חוף.'},
+  struct:{ok:['תיאור','סיבה ותוצאה'],why:'הקטע מתאר תופעה מפתיעה: צבות ים חוזרות לחוף שבו נולדו.'},
+  keys:['חוזרת','חוזרות','חזרה','סבתא','נולדה','בקעו','חוף','שלושים','צבה','צבות'],
+  hint1:'מה מיוחד בצבה שהטילה את הקן? לאן היא חוזרת?',key:'9-1',
+  starter:'צבות ים חוזרות אל…',
+  pick:['צבות ים חוזרות להטיל ביצים בחוף שבו הן עצמן בקעו, גם אחרי שלושים שנה ובלי מפה.','לצבה יש תג על הסנפיר.']}
+];
+const STRUCTS=[['סיבה ותוצאה','משהו קרה בגלל משהו אחר'],['השוואה','מה דומה ומה שונה'],['בעיה ופתרון','יש בעיה, ומישהו פותר אותה'],['רצף','דברים קורים אחד אחרי השני'],['תיאור','מתארים איך משהו נראה או עובד']];
+
+/* 4 שאלות לפי ארבעת ממדי ההבנה */
+const QS=[
+ {k:'איתור מידע',q:'למה דודה שירה לא הרשתה להדליק את הפנס של הטלפון?',type:'mc',
+  opts:['כי אור לבן עלול לבלבל את הצבים','כי הסוללה של הטלפון כמעט נגמרה','כי אסור להשתמש בטלפון בשמורה'],ok:0,
+  ev:[sid(2,'"אור לבן')],evPage:2,
+  h1:'חפשי בעמוד 3 — איפה שהן מגיעות לחוף החשוך.',why:'דודה שירה לוחשת שאור לבן עלול לבלבל "אותם" — את הצבונים. בהמשך מבינים למה: הם הולכים לאור.'},
+ {k:'היסק',q:'בעמוד 8 כתוב "הלב שלי דפק". מה היא הרגישה ברגע הזה?',type:'mc',
+  opts:['התרגשות ופחד — הצבון כמעט הלך לאיבוד, והוא רק נולד','כעס על דודה שירה שהרימה את הצבון','שעמום, כי זה לקח הרבה זמן'],ok:0,
+  ev:[sid(6,'"דודה!"'),sid(7,'רק לפני'),sid(7,'נשארתי')],evPage:7,
+  h1:'מה קרה לצבון רגע לפני? חזרי לעמודים 7–8.',why:'רגע לפני היא לחשה "בבהלה" כשהצבון הלך לאורות, ואז ראתה אותו נעלם בים. ועוד: "רק לפני שתי דקות הוא עוד היה בתוך ביצה".'},
+ {k:'עיבוד ויישום',q:'בעל בית הקפה שבקצה החוף שואל: "מה כדאי לי לעשות בלילות שבהם צבונים בוקעים?" מה תמליצי לו, ולמה?',type:'open',
+  keys:['אור','אורות','לכבות','לכבות','לכבה','חושך','חשוך','להחשיך','תאורה','מנורות','מנורה','אדום','להנמיך','וילון'],
+  ev:[sid(6,'"האורות'),sid(6,'לכן הצבונים')],evPage:6,
+  h1:'מה משך את הצבון לכיוון הלא נכון? תסתכלי בטבלה.',starter:'אני ממליצה לו… כי הצבונים…',
+  pick:['לכבות או להנמיך את האורות שפונים לחוף, כי הצבונים הולכים לאור הכי חזק ועלולים להגיע לכביש.','לסגור את בית הקפה מוקדם כדי שיהיה שקט.'],
+  why:'הצבונים הולכים לאור הכי חזק. אם בית הקפה מכבה או מנמיך אורות שפונים לחוף, הים שוב יהיה הדבר הכי בהיר.'},
+ {k:'לשון ועמדת הכותבת',q:'הכותבת כתבה שהחול התחיל "לרתוח", למרות שהוא לא היה חם. למה היא בחרה דווקא במילה הזאת?',type:'mc',
+  opts:['כדי שנדמיין את החול זז ומבעבע מלמטה, כמו מים שרותחים','כי בלילה החול חם מאוד','כי הצבונים מחממים את החול'],ok:0,
+  h1:'איך נראים מים כשהם רותחים? ומה החול עשה באותו רגע?',why:'זו השאלה (מטפורה): המילה "לרתוח" עוזרת לנו לראות את החול מבעבע מכל הצבונים שעולים בבת אחת. בגלל זה היא גם שמה את המילה במירכאות.'}
+];
+const OWN=['איך…','למה…','מה יקרה אם…','מה ההבדל בין…'];
+const CURIOUS=['יש להן מפה בראש 🗺️','הן מריחות את הבית 👃','הן מרגישות משהו שאנחנו לא מרגישים 🧲','סתם מזל 🍀'];
+const STN=['חימום','קריאה עם מטרה','קריאה ועצירות','מה העיקר?','שאלות','סיכום'];
+
+/* ===================== שמירה ===================== */
+const LSK='rd_'+PID+'_'+UNIT;
+let S;
+function fresh(){ return {v:1,start:Date.now(),scr:'home',page:0,maxPage:0,gates:{},stuck:[],guess:null,build:0,sums:['','',''],sumLvl:[0,0,0],q:{},own:'',resp:'',conf:null,tools:[],audio:{model:0,page:0,word:0,xr:0},done:0,runs:0}; }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(LSK)||'null'); if(o&&o.v===1) return Object.assign(fresh(),o); }catch(e){} return fresh(); }
+function save(push){ try{ localStorage.setItem(LSK,JSON.stringify(S)); }catch(e){} if(push) send({tm:'readSave',d:S}); }
+S=load(); S.scr='home';
+
+/* ===================== הקראה עם סימון המילה ===================== */
+const SS=window.speechSynthesis;
+const RATES=[[0.8,'🐢 לאט'],[0.95,'רגיל'],[1.1,'🐇 מהר']];
+let rateI=+(localStorage.getItem('rd_rate')||1); if(!(rateI>=0&&rateI<=2)) rateI=1;
+let msPerChar=+(localStorage.getItem('rd_mpc')||70); if(!(msPerChar>30&&msPerChar<200)) msPerChar=70;
+let play={gen:0,on:false,timer:null};
+function heVoice(){ try{ const v=SS.getVoices(); return v.find(x=>/^he|^iw/i.test(x.lang))||null; }catch(e){ return null; } }
+function stopSay(){
+  play.gen++; play.on=false; clearInterval(play.timer); play.timer=null;
+  try{ SS&&SS.cancel(); }catch(e){}
+  document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'));
+  const b=$('bkPlay'); if(b){ b.classList.remove('on'); b.textContent='🎧'; }
+}
+/* items: [{el: משפט (span.s) או null, text}] — משפט אחרי משפט, המילה הנקראת מודגשת */
+function sayList(items,done){
+  if(!SS){ done&&done(); return; }
+  stopSay(); const g=play.gen; play.on=true; let i=0;
+  const next=()=>{
+    if(g!==play.gen) return;
+    document.querySelectorAll('.say').forEach(e=>e.classList.remove('say'));
+    if(i>=items.length){ play.on=false; const b=$('bkPlay'); if(b){ b.classList.remove('on'); b.textContent='🎧'; } done&&done(); return; }
+    const it=items[i++], el=it.el, words=el?[...el.querySelectorAll('.w')]:[];
+    const u=new SpeechSynthesisUtterance(it.text); u.lang='he-IL'; u.rate=RATES[rateI][0];
+    const hv=heVoice(); if(hv) u.voice=hv;
+    let t0=0, gotB=false;
+    const offs=[]; { let o=0; words.forEach(w=>{ offs.push(o); o+=w.textContent.length+1; }); }
+    const mark=k=>{ words.forEach((w,j)=>w.classList.toggle('say',j===k)); };
+    u.onstart=()=>{ if(g!==play.gen) return; t0=Date.now(); if(el) el.classList.add('say'); mark(0);
+      clearInterval(play.timer);
+      play.timer=setInterval(()=>{ if(gotB||g!==play.gen) return; const c=(Date.now()-t0)/(msPerChar/RATES[rateI][0]); let k=0; while(k+1<offs.length&&offs[k+1]<=c) k++; mark(k); },90); };
+    u.onboundary=e=>{ if(g!==play.gen||!words.length) return; if(e.name&&e.name!=='word') return; gotB=true; let k=0; while(k+1<offs.length&&offs[k+1]<=e.charIndex) k++; mark(k); };
+    u.onend=()=>{ clearInterval(play.timer); if(g!==play.gen) return;
+      if(t0&&it.text.length>12){ const per=(Date.now()-t0)*RATES[rateI][0]/it.text.length; if(per>30&&per<200){ msPerChar=msPerChar*0.6+per*0.4; try{ localStorage.setItem('rd_mpc',String(Math.round(msPerChar))); }catch(e){} } }
+      if(el) el.classList.remove('say'); setTimeout(next,160); };
+    u.onerror=()=>{ clearInterval(play.timer); if(g!==play.gen) return; setTimeout(next,60); };
+    try{ SS.speak(u); }catch(e){ next(); }
+  };
+  next();
+}
+function sayText(t){ sayList([{el:null,text:t}]); }
+
+/* ===================== עזרים לתצוגה ===================== */
+function pageHTML(pi,opt){
+  opt=opt||{}; let k=0;
+  return '<div class="txt">'+PAGES[pi].p.map(par=>'<p>'+par.map(s=>{
+    const id=pi+'-'+(k++);
+    const ws=s.split(/\s+/).map(tok=>{ const c=clean(tok); return '<span class="w'+(XR[c]?' x':'')+'" data-w="'+esc(c)+'">'+esc(tok)+'</span>'; }).join(' ');
+    return '<span class="s" data-s="'+id+'">'+ws+'</span>';
+  }).join(' ')+'</p>').join('')+'</div>';
+}
+function sentencesOf(root){ return [...root.querySelectorAll('.s')].map(el=>({el,text:SENT[el.dataset.s]})); }
+function trail(n){
+  $('trail').innerHTML=STN.map((x,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"></i>').join('');
+  $('stn').textContent=n>=0?('תחנה '+(n+1)+' מתוך 6 · '+STN[n]):'';
+}
+function coach(txt,kind){ return '<div class="coach'+(kind?' '+kind:'')+'"><span class="av">🐢</span><div>'+txt+'</div></div>'; }
+function sheet(html){ $('sheetIn').innerHTML=html; $('sheet').classList.add('on'); $('veil').classList.add('on'); }
+function unsheet(){ $('sheet').classList.remove('on'); $('veil').classList.remove('on'); }
+$('sheetX').onclick=unsheet; $('veil').onclick=unsheet;
+function confetti(){
+  const c=document.createElement('div'); c.className='confetti'; const cols=['#1E6B7A','#F6C445','#EF6F6C','#3FA79A','#8E7CC3'];
+  for(let k=0;k<40;k++){ const p=document.createElement('i'); p.style.left=(Math.random()*100)+'%'; p.style.background=cols[k%5]; p.style.animationDelay=(Math.random()*.8)+'s'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(()=>c.remove(),3500);
+}
+function xrayHTML(c){
+  const x=XR[c]; if(!x) return '';
+  return '<h3>🔬 רנטגן מילה</h3>'+
+    '<div class="xr">'+x.parts.map(p=>'<span class="'+p[1]+'">'+esc(p[0])+'</span>').join('')+'</div>'+
+    '<div class="legend"><span><i style="background:var(--pre)"></i>תחילית</span><span><i style="background:var(--root)"></i>שורש</span><span><i style="background:var(--suf)"></i>סופית</span></div>'+
+    '<ul class="xl">'+x.parts.map(p=>'<li class="'+p[1]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[2])+'</span></li>').join('')+'</ul>'+
+    '<p><b>מה זה אומר כאן:</b> '+esc(x.mean)+'</p>'+
+    '<p class="mut">מאותה משפחה: '+x.fam.map(esc).join(' · ')+'</p>'+
+    '<div id="nikBox"></div>'+
+    '<div class="sbtns"><button type="button" id="xrNik">✨ להראות ניקוד ולהשמיע</button></div>';
+}
+function bindXray(c){
+  const b=$('xrNik'); if(!b) return;
+  b.onclick=()=>{ const x=XR[c]; $('nikBox').innerHTML='<div class="nik">'+esc(x.nik)+'</div>'; S.audio.word++; save(); sayText(x.nik); };
+}
+function openXray(c){ S.audio.xr++; save(); sheet(xrayHTML(c)); bindXray(c); }
+
+/* ===================== מסכים ===================== */
+function go(scr){ stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
+function render(){
+  const m=$('main'); m.innerHTML='';
+  ({home,curious,words,build,read,sum,quest,own,end})[S.scr.split(':')[0]](m);
+}
+
+/* --- פתיחה --- */
+function home(m){
+  trail(-1);
+  const fin=S.done>0, started=!fin&&!!S.last;
+  m.innerHTML='<div class="scroll"><div class="cover"><div class="big">🐢🌊</div><h1>הדרך הביתה</h1>'+
+    '<p class="mut">סיפור בהמשכים. הסיפור בדיוני — אבל כל מה שתגלי על צבי ים אמיתי.</p></div>'+
+    '<div class="eps">'+
+      '<button type="button" class="ep'+(fin?' done':'')+'" id="ep1"><span class="n">'+(fin?'✓':'1')+'</span><div><b>פרק 1: החול שהתחיל לזוז</b><small>'+(fin?'קראת! אפשר לקרוא שוב':started?'להמשיך מאיפה שעצרת':'כ־30 דקות · 6 תחנות')+'</small></div><span>←</span></button>'+
+      ['המצפן הסודי','כולן בנות?','אחד מאלף'].map((t,i)=>'<div class="ep lock"><span class="n">'+(i+2)+'</span><div><b>פרק '+(i+2)+': '+t+'</b><small>🔒 בקרוב</small></div></div>').join('')+
+    '</div></div>';
+  $('ep1').onclick=()=>{
+    if(fin){ const r=S.runs||1; S=fresh(); S.runs=r+1; go('curious'); return; }
+    go(started?S.last:'curious');
+  };
+}
+
+/* --- תחנה 1א: שאלת סקרנות --- */
+function curious(m){
+  trail(0);
+  m.innerHTML='<div class="scroll"><div class="card"><h2>🤔 רגע לפני שמתחילים</h2>'+
+    '<p>דמייני שנולדת על חוף ים, שחית לבד לתוך הים, ואחרי 30 שנה מצאת בדיוק את אותו החוף. <b>בלי מפה ובלי טלפון.</b></p>'+
+    '<p><b>איך את חושבת שזה אפשרי?</b> תנחשי — אין פה תשובה לא נכונה.</p>'+
+    '<div class="opts">'+CURIOUS.map((c,i)=>'<button type="button" class="chip'+(S.guess===i?' on':'')+'" data-i="'+i+'">'+esc(c)+'</button>').join('')+'</div>'+
+    '<div id="cuFb"></div></div><button type="button" class="go" id="cuGo" '+(S.guess==null?'disabled':'')+'>יאללה, למילים ←</button></div>';
+  m.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{ S.guess=+b.dataset.i; save(); m.querySelectorAll('.opts .chip').forEach(x=>x.classList.toggle('on',x===b));
+    $('cuFb').innerHTML=coach('ניחוש מעניין. נשמור אותו — <b>בפרק 2 נגלה אם צדקת.</b>'); $('cuGo').disabled=false; });
+  $('cuGo').onclick=()=>go('words');
+}
+
+/* --- תחנה 1ב: 4 מילות מפתח --- */
+function words(m){
+  trail(0);
+  const open={};
+  m.innerHTML='<div class="scroll"><h2>🔑 4 מילים שיופיעו בסיפור</h2><p class="mut">געי בכרטיס כדי לגלות מה המילה אומרת.</p>'+
+    '<div class="kw">'+KEYW.map((k,i)=>'<button type="button" class="kwc" data-i="'+i+'"><b>'+esc(k.w)+'</b><span class="mut">געי בי</span></button>').join('')+'</div>'+
+    '<button type="button" class="go" id="kwGo" disabled>לגלות את כל 4 המילים</button></div>';
+  m.querySelectorAll('.kwc').forEach(b=>b.onclick=()=>{
+    const k=KEYW[+b.dataset.i]; open[b.dataset.i]=1;
+    b.classList.add('open'); b.innerHTML='<b>'+esc(k.w)+' <span style="font-size:1rem">🔊</span></b><span class="d">'+esc(k.d)+'</span><span class="e">'+esc(k.e)+'</span>';
+    sayText(k.w+'. '+k.d);
+    const n=Object.keys(open).length, g=$('kwGo'); g.disabled=n<4; g.textContent=n<4?('גילית '+n+' מתוך 4'):'עכשיו נפרק מילים ←';
+  });
+  $('kwGo').onclick=()=>go('build');
+}
+
+/* --- תחנה 1ג: בנה ופרק --- */
+function build(m){
+  trail(0);
+  const bi=Math.min(S.build,BUILD.length-1), B=BUILD[bi];
+  const order=B.parts.map((p,i)=>i); const sh=order.slice().sort(()=>Math.random()-.5);
+  if(sh.join()===order.join()&&sh.length>1){ sh.reverse(); }
+  let got=0;
+  m.innerHTML='<div class="scroll"><h2>🧩 בני את המילה ('+(bi+1)+' מתוך 3)</h2>'+
+    '<p>המילה מהסיפור: <b style="font-family:\'Frank Ruhl Libre\',serif;font-size:1.3rem">'+esc(B.w)+'</b></p>'+
+    '<p class="mut">געי בחלקים לפי הסדר — מימין לשמאל.</p>'+
+    '<div class="build" id="bdLine"></div><div class="pieces" id="bdP">'+sh.map(i=>'<button type="button" data-i="'+i+'">'+esc(B.parts[i][0])+'</button>').join('')+'</div>'+
+    '<div id="bdOut"></div></div>';
+  m.querySelectorAll('#bdP button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i!==got){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      $('bdOut').innerHTML=coach(got===0?'רמז: מה בא בהתחלה — מימין? חפשי את האותיות שהמילה מתחילה בהן.':'כמעט. מה בא אחרי <b>'+esc(B.parts[got-1][0])+'</b>?','warn'); return; }
+    b.disabled=true; got++;
+    $('bdLine').insertAdjacentHTML('beforeend','<span class="'+B.parts[i][1]+'" style="background:var(--'+B.parts[i][1]+'-soft);color:var(--'+B.parts[i][1]+')">'+esc(B.parts[i][0])+'</span>');
+    $('bdOut').innerHTML='';
+    if(got===B.parts.length){
+      const c=clean(B.w), x=XR[c]||XR['הצבונים'];
+      $('bdOut').innerHTML=coach('בנית אותה! עכשיו את רואה ממה היא עשויה:','ok')+
+        '<ul class="xl">'+x.parts.map(p=>'<li class="'+p[1]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[2])+'</span></li>').join('')+'</ul>'+
+        '<p class="mut">מאותה משפחה: '+x.fam.map(esc).join(' · ')+'</p>'+
+        '<button type="button" class="go" id="bdGo">'+(bi<2?'למילה הבאה ←':'סיימתי את החימום! לסיפור ←')+'</button>';
+      $('bdGo').onclick=()=>{ if(bi<2){ S.build=bi+1; save(); render(); } else { S.build=3; S.page=0; go('read'); } };
+    }
+  });
+}
+
+/* --- תחנות 2+3: קריאה מדופדפת עם שער עצירה --- */
+function read(m,dir){
+  const pi=S.page, seg=PAGES[pi].seg;
+  trail(pi===0?1:2);
+  const passed=!!S.gates[pi];
+  m.innerHTML='<div class="book">'+
+    '<div class="bk-top"><span class="pg">עמוד '+(pi+1)+' מתוך '+NP+'</span>'+
+      (SS?'<button type="button" class="spd" id="bkSpd">'+RATES[rateI][1]+'</button><button type="button" class="sq" id="bkPlay" aria-label="להקשיב לעמוד">🎧</button>':'')+'</div>'+
+    '<div class="leaf'+(dir?' in-'+dir:'')+'" id="leaf">'+
+      (pi===0?'<div class="purpose">🎯 <b>המטרה שלך:</b> לגלות לאן הצבים הקטנים רצים, איך הם יודעים לאן לרוץ, ומה הכי מסוכן להם בדרך.<br>'+(SS?'🎧 רוצה לשמוע קודם איך קוראים את זה? לחצי על האוזניות למעלה. אחר כך קראי לבד.':'')+'</div>':'')+
+      pageHTML(pi)+'</div>'+
+    '<div id="gateBox"></div></div>';
+  const leaf=$('leaf');
+  /* נגיעה במילה בזמן קריאה */
+  leaf.addEventListener('click',e=>{
+    const w=e.target.closest('.w'); if(!w) return;
+    if(leaf.dataset.stuck==='1'){ stuckWizard(w); return; }
+    const c=w.dataset.w, sEl=w.closest('.s');
+    if(XR[c]){ openXray(c); return; }
+    sheet('<h3>«'+esc(w.textContent.replace(/[",.:?!]/g,''))+'»</h3><div class="sbtns"><button type="button" id="sw1">🔊 להשמיע את המילה</button><button type="button" id="sw2">🔊 להשמיע את כל המשפט</button></div>');
+    $('sw1').onclick=()=>{ S.audio.word++; save(); sayText(w.textContent.replace(/[",.:?!]/g,'')); };
+    $('sw2').onclick=()=>{ S.audio.word++; save(); unsheet(); sayList([{el:sEl,text:SENT[sEl.dataset.s]}]); };
+  });
+  if(SS){
+    $('bkPlay').onclick=()=>{ if(play.on){ stopSay(); return; } if(pi===0) S.audio.model++; else S.audio.page++; save();
+      $('bkPlay').classList.add('on'); $('bkPlay').textContent='⏸'; sayList(sentencesOf(leaf)); };
+    $('bkSpd').onclick=()=>{ rateI=(rateI+1)%3; try{ localStorage.setItem('rd_rate',String(rateI)); }catch(e){} $('bkSpd').textContent=RATES[rateI][1]; if(play.on){ stopSay(); } };
+  }
+  /* החלקה בין עמודים (כמו בספר: גוררים מימין לשמאל קדימה... בעברית — מושכים ימינה כדי להתקדם) */
+  let x0=null;
+  leaf.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+  leaf.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
+    if(dx>60&&S.gates[pi]) nextPage(); else if(dx<-60&&pi>0) prevPage(); },{passive:true});
+  gateUI(passed);
+  function gateUI(ok){
+    const g=$('gateBox');
+    if(!ok){
+      g.innerHTML='<div class="gate"><button type="button" class="yes" id="gYes">✅ הכול ברור לי</button><button type="button" class="stuck" id="gStuck">🤔 נתקעתי במשהו</button></div><div class="tip">'+(pi===0?'בסוף כל עמוד — עוצרים רגע ובודקים את עצמנו.':'')+'</div>';
+      $('gYes').onclick=()=>{ pass('ok'); };
+      $('gStuck').onclick=()=>{ leaf.dataset.stuck='1'; leaf.classList.add('markmode');
+        g.innerHTML=coach('בסדר גמור, ככה קוראים טוב. <b>געי במילה</b> שבה נתקעת (או במילה מתוך המשפט שלא הבנת).','warn')+'<button type="button" class="ghost" id="gCancel" style="width:100%">התבלבלתי — הכול ברור</button>';
+        $('gCancel').onclick=()=>{ leaf.dataset.stuck=''; leaf.classList.remove('markmode'); gateUI(false); }; };
+    } else {
+      const last=pi===NP-1, segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
+      g.innerHTML='<div class="nav">'+(pi>0?'<button type="button" class="ghost" id="nPrev">→ הקודם</button>':'')+
+        '<button type="button" class="go" id="nNext">'+(segEnd?'✍️ מה העיקר? ←':'הבא ←')+'</button></div>'+
+        '<div class="tip">'+(segEnd?'סיימת מקטע — עכשיו נכתוב משפט אחד במילים שלך.':'אפשר גם להחליק את הדף')+'</div>';
+      $('nNext').onclick=nextPage; if($('nPrev')) $('nPrev').onclick=prevPage;
+    }
+  }
+  function pass(how){ S.gates[pi]=how; S.maxPage=Math.max(S.maxPage,pi); save(true); leaf.dataset.stuck=''; leaf.classList.remove('markmode'); unsheet(); gateUI(true); }
+  function stuckWizard(w){
+    const c=w.dataset.w, sEl=w.closest('.s'), id=sEl.dataset.s, k=+id.split('-')[1];
+    const prev=leaf.querySelector('[data-s="'+pi+'-'+(k-1)+'"]'), nxt=leaf.querySelector('[data-s="'+pi+'-'+(k+1)+'"]');
+    leaf.querySelectorAll('.pick,.ctx').forEach(e=>e.classList.remove('pick','ctx')); w.classList.add('pick');
+    const toks=SENT[id].split(/\s+/).map(clean); const cw=toks.find(t=>CONN[t]);
+    S.stuck.push({p:pi,w:c}); save();
+    const W=w.textContent.replace(/[",.:?!']/g,'');
+    $('gateBox').innerHTML=coach('בחרי כלי עזר בחלונית. כשזה מתבהר — לחצי כאן:','warn')+'<button type="button" class="go" id="wzOk" disabled>✅ עכשיו ברור לי</button><button type="button" class="ghost" id="wzMenu" style="width:100%;margin-top:8px">🧰 לפתוח שוב את כלי העזר</button>';
+    const ready=()=>{ $('wzOk').disabled=false; };
+    $('wzOk').onclick=()=>{ leaf.querySelectorAll('.ctx,.pick').forEach(e=>e.classList.remove('ctx','pick')); pass('fix'); };
+    $('wzMenu').onclick=menu;
+    menu();
+    function menu(){
+      sheet('<h3>מה יעזור לך עם «'+esc(W)+'»?</h3><div class="sbtns">'+
+        (XR[c]?'<button type="button" id="wzX">🔬 רנטגן מילה — לפרק אותה לחלקים</button>':'')+
+        '<button type="button" id="wzW">🔊 להשמיע את המילה ואת המשפט</button>'+
+        '<button type="button" id="wzR">🔁 לקרוא שוב את המשפט שלפני ושאחרי</button>'+
+        (cw?'<button type="button" id="wzC">🔗 מה עושה כאן המילה «'+esc(cw)+'»?</button>':'')+
+        '</div><div id="wzOut"></div>');
+      if($('wzX')) $('wzX').onclick=()=>{ S.audio.xr++; save(); $('wzOut').innerHTML=xrayHTML(c); bindXray(c); ready(); };
+      $('wzW').onclick=()=>{ S.audio.word++; save(); unsheet(); ready(); sayList([{el:null,text:W},{el:sEl,text:SENT[id]}]); };
+      $('wzR').onclick=()=>{ [prev,sEl,nxt].forEach(e=>e&&e.classList.add('ctx')); S.audio.page++; save(); unsheet(); ready();
+        $('gateBox').querySelector('.coach div').innerHTML='צבעתי בכחול את המשפט ואת השכנים שלו. <b>הרבה פעמים המשפט שלפני או שאחרי מסביר את המילה.</b> עקבי עם העיניים.';
+        sayList([prev,sEl,nxt].filter(Boolean).map(e=>({el:e,text:SENT[e.dataset.s]}))); };
+      if($('wzC')) $('wzC').onclick=()=>{
+        const t=SENT[id], ws=t.split(/\s+/), ix=ws.findIndex(x=>clean(x)===cw), info=CONN[cw];
+        const A=ws.slice(0,ix).join(' '), Bt=ws.slice(ix+1).join(' ');
+        $('wzOut').innerHTML='<div class="conn ends" style="font-size:1.05rem">'+(A?'<span class="a">'+esc(A)+'</span> ':'')+'<span class="c">'+esc(ws[ix])+'</span>'+(Bt?' <span class="b">'+esc(Bt)+'</span>':'')+'</div>'+
+          coach('«'+esc(cw)+'» היא מילת קישור של <b>'+info[0]+'</b> — היא אומרת לנו: <b>'+info[1]+'</b>. קראי שוב את המשפט ונסי להגיד לעצמך איך החלקים מתחברים.'); ready(); };
+    }
+  }
+  function nextPage(){
+    stopSay();
+    const segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
+    if(segEnd){ go('sum:'+seg); return; }
+    S.page=pi+1; save(); m.innerHTML=''; read(m,'l');
+  }
+  function prevPage(){ stopSay(); S.page=pi-1; save(); m.innerHTML=''; read(m,'r'); }
+}
+
+/* ===== תצוגה מפוצלת: חלונית טקסט עם דפדוף משלה ===== */
+function textPane(host,pages,startIdx,onMark){
+  let i=Math.max(0,Math.min(pages.length-1,startIdx||0)); let markOn=false, picked=null;
+  const P={};
+  function draw(){
+    host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→</button><span>📖 עמוד '+(pages[i]+1)+'</span><button type="button" id="tpL" aria-label="עמוד הבא">←</button></div>'+
+      '<div class="leaf'+(markOn?' markmode':'')+'" id="tpLeaf">'+pageHTML(pages[i])+'</div>';
+    $('tpR').disabled=i===0; $('tpL').disabled=i===pages.length-1;
+    $('tpR').onclick=()=>{ if(i>0){ i--; draw(); } }; $('tpL').onclick=()=>{ if(i<pages.length-1){ i++; draw(); } };
+    const lf=$('tpLeaf');
+    if(picked){ const e=lf.querySelector('[data-s="'+picked+'"]'); if(e) e.classList.add('mark'); }
+    if(P.hint){ P.hint.forEach(h=>{ const e=lf.querySelector('[data-s="'+h+'"]'); if(e) e.classList.add('hint'); }); }
+    lf.addEventListener('click',e=>{
+      const s=e.target.closest('.s'), w=e.target.closest('.w');
+      if(markOn&&s){ picked=s.dataset.s; lf.querySelectorAll('.mark').forEach(x=>x.classList.remove('mark')); s.classList.add('mark'); onMark&&onMark(picked); return; }
+      if(w&&XR[w.dataset.w]) openXray(w.dataset.w);
+    });
+  }
+  P.mark=on=>{ markOn=on; if(!on) picked=null; draw(); };
+  P.go=pg=>{ const k=pages.indexOf(pg); if(k>=0){ i=k; draw(); } };
+  P.hl=ids=>{ P.hint=ids; draw(); };
+  P.picked=()=>picked;
+  draw(); return P;
+}
+function splitUI(m){ m.innerHTML='<div class="split"><div class="pane" id="pane"></div><div class="work" id="work"></div></div>'; return {pane:$('pane'),work:$('work')}; }
+
+/* --- תחנה 4: מה העיקר? (4 צעדים) --- */
+function sum(m){
+  trail(3);
+  const si=+S.scr.split(':')[1], G=SEGS[si];
+  const ui=splitUI(m); const TP=textPane(ui.pane,G.pages,0);
+  let step=S['sumStep'+si]||1;
+  const segText=G.pages.map(p=>Object.keys(SENT).filter(k=>k.split('-')[0]==String(p)).map(k=>SENT[k]).join(' ')).join(' ');
+  draw();
+  function head(){ return '<div class="steps">'+[1,2,3,4].map(n=>'<b class="'+(n<=step?'on':'')+'"></b>').join('')+'</div><h2>✍️ מה העיקר? · '+esc(G.name)+'</h2>'; }
+  function draw(){
+    S['sumStep'+si]=step; save();
+    const w=ui.work;
+    if(step===1){
+      w.innerHTML=head()+'<p><b>צעד 1:</b> על מי או על מה המקטע הזה?</p><div class="opts">'+G.topic.opts.map((o,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div><div id="fb"></div>';
+      let tries=0;
+      w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i;
+        if(i===G.topic.ok){ b.classList.add('ok'); $('fb').innerHTML=coach('נכון. '+esc(G.topic.why),'ok')+'<button type="button" class="go" id="nx">לצעד 2 ←</button>'; $('nx').onclick=()=>{ step=2; draw(); }; }
+        else { tries++; b.classList.add('no'); $('fb').innerHTML=coach(tries<2?'כיוון מעניין — זה מופיע, אבל רק לרגע. <b>על מה מדברים ברוב העמודים?</b> דפדפי למעלה ובדקי.':esc(G.topic.why),'warn'); }
+      });
+    } else if(step===2){
+      w.innerHTML=head()+'<p><b>צעד 2:</b> איך המקטע בנוי?</p><div class="opts">'+STRUCTS.map(s=>'<button type="button" class="chip" data-s="'+esc(s[0])+'"><b>'+esc(s[0])+'</b> — <span class="mut">'+esc(s[1])+'</span></button>').join('')+'</div><div id="fb"></div>';
+      let tries=0;
+      w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{
+        if(G.struct.ok.indexOf(b.dataset.s)>=0){ b.classList.add('ok'); $('fb').innerHTML=coach('בדיוק. '+esc(G.struct.why),'ok')+'<button type="button" class="go" id="nx">לצעד 3 ←</button>'; $('nx').onclick=()=>{ step=3; draw(); }; }
+        else { tries++; b.classList.add('no'); $('fb').innerHTML=coach(tries<2?'בואי נבדוק: מה קורה במקטע — דבר אחרי דבר? יש בעיה שנפתרת? או שמסבירים משהו?':esc(G.struct.why),'warn');
+          if(tries>=2){ $('fb').insertAdjacentHTML('beforeend','<button type="button" class="go" id="nx">לצעד 3 ←</button>'); $('nx').onclick=()=>{ step=3; draw(); }; } }
+      });
+    } else if(step===3){
+      const lvl=S.sumLvl[si]||0;
+      w.innerHTML=head()+'<p><b>צעד 3:</b> כתבי <b>משפט אחד</b>, במילים שלך, שמספר מה הכי חשוב במקטע.</p>'+
+        '<textarea id="ta" placeholder="כאילו את מספרת לחברה במשפט אחד…">'+esc(S.sums[si]||'')+'</textarea>'+
+        '<div id="lad"></div><div class="nav"><button type="button" class="ghost" id="help">🆘 קשה לי</button><button type="button" class="go" id="chk">לבדוק ←</button></div><div id="fb"></div>';
+      ladder(lvl);
+      $('ta').oninput=()=>{ S.sums[si]=$('ta').value; save(); };
+      $('help').onclick=()=>{ S.sumLvl[si]=Math.min(3,(S.sumLvl[si]||0)+1); save(); ladder(S.sumLvl[si]); };
+      $('chk').onclick=()=>{
+        const t=$('ta').value.trim(); S.sums[si]=t; save();
+        const ws=t.split(/\s+/).filter(Boolean);
+        if(ws.length<4){ $('fb').innerHTML=coach('זה עוד קצר. משפט שלם = <b>מי</b> + <b>מה קרה</b>. נסי להוסיף עוד כמה מילים.','warn'); return; }
+        const run=copyRun(t,segText);
+        if(run>=6){ $('fb').innerHTML=coach('יש פה '+run+' מילים ברצף בדיוק כמו בסיפור. <b>נסי לכתוב את זה במילים שלך</b> — כאילו את מספרת לחברה שלא קראה.','warn'); return; }
+        const hit=G.keys.some(k=>ws.some(x=>clean(x).indexOf(k)>=0));
+        if(!hit){ S.sumLvl[si]=Math.max(1,S.sumLvl[si]||0); save(); ladder(S.sumLvl[si]); $('fb').innerHTML=coach('כתבת במילים שלך — יופי. עכשיו בדקי: <b>המשפט מספר על הדבר המרכזי?</b> הרמז למעלה יעזור.','warn'); return; }
+        $('fb').innerHTML=coach('מעולה: כתבת במילים שלך'+(S.sumLvl[si]?'':' ובלי עזרה')+', והמשפט שלך מדבר על הדבר המרכזי. ✔ עכשיו בדיקה עצמית קצרה.','ok')+'<button type="button" class="go" id="nx">לצעד 4 ←</button>';
+        $('nx').onclick=()=>{ step=4; draw(); };
+      };
+    } else {
+      const prevS=si>0?S.sums[si-1]:'';
+      const checks=['המשפט שלם — יש בו מי ומה קרה','המשפט הגיוני ומדויק לפי הסיפור'].concat(si>0?['המשפט ממשיך את המשפט הקודם שלי']:[]);
+      w.innerHTML=head()+'<p><b>צעד 4:</b> בדיקה עצמית. קראי את המשפט שלך:</p><div class="ends">'+esc(S.sums[si])+'</div>'+
+        (prevS?'<p class="mut" style="margin-top:6px">המשפט הקודם שלך: '+esc(prevS)+'</p>':'')+
+        '<div class="opts">'+checks.map((c,i)=>'<button type="button" class="chip" data-i="'+i+'">☐ '+esc(c)+'</button>').join('')+'</div>'+
+        '<div class="nav"><button type="button" class="ghost" id="edit">✏️ לתקן</button><button type="button" class="go" id="nx" disabled>ממשיכים ←</button></div>';
+      const on={};
+      w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{ const i=b.dataset.i; on[i]=!on[i]; b.classList.toggle('on',!!on[i]); b.textContent=(on[i]?'☑ ':'☐ ')+checks[+i]; $('nx').disabled=Object.values(on).filter(Boolean).length<checks.length; });
+      $('edit').onclick=()=>{ step=3; draw(); };
+      $('nx').onclick=()=>{ S['sumStep'+si]=1; if(si<2){ S.page=SEGS[si+1].pages[0]; save(true); go('read'); } else { save(true); go('quest:0'); } };
+    }
+  }
+  /* סולם עזרה בשלוש מדרגות */
+  function ladder(l){
+    const box=$('lad'); if(!box) return;
+    if(l<=0){ box.innerHTML=''; TP.hl(null); return; }
+    let h=coach('<b>רמז:</b> '+esc(G.hint1));
+    if(l>=2){ h+=coach('צבעתי בירוק משפט חשוב בטקסט. אפשר להתחיל ככה: <b>'+esc(G.starter)+'</b>'); TP.go(+G.key.split('-')[0]); TP.hl([G.key]);
+      const ta=$('ta'); if(ta&&!ta.value.trim()){ ta.value=G.starter.replace(/…$/,'').trim()+' '; S.sums[si]=ta.value; save(); } }
+    if(l>=3){ h+='<div class="card"><p><b>איזה משפט מדויק יותר?</b></p><div class="opts">'+[0,1].map(k=>'<button type="button" class="chip" data-k="'+k+'">'+esc(G.pick[k])+'</button>').join('')+'</div><div id="pk"></div></div>'; }
+    box.innerHTML=h;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.k==='0'){ b.classList.add('ok'); $('pk').innerHTML=coach('נכון. למה? כתבי לעצמך בשורה אחת — ואז <b>כתבי את הרעיון למטה במילים שלך</b> (לא להעתיק).','ok'); }
+      else { b.classList.add('no'); $('pk').innerHTML=coach('זה נכון, אבל רק חלק קטן מהמקטע. מה חסר בו?','warn'); }
+    });
+  }
+}
+/* כמה מילים ברצף הועתקו מהטקסט */
+function copyRun(a,b){
+  const A=a.split(/\s+/).map(clean).filter(Boolean), Bs=' '+b.split(/\s+/).map(clean).filter(Boolean).join(' ')+' ';
+  let best=0;
+  for(let i=0;i<A.length;i++){ for(let j=i+best+1;j<=A.length;j++){ if(Bs.indexOf(' '+A.slice(i,j).join(' ')+' ')>=0) best=j-i; else break; } }
+  return best;
+}
+
+/* --- תחנה 5: 4 שאלות --- */
+function quest(m){
+  trail(4);
+  const qi=+S.scr.split(':')[1], Q=QS[qi];
+  const all=PAGES.map((p,i)=>i);
+  const ui=splitUI(m);
+  const st=S.q[qi]||(S.q[qi]={tries:0,first:null,ok:0,lvl:0,a:null,ev:null,txt:''});
+  let chosen=null;
+  const TP=textPane(ui.pane,all,Q.evPage!=null?Math.max(0,Q.evPage-2):4,id=>{ st.ev=id; save(); const s=$('send'); if(s) s.disabled=false; const t=$('evTip'); if(t) t.innerHTML='סימנת משפט ✔ אפשר לשלוח.'; });
+  const w=ui.work;
+  const head='<div class="steps">'+QS.map((x,i)=>'<b class="'+(i<=qi?'on':'')+'"></b>').join('')+'</div><p class="mut" style="margin:0">שאלה '+(qi+1)+' מתוך 4 · '+esc(Q.k)+'</p><h2>'+esc(Q.q)+'</h2>';
+  if(Q.type==='mc') mc(); else open();
+  function finish(ok){
+    if(st.first==null){ st.first=(ok&&st.tries<=1)?1:0; } st.ok=ok?1:0; save(true);
+    $('fb').insertAdjacentHTML('beforeend','<button type="button" class="go" id="nx">'+(qi<3?'לשאלה הבאה ←':'לשאלה שלך ←')+'</button>');
+    $('nx').onclick=()=>{ TP.mark(false); go(qi<3?'quest:'+(qi+1):'own'); };
+  }
+  function mc(){
+    const needEv=!!Q.ev;
+    w.innerHTML=head+'<div class="opts">'+Q.opts.map((o,i)=>'<button type="button" class="chip" data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div>'+
+      (needEv?'<div id="evTip" class="mut"></div>':'')+'<button type="button" class="go" id="send" disabled>שליחה</button><div id="fb"></div>';
+    w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{
+      if(st.ok) return;
+      chosen=+b.dataset.i; w.querySelectorAll('.opts .chip').forEach(x=>x.classList.toggle('on',x===b));
+      if(needEv){ TP.mark(true); $('evTip').innerHTML='👆 עכשיו <b>געי בטקסט למעלה במשפט שמוכיח</b> את התשובה שלך (אפשר לדפדף).'; $('send').disabled=!TP.picked(); }
+      else $('send').disabled=false;
+    });
+    $('send').onclick=()=>{
+      if(chosen==null) return; st.tries++; st.a=chosen; save();
+      const okA=chosen===Q.ok, okE=!needEv||Q.ev.indexOf(TP.picked())>=0;
+      if(okA&&okE){ w.querySelectorAll('.opts .chip')[chosen].classList.add('ok'); $('send').style.display='none';
+        $('fb').innerHTML=coach((st.tries===1?'מדויק, ובפעם הראשונה! ':'הגעת לזה! ')+(needEv?'וגם מצאת את המשפט שמוכיח — ככה בודקים תשובה. ':'')+esc(Q.why),'ok'); finish(true); return; }
+      st.lvl=Math.min(3,st.lvl+1); save();
+      if(okA&&!okE){ $('fb').innerHTML=coach('התשובה נכונה. 👍 אבל המשפט שסימנת לא ממש מוכיח אותה. <b>חפשי משפט שבו רואים את זה במפורש.</b>'+(st.lvl>=2?' צבעתי לך בירוק איפה לחפש.':''),'warn');
+        if(st.lvl>=2){ TP.go(Q.evPage); TP.hl(Q.ev.slice(0,1)); } return; }
+      if(st.lvl===1){ $('fb').innerHTML=coach('כיוון מעניין, בואי נבדוק. <b>'+esc(Q.h1)+'</b>','warn'); }
+      else if(st.lvl===2){ if(Q.ev){ TP.go(Q.evPage); TP.hl(Q.ev.slice(0,1)); } $('fb').innerHTML=coach(Q.ev?'צבעתי בירוק את המשפט החשוב. קראי אותו — ואז בחרי שוב.':'קראי שוב את המשפט עם המילה במירכאות, ונסי לדמיין את התמונה.','warn'); }
+      else { w.querySelectorAll('.opts .chip').forEach((x,i)=>x.classList.toggle('ok',i===Q.ok)); $('send').style.display='none';
+        $('fb').innerHTML=coach('הנה ההסבר: '+esc(Q.why)+'<br><b>קראי את התשובה הנכונה בקול, ותגידי לעצמך למה היא נכונה.</b>'); finish(false); }
+      w.querySelectorAll('.opts .chip').forEach(x=>x.classList.remove('on')); chosen=null; $('send').disabled=true; if(needEv) TP.mark(false);
+    };
+  }
+  function open(){
+    w.innerHTML=head+'<table class="tbl"><tr><th>מה קורה</th><th>למה</th></tr>'+
+      '<tr><td>צבונים הולכים לאור הכי בהיר</td><td>בלילה הים מחזיר את אור הירח והכוכבים</td></tr>'+
+      '<tr><td>צבון אחד הלך לבית הקפה</td><td>?</td></tr></table>'+
+      '<textarea id="ta" placeholder="אני ממליצה לו…">'+esc(st.txt||'')+'</textarea><div id="lad"></div>'+
+      '<div class="nav"><button type="button" class="ghost" id="help">🆘 קשה לי</button><button type="button" class="go" id="send">שליחה</button></div><div id="fb"></div>';
+    $('ta').oninput=()=>{ st.txt=$('ta').value; save(); };
+    $('help').onclick=()=>{ st.lvl=Math.min(3,st.lvl+1); save(); lad(); };
+    lad();
+    $('send').onclick=()=>{
+      const t=$('ta').value.trim(); st.txt=t; st.tries++; save();
+      const ws=t.split(/\s+/).filter(Boolean);
+      if(ws.length<4){ $('fb').innerHTML=coach('תכתבי קצת יותר: <b>מה לעשות</b> וגם <b>למה</b>.','warn'); return; }
+      const hit=Q.keys.some(k=>ws.some(x=>clean(x).indexOf(k)>=0)), why=/כי|בגלל|כדי|ולכן|לכן/.test(t);
+      if(hit&&why){ $('send').style.display='none'; $('help').style.display='none';
+        $('fb').innerHTML=coach('ממש טוב: השתמשת במה שלמדת על האור, <b>וגם הסברת למה</b>. ✔ ככה עושים יישום — לוקחים ידע מהטקסט ופותרים בעיה חדשה.','ok'); finish(true); return; }
+      if(hit&&!why){ $('fb').innerHTML=coach('ההמלצה שלך נכונה! 👍 עכשיו תוסיפי <b>למה</b> — אפשר עם המילה "כי".','warn'); return; }
+      st.lvl=Math.min(3,st.lvl+1); save(); lad();
+      $('fb').innerHTML=coach(st.lvl>=3?'בחרי למטה את ההמלצה המדויקת יותר.':'כיוון מעניין. בדקי את הרמז למעלה.','warn');
+    };
+    function lad(){
+      const l=st.lvl, box=$('lad'); if(!l){ box.innerHTML=''; return; }
+      let h=coach('<b>רמז:</b> '+esc(Q.h1));
+      if(l>=2){ TP.go(Q.evPage); TP.hl(Q.ev); h+=coach('צבעתי בירוק את המשפטים החשובים. אפשר להתחיל ככה: <b>'+esc(Q.starter)+'</b>'); }
+      if(l>=3){ h+='<div class="card"><p><b>איזו המלצה מדויקת יותר?</b></p><div class="opts">'+[0,1].map(k=>'<button type="button" class="chip" data-k="'+k+'">'+esc(Q.pick[k])+'</button>').join('')+'</div><div id="pk"></div></div>'; }
+      box.innerHTML=h;
+      box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{
+        if(b.dataset.k==='0'){ b.classList.add('ok'); $('pk').innerHTML=coach('נכון! '+esc(Q.why),'ok');
+          if(!$('nx')){ $('send').style.display='none'; $('help').style.display='none'; $('fb').innerHTML=''; finish(false); } }
+        else { b.classList.add('no'); $('pk').innerHTML=coach('זה לא קשור לאור — ומה שמבלבל את הצבונים זה האור.','warn'); }
+      });
+    }
+  }
+}
+
+/* --- תחנה 5ב: השאלה שלך --- */
+function own(m){
+  trail(4);
+  m.innerHTML='<div class="scroll"><div class="card"><h2>❓ עכשיו את שואלת</h2><p>מה הכי היית רוצה לדעת לפני פרק 2? בחרי פתיח, ונסחי שאלה אחת משלך.</p>'+
+    '<div class="chips">'+OWN.map(o=>'<button type="button" class="chip" data-o="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>'+
+    '<textarea id="ta" placeholder="השאלה שלי…">'+esc(S.own||'')+'</textarea><div id="fb"></div></div>'+
+    '<button type="button" class="go" id="nx">לתחנה האחרונה ←</button></div>';
+  m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ const ta=$('ta'); if(!ta.value.trim()) ta.value=b.dataset.o.replace('…','')+' '; ta.focus(); });
+  $('ta').oninput=()=>{ S.own=$('ta').value; save(); };
+  $('nx').onclick=()=>{ const t=$('ta').value.trim(); S.own=t;
+    if(t.split(/\s+/).filter(Boolean).length<3){ $('fb').innerHTML=coach('עוד קצת — שאלה של לפחות 3 מילים. אין שאלה טיפשית!','warn'); return; }
+    if(!/\?$/.test(t)) S.own=t+'?';
+    save(true); go('end'); };
+}
+
+/* --- תחנה 6: איחוד תמציות וכיול --- */
+function end(m){
+  trail(5);
+  const first=[0,1,2,3].filter(i=>S.q[i]&&S.q[i].first===1).length;
+  m.innerHTML='<div class="scroll"><h2>📜 הסיכום שלך — במילים שלך</h2>'+
+    '<div class="ends">'+S.sums.filter(Boolean).map(esc).join(' ')+'</div>'+
+    '<p class="mut" style="margin-top:6px">שלושה משפטים שכתבת לאורך הדרך = סיכום של כל הפרק.</p>'+
+    '<div class="card"><h3>💭 מה הכי הפתיע אותך בפרק, ולמה?</h3><textarea id="resp" placeholder="הכי הפתיע אותי…">'+esc(S.resp||'')+'</textarea></div>'+
+    '<div class="card"><h3>🎯 עד כמה היית בטוחה בתשובות שלך?</h3><div class="chips" id="cf">'+['😬 בכלל לא','🤏 קצת','🙂 די בטוחה','💪 מאוד'].map((c,i)=>'<button type="button" class="chip'+(S.conf===i?' on':'')+'" data-i="'+i+'">'+c+'</button>').join('')+'</div>'+
+    '<h3 style="margin-top:10px">🧰 מה עזר לך היום? (אפשר כמה)</h3><div class="chips" id="tl">'+['🎧 ההקראה','🔬 רנטגן מילים','⏸ שער העצירה','✍️ מה העיקר','🟩 הרמזים'].map(c=>'<button type="button" class="chip'+(S.tools.indexOf(c)>=0?' on':'')+'" data-t="'+esc(c)+'">'+c+'</button>').join('')+'</div></div>'+
+    '<div id="fb"></div><button type="button" class="go" id="fin">סיימתי את פרק 1 🎉</button></div>';
+  $('resp').oninput=()=>{ S.resp=$('resp').value; save(); };
+  m.querySelectorAll('#cf .chip').forEach(b=>b.onclick=()=>{ S.conf=+b.dataset.i; save(); m.querySelectorAll('#cf .chip').forEach(x=>x.classList.toggle('on',x===b)); });
+  m.querySelectorAll('#tl .chip').forEach(b=>b.onclick=()=>{ const t=b.dataset.t, k=S.tools.indexOf(t); if(k>=0) S.tools.splice(k,1); else S.tools.push(t); save(); b.classList.toggle('on',k<0); });
+  $('fin').onclick=()=>{
+    if(S.conf==null){ $('fb').innerHTML=coach('רק תבחרי עד כמה היית בטוחה — זה עוזר לך להכיר את עצמך כקוראת.','warn'); return; }
+    S.done=Date.now(); save(true);
+    send({tm:'readDone',first,n:4});
+    const hiC=S.conf>=2, hiA=first>=3;
+    const cal=hiC&&hiA?'היית בטוחה — <b>ובצדק.</b> התחושה שלך מדויקת.':hiC&&!hiA?'היית בטוחה, אבל חלק מהתשובות דרשו עוד ניסיון. <b>בפרק הבא: לפני ששולחים, בודקים בטקסט.</b>':!hiC&&hiA?'<b>ידעת יותר ממה שחשבת!</b> מגיע לך לסמוך על עצמך קצת יותר.':'זה היה פרק מאתגר — וסיימת אותו. בפרק הבא הרמזים והרנטגן יחכו לך.';
+    m.innerHTML='<div class="scroll"><div class="cover"><div class="big">🐢🎉</div><h1>סיימת את פרק 1'+(NAME?', '+esc(NAME):'')+'!</h1></div>'+
+      coach('ענית נכון מהפעם הראשונה על <b>'+first+' מתוך 4</b> שאלות. '+cal,'ok')+
+      (S.guess!=null?coach('הניחוש שלך מההתחלה: <b>'+esc(CURIOUS[S.guess])+'</b>. בפרק 2 — "המצפן הסודי" — נגלה אם צדקת. ו… מה קרה לצבון האחרון בקן?'):'')+
+      '<button type="button" class="go" id="toHome">חזרה ⟵</button></div>';
+    confetti();
+    $('toHome').onclick=()=>{ send({tm:'readClose'}); S.scr='home'; save(); render(); };
+  };
+}
+
+/* כשחוזרים לחלון — לא להשאיר הקראה באוויר */
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) stopSay(); });
+try{ if(SS&&SS.getVoices) SS.getVoices(); }catch(e){}
+render();
+})();
+</script>
+</body>
+</html>

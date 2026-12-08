@@ -13099,7 +13099,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612082359';
+  const TM_BUILD='202612090030';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -16748,6 +16748,67 @@ html:has(#kefOv.show),html:has(#kefOv.show) body{overflow:hidden;overscroll-beha
   }
   if(typeof window.showHub==='function'){ const _sh=window.showHub; window.showHub=function(){ const r=_sh.apply(this,arguments); try{ kefBtn(); }catch(e){} setTimeout(()=>{ try{ kefBtn(); }catch(e){} },350); return r; }; }
   window.TM_KEF={open:openKef,close:closeKef};
+})();
+</script>
+<style>
+/* 📖 קריאה לאביב (8.12.2026, ביקש ההורה) */
+#rdOv{position:fixed;inset:0;z-index:70;background:#FBF6EC;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);}
+#rdOv.show{display:flex;}
+html:has(#rdOv.show),html:has(#rdOv.show) body{overflow:hidden;overscroll-behavior:none;}
+#rdOv .dict-bar{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid #E7DFCC;background:#FBF6EC;font-family:'Heebo',sans-serif;}
+#rdOv .dict-bar b{flex:1;}
+#rdOv .nv-sq{background:#fff;border:2px solid #E1D6BF;color:#3A2E22;}
+#rdOv iframe{flex:1;width:100%;border:0;display:block;}
+</style>
+<script>
+/* 📖 יחידת קריאה לאביב (8.12.2026, ביקש ההורה): "הדרך הביתה" — כפתור בתפריט שלה → reading.html
+   (6 תחנות: חימום, קריאה עם מטרה, קריאה מדופדפת עם שער עצירה, מה העיקר?, 4 שאלות, סיכום וכיול).
+   מה שהיא כותבת ועונה נשמר גם בענן ב-read/<ילדה> (כדי שההורים יוכלו לראות). */
+(function(){
+  const RD_FOR=['aviv'];
+  const $=id=>document.getElementById(id);
+  const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
+  const SV_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.9 11.3c-.4.3-.1 1 .4 1H4.6v8.2c0 .4.3.7.7.7h4.6v-5.7h4.2v5.7h4.6c.4 0 .7-.3.7-.7v-8.2h2.3c.5 0 .8-.7.4-1Z"/></svg>';
+  function openRd(){
+    if(typeof PROFILE==='undefined'||!PROFILE) return;
+    let ov=$('rdOv');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='rdOv';
+      ov.innerHTML='<div class="dict-bar"><span class="nv-pair"><button type="button" class="nv-sq" id="rdBack" aria-label="מסך אחד אחורה" title="מסך אחד אחורה">'+SV_B+'</button><button type="button" class="nv-sq" id="rdHome" aria-label="למסך הבית" title="למסך הבית">'+SV_H+'</button></span><b>📖 קריאה</b></div><iframe id="rdFrame" title="קריאה"></iframe>';
+      document.body.appendChild(ov);
+      $('rdBack').onclick=closeRd; $('rdHome').onclick=closeRd;
+    }
+    $('rdFrame').src='reading.html#p='+encodeURIComponent(PROFILE.name)+'&pid='+encodeURIComponent(PROFILE.id);
+    ov.classList.add('show'); document.body.style.overflow='hidden';
+    const hub=$('hub'); if(hub) hub.classList.add('hide');
+    try{ tStart(); }catch(e){}
+  }
+  function closeRd(){
+    const ov=$('rdOv'); if(!ov) return;
+    $('rdFrame').src='about:blank'; ov.classList.remove('show'); document.body.style.overflow='';
+    showHub();
+  }
+  window.addEventListener('message',ev=>{
+    const d=ev.data, fr=$('rdFrame');
+    if(!d||!fr||ev.source!==fr.contentWindow) return;
+    const pid=String(d.pid||'').replace(/[^a-z]/g,'');
+    if(d.tm==='readClose') closeRd();
+    else if(d.tm==='readSave'&&pid&&d.d){
+      try{ if(typeof DB!=='undefined'&&DB&&CLOUD.state==='on'){ const o={}; o[String(d.unit||'u').replace(/[^a-z0-9]/g,'')]=JSON.parse(JSON.stringify(d.d)); o.up=Date.now(); DB.doc('read/'+pid).set(o,{merge:true}).catch(()=>{}); } }catch(e){}
+    }
+    else if(d.tm==='readDone'){ try{ tSess('read',+d.first||0,+d.n||4); }catch(e){} }
+  });
+  function rdBtn(){
+    if(typeof PROFILE==='undefined'||!PROFILE||RD_FOR.indexOf(PROFILE.id)<0) return;
+    const grid=document.querySelector('#hubBox .hub-grid'); if(!grid||$('hubRd')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='hub-sbtn'; b.id='hubRd';
+    b.innerHTML='<span class="ic">📖</span>קריאה'; b.onclick=openRd;
+    grid.appendChild(b);
+    grid.classList.remove('solo');
+  }
+  if(typeof window.showHub==='function'){ const _sh=window.showHub; window.showHub=function(){ const r=_sh.apply(this,arguments); try{ rdBtn(); }catch(e){} setTimeout(()=>{ try{ rdBtn(); }catch(e){} },350); return r; }; }
+  if(typeof GAME_NAMES==='object') GAME_NAMES.read='📖 קריאה';
+  window.TM_RD={open:openRd,close:closeRd};
 })();
 </script>
 <style>
