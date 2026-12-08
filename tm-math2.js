@@ -109,6 +109,51 @@
     };
   }
 
+  /* 🤔 "מה שאלו?" (ישיבת צוות 8.12.2026, אושר)
+     בדף 4 אביב ענתה על החלק שלקחו במקום על השאר. בתרגול, בבעיות "כמה נשאר" (wpRest):
+     לפני המקלדת — "שאלו כמה לקחו או כמה נשאר?". המקלדת נפתחת רק אחרי "נשאר".
+     3 נכונות ברצף (גם בבחירה וגם בתשובה) = מהסבב הבא בלי השלב. תשובה = החלק שלקחו → השלב חוזר. */
+  const RK=()=>'tm_wr3_'+((typeof PROFILE==='object'&&PROFILE&&PROFILE.id)||'x');
+  const restN=()=>+(lsGet(RK())||0);
+  function restReset(){ try{ lsSet(RK(),'0'); }catch(e){} }
+  function restWrap(it,p,gate){
+    const k=p.k, N=p.n*p.k, chk=it.check, ex0=it.explain; let slip=false;
+    it.check=(v,h)=>{
+      const ok=chk(v,h);
+      if(!ok){ restReset(); if(+v.x===k) it.explain='⚠️ '+k+' זה <b>החלק</b>. שאלו מה <b>נשאר</b>: '+L(N+' − '+k+' = '+(N-k))+'.<br>'+ex0; return false; }
+      if(gate){ if(slip) restReset(); else { try{ lsSet(RK(),String(restN()+1)); }catch(e){}
+        if(restN()>=3) it.okNote='🎉 3 נכונות ברצף! מהסבב הבא בלי השאלה "מה שאלו?" — את כבר שמה לב לבד.'; } }
+      return true; };
+    if(!gate) return it;
+    const mount=it.onMount;
+    it.onMount=host=>{
+      if(mount) mount(host);
+      const pad=host.querySelector('.mpad'); if(!pad) return;
+      const g=document.createElement('div'); g.className='m-ins tm-wr';
+      g.style.cssText='text-align:center;margin:8px 0';
+      g.innerHTML='🤔 מה שאלו: על <b>החלק</b> או על <b>מה שנשאר</b>?<div style="display:flex;gap:10px;justify-content:center;margin-top:8px">'+
+        '<button type="button" class="m-cb" data-w="take" style="flex:1;max-width:150px">החלק</button><button type="button" class="m-cb" data-w="rest" style="flex:1;max-width:150px">מה שנשאר</button></div><div class="tm-wr-tip" style="font-size:15px;font-weight:500;margin-top:6px;min-height:1.3em"></div>';
+      pad.before(g); pad.style.display='none';
+      const tip=g.querySelector('.tm-wr-tip');
+      g.querySelector('[data-w="take"]').onclick=e=>{ slip=true; e.target.classList.add('wrong');
+        tip.innerHTML='כמעט! קראי שוב את סוף השאלה — מה רוצים לדעת? 👀'; };
+      g.querySelector('[data-w="rest"]').onclick=e=>{ e.target.classList.add('correct');
+        tip.innerHTML='נכון! קודם מוצאים את החלק, ואז מורידים אותו מ-'+N+'.';
+        g.querySelectorAll('button').forEach(b=>b.disabled=true); pad.style.display=''; };
+    };
+    return it;
+  }
+  if(typeof mSeq==='function'){
+    const _seq2=mSeq;
+    mSeq=function(o){
+      try{ if(o&&o.mode==='practice'&&MS&&MS.ex&&MS.ex.id===EXID&&Array.isArray(o.items)){
+        const gate=restN()<3;
+        o.items=o.items.map(it=>{ if(!it||it.t!=='wpRest'||!it.spec||!it.spec.p) return it; return restWrap(it,it.spec.p,gate); });
+      } }catch(e){}
+      return _seq2.apply(this,arguments);
+    };
+  }
+
   /* ➖ חיסור מספרים מעורבים, אותו מכנה (עמוד 2) */
   function subBuild(p){
     const {w1,a,w2,c,d}=p, N=(w1*d+a)-(w2*d+c), Wt=w1-w2, r=a-c, res=nice(N,d);

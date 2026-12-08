@@ -4854,5 +4854,51 @@ html.fc-lock #fc-next-btns{flex:0 0 auto;}
   showScreen=function(){ const r=_sh.apply(this,arguments); upd(); return r; };
 })();
 </script>
+<style>
+/* 🧭 טאבים בצד (8.12.2026, אושר): כרטיסיות · הכתבה · משחקים — בצד הימני, בחצי התחתון */
+#dtRail{display:none;}
+body.dtOn #dtRail{display:flex;flex-direction:column;gap:6px;position:fixed;right:0;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:40;
+  padding:8px 5px;background:var(--card,#fff);border:1px solid var(--line,#E7DFCC);border-right:none;border-radius:18px 0 0 18px;box-shadow:0 4px 16px rgba(0,0,0,.14);direction:rtl;}
+#dtRail button{width:62px;min-height:62px;border:none;border-radius:14px;background:transparent;color:var(--ink-soft,#5B6684);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:4px 0;font-family:inherit;font-weight:800;font-size:.78rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+#dtRail button[hidden]{display:none;}
+#dtRail button .i{font-size:1.45rem;line-height:1;}
+#dtRail button[aria-current="page"]{background:var(--coral,#EF6F6C);color:#fff;}
+body.dtOn #home-games-wrap{padding-inline-start:72px;box-sizing:border-box;}
+body.dtOn #home-games-wrap[data-dtt="cards"] [data-dt]:not([data-dt="cards"]),
+body.dtOn #home-games-wrap[data-dtt="dict"] [data-dt]:not([data-dt="dict"]),
+body.dtOn #home-games-wrap[data-dtt="games"] [data-dt]:not([data-dt="games"]){display:none!important;}
+</style>
+<script>
+(function(){
+  var TABS=[{k:'cards',n:'כרטיסיות',i:'🃏'},{k:'dict',n:'הכתבה',i:'✍️'},{k:'games',n:'משחקים',i:'🎮'}];
+  var MAP=[['.ms-learn','cards'],['.word-list-toggle','cards'],['#word-list','cards'],['.ms-write','dict'],['.ms-pick','games'],['.ms-game','games'],['.ms-more','games']];
+  var K='tm_dt_tab';
+  function get(){ try{ return localStorage.getItem(K)||'cards'; }catch(e){ return 'cards'; } }
+  function rail(){
+    var r=document.getElementById('dtRail'); if(r) return r;
+    r=document.createElement('nav'); r.id='dtRail'; r.setAttribute('aria-label','בתוך ההכתבה');
+    r.innerHTML=TABS.map(function(T){ return '<button type="button" data-k="'+T.k+'"><span class="i" aria-hidden="true">'+T.i+'</span>'+T.n+'</button>'; }).join('');
+    [].forEach.call(r.querySelectorAll('button'),function(b){ b.onclick=function(){ try{ localStorage.setItem(K,b.dataset.k); }catch(e){} paint(); try{ window.scrollTo(0,0); }catch(e){} }; });
+    document.body.appendChild(r); return r;
+  }
+  function paint(){
+    var w=document.getElementById('home-games-wrap'), home=document.getElementById('screen-home');
+    if(!w||!home) return;
+    MAP.forEach(function(m){ var el=w.querySelector(m[0]); if(el&&el.dataset.dt!==m[1]) el.dataset.dt=m[1]; });
+    var on=home.classList.contains('active')&&getComputedStyle(w).display!=='none';
+    document.body.classList.toggle('dtOn',on);
+    if(!on) return;
+    var has={}; [].forEach.call(w.querySelectorAll('[data-dt]'),function(e){ if(e.querySelector('.mtile')||e.id==='word-list'||e.classList.contains('word-list-toggle')) has[e.dataset.dt]=1; });
+    var k=get(); if(!has[k]) k=has.cards?'cards':(has.dict?'dict':'games');
+    if(w.dataset.dtt!==k) w.dataset.dtt=k;
+    [].forEach.call(rail().querySelectorAll('button'),function(b){ var hd=!has[b.dataset.k]; if(b.hidden!==hd) b.hidden=hd; if(b.dataset.k===k){ if(b.getAttribute('aria-current')!=='page') b.setAttribute('aria-current','page'); } else b.removeAttribute('aria-current'); });
+  }
+  var q=0; function later(){ if(q) return; q=setTimeout(function(){ q=0; try{ paint(); }catch(e){} },60); }
+  function start(){ try{ new MutationObserver(later).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style']}); }catch(e){} paint(); }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',start,{once:true}); else start();
+  window.TM_DT_TABS={paint:paint};
+})();
+</script>
 </body>
 </html>

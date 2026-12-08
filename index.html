@@ -13099,7 +13099,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612030100';
+  const TM_BUILD='202612082359';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -14444,8 +14444,8 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
     const cnt={learn:0,practice:0,exam:0}; all.forEach(t=>cnt[t.dataset.tmg]=(cnt[t.dataset.tmg]||0)+1);
     const box=document.createElement('div'); box.className='tm3';
     box.innerHTML=['learn','practice','exam'].filter(g=>cnt[g]).map(g=>'<button type="button" class="tm3-t'+(g==='practice'?' pri':'')+'" data-tm3="'+g+'"><span class="ic">'+GR[g].ic+'</span><span><b>'+GR[g].t+'</b><small>'+GR[g].s+'</small></span></button>').join('');
-    tiles.before(box);
-    tiles.classList.add('tm3-hide');
+    /* 8.12.2026: טאבים בצד (tm-side.js) במקום 3 הכפתורים הגדולים — האריחים מוצגים ישר, לפי הטאב */
+    tiles.dataset.sdh='1';
     all.forEach(t=>t.addEventListener('click',()=>{ PEND[A.k]=t.dataset.tmg; },true));
     box.querySelectorAll('[data-tm3]').forEach(b=>b.onclick=()=>{
       const g=b.dataset.tm3, mine=all.filter(t=>t.dataset.tmg===g);
@@ -14474,8 +14474,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
       try{
         const body=$(A.body); if(body) body.classList.remove('tm3-open');
         build(A);
-        const g=PEND[A.k]; PEND[A.k]=null;
-        if(g) openGroup(A,g);
+        PEND[A.k]=null; /* 8.12.2026: הטאב בצד זוכר לבד איפה היא הייתה */
       }catch(e){ try{ console.warn('tm3',e); }catch(_){} }
       return r;
     };
@@ -17618,4 +17617,5 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-errs.js"></script>
 <script src="tm-tutor.js"></script>
 <script src="tm-tabs.js"></script>
+<script src="tm-side.js"></script>
 </body></html>
