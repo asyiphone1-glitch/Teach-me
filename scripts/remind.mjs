@@ -3,6 +3,7 @@
 // קורא מ-Firebase: meta/examDates, meta/archived, meta/examNames ואת כל המנויים ב-push/.
 import webpush from 'web-push';
 import { anonSignIn } from './auth.mjs';
+import { isShabbat, ilWeekday } from './shabbat.mjs';
 
 const API_KEY='AIzaSyAkpMP6QkJZS67fOvVwP3yeuz-gMu1150Q';
 const PROJECT='teach-me-cd228';
@@ -59,7 +60,8 @@ const ended=((await getDoc('meta/ended'))||{}).ended||{};
 const subs=(await listCol('push')).filter(s=>s.v&&s.v.sub&&s.v.sub.endpoint);
 console.log('day',day,'mode',mode,'exams',Object.keys(dates).length,'subs',subs.length);
 
-const msgs=[]; // {pid, title, body}
+const msgs=[]; // {pid, title, body, tag}
+const wd=ilWeekday(), fri=wd==='Fri';
 for(const [id,d] of Object.entries(dates)){
   if(!d||arch[id]===1||ended[id]) continue;
   const info=names[id]||{}; const pid=info.pid||id.replace(/^up-/,'').split('-')[0];
@@ -67,16 +69,23 @@ for(const [id,d] of Object.entries(dates)){
   const parts=id.replace(/^up-/,'').split('-'); if(/^up-(roni|hili|ziv)-torah1$/.test(id)) parts[1]='oral'; /* בחינות תושב״ע שנוספו לפני 25.11 */ const sn=info.n||SUBJ[parts[1]]||SUBJ[(parts[1]||'').replace(/\d+$/,'')]||'';
   const what=sn?'בחינה ב'+sn:'בחינה';
   if(mode==='morning'&&d===day) msgs.push({pid,title:'🍀 בהצלחה '+NM[pid]+'!',body:'היום '+what+'. נושמות עמוק — את מוכנה!'});
+  /* 🕯️ שקט בשבת (ישיבת צוות 5.12.2026, אושר): התזכורות של שישי בערב ושל מוצאי שבת נשלחות כבר בשישי בבוקר, ובערבים האלה לא נשלח כלום */
+  if(fri&&mode==='morning'){
+    if(d===addDays(day,2)) msgs.push({pid,title:'📚 ביום ראשון '+what,body:'חזרה קטנה של 10 דקות לפני שבת?',tag:'tm-'+pid+'-pre-'+id});
+    if(d===addDays(day,3)) msgs.push({pid,title:'⏳ ביום שני '+what,body:'זה הזמן למבחן דמה 🎓',tag:'tm-'+pid+'-pre-'+id});
+  }
+  if(mode==='evening'&&(wd==='Fri'||wd==='Sat')) continue;
   if(mode==='evening'&&d===addDays(day,1)) msgs.push({pid,title:'📚 מחר '+what,body:'עוד חזרה קטנה של 10 דקות?'});
   if(mode==='evening'&&d===addDays(day,2)) msgs.push({pid,title:'⏳ עוד יומיים '+what,body:'זה הזמן למבחן דמה 🎓'});
 }
+if(isShabbat()){ console.log('🕯️ שבת — לא שולחים התראות'); msgs.length=0; }
 console.log('messages',msgs.length);
 let sent=0, gone=0;
 for(const s of subs){
   const who=s.v.who;
   const mine=who==='parent'?msgs.map(m=>({...m,title:NM[m.pid]+': '+m.title.replace(' '+NM[m.pid],'')})):msgs.filter(m=>m.pid===who);
   for(const m of mine){
-    try{ await webpush.sendNotification(s.v.sub,JSON.stringify({title:m.title,body:m.body,url:APP,tag:'tm-'+m.pid+'-'+mode})); sent++; }
+    try{ await webpush.sendNotification(s.v.sub,JSON.stringify({title:m.title,body:m.body,url:APP,tag:m.tag||('tm-'+m.pid+'-'+mode)})); sent++; }
     catch(e){
       if(e.statusCode===404||e.statusCode===410){ gone++; await fetch(BASE+s.name,{method:'DELETE',headers:H()}).catch(()=>{}); break; }
       console.log('send error',e.statusCode||e.message);

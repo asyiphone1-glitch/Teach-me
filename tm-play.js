@@ -241,10 +241,12 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     KIDS.forEach(pid=>{
       const n=gate.querySelector('.gate-btn[data-p="'+pid+'"] .gq-n'); if(!n) return;
       let run=0; try{ run=S().stInfo(pid).run||0; }catch(e){}
+      /* 🕎 ישיבת צוות 5.12.2026 (אושר): בחנוכה — חנוכייה במקום הרצף (tm-0512.js) */
+      let ch=''; try{ ch=(window.TM_CHAG&&TM_CHAG.gate(pid))||''; }catch(e){}
       let f=n.querySelector('.tm-fl');
-      if(!run){ if(f) f.remove(); return; }
+      if(!run&&!ch){ if(f) f.remove(); return; }
       if(!f){ f=document.createElement('span'); f.className='tm-fl'; n.appendChild(f); }
-      const t='🔥'+run; if(f.textContent!==t){ f.textContent=t; f.title=run+' ימים ברצף'; }
+      const t=ch||('🔥'+run); if(f.textContent!==t){ f.textContent=t; f.title=ch?'נרות חנוכה':run+' ימים ברצף'; }
     });
   }
   if(typeof window.renderGate==='function'){ const _rg=window.renderGate; window.renderGate=function(){ const r=_rg.apply(this,arguments); try{ gateFlames(); }catch(e){} return r; }; }
@@ -309,6 +311,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
       const okb=$('tmChOk'); okb.hidden=false; okb.onclick=close;
     });
   }
+  window.TM_PLAYX={chest:showChest,toast,confetti};
   function maybeChest(ok,n,pid){
     pid=pid||curPid(); if(KIDS.indexOf(pid)<0) return;
     if(!(ok>=16&&(!n||n>=ok))) return;

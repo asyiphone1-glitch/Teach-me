@@ -7,6 +7,7 @@ import webpush from 'web-push';
 import { anonSignIn } from './auth.mjs';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { isShabbat } from './shabbat.mjs';
 
 const API_KEY='AIzaSyAkpMP6QkJZS67fOvVwP3yeuz-gMu1150Q';
 const PROJECT='teach-me-cd228';
@@ -72,6 +73,8 @@ function codeExams(){
 }
 const hourIL=()=>+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Jerusalem',hour:'2-digit',hour12:false}).format(new Date());
 
+/* 🕯️ שקט בשבת (ישיבת צוות 5.12.2026, אושר): בשבת לא שולחים כלום. מה שמחכה יישלח בריצה הראשונה אחרי צאת שבת. */
+if(isShabbat()){ console.log('🕯️ שבת — מחכים לצאת שבת'); process.exit(0); }
 await signIn();
 // 💝 חנות ההורים (24.11.2026, אושר): ילדה קנתה פרס → התראה לטלפון של ההורים (לא בין 21:00 ל-07:00). זוכר ב-meta/shopSent.
 try{
@@ -91,6 +94,27 @@ try{
     console.log('shop requests notified',nw.length);
   }
 }catch(e){ console.log('shop check failed',e.message); }
+// 🙋 "לא הבנתי" (ישיבת צוות 5.12.2026, אושר — פרופ׳ אריאל): ילדה לחצה אחרי טעות → התראה לטלפון של ההורים
+// עם השאלה ומה שהיא ענתה (לא בין 21:00 ל-07:00). זוכר ב-meta/helpSent.
+try{
+  const hs=(await listCol('help')).filter(r=>r.kind==='help'&&r.st==='wait'&&NM[r.pid]&&r.id);
+  const ph=await getDoc('meta/helpSent'), hsent=(ph&&ph.sent)||{};
+  const nw=hs.filter(r=>!hsent[r.id]&&Date.now()-(+r.at||0)<3*864e5), h0=hourIL();
+  if(nw.length&&h0>=7&&h0<21){
+    const par=(await listCol('push')).filter(s=>s.sub&&s.sub.endpoint&&s.who==='parent');
+    const cut=(t,n)=>{ t=String(t||'').replace(/\s+/g,' ').trim(); return t.length>n?t.slice(0,n-1)+'…':t; };
+    for(const r of nw){
+      hsent[r.id]=1;
+      const body=cut(r.x,90)+(r.a?' · ענתה: '+cut(r.a,30):'')+(r.c?' · נכון: '+cut(r.c,30):'');
+      for(const s of par){
+        try{ await webpush.sendNotification(s.sub,JSON.stringify({title:'🙋 '+NM[r.pid]+' לא הבינה שאלה',body,url:APP,tag:'tm-help-'+r.id})); }
+        catch(e){ console.log('help send error',e.statusCode||e.message); }
+      }
+    }
+    await putDoc('meta/helpSent',{sent:hsent});
+    console.log('help requests notified',nw.length);
+  }
+}catch(e){ console.log('help check failed',e.message); }
 const recs=new Map();
 for(const r of [...await listCol('uploads'),...builtin(),...codeExams()]){
   if(!r||!r.id||!NM[r.pid]||r.st!=='ready'||r.hide) continue;
