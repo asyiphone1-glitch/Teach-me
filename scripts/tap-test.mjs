@@ -134,12 +134,16 @@ async function waitVis(page, sel, ms) {
   return page.locator(sel + ':visible').first().waitFor({ state: 'visible', timeout: ms }).then(() => true, () => false);
 }
 async function openPlanets(page) {
+  // 9.12.2026: הטאבים עברו למטה ואצבע אקראית יכולה להשאיר את הילי בטאב "ללמוד" — עוברים ל"לתרגל" (שם כוכבי הלכת)
+  const prac = () => page.evaluate(() => { try { if (window.TM_SIDE && TM_SIDE.get()) TM_SIDE.pick('practice'); } catch (e) {} }).catch(() => {});
   for (let i = 0; i < 3; i++) {
+    await prac();
     if (await waitVis(page, '[data-tmpl]', 1500)) return;
     await page.evaluate(() => { try { window.TM_TABS && TM_TABS.set('exams'); } catch (e) {} }).catch(() => {});
     if (await waitVis(page, '.hub-sbtn[data-ex="up-hili-geo1"]', 1500)) {
       await tapSel(page, '.hub-sbtn[data-ex="up-hili-geo1"]:visible');
       await dismiss(page);
+      await page.waitForTimeout(200); await prac();
       if (await waitVis(page, '[data-tmpl]', 4000)) return;
     }
     await dismiss(page);
