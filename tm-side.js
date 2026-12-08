@@ -63,6 +63,14 @@
     if(T_PRAC.test(t)) return 'practice';
     return 'learn';
   }
+  function kindBtn(b){
+    if(b.id==='tmTutorBtn') return 'teacher';
+    const t=(b.textContent||'').replace(/\s+/g,' ');
+    if(T_LEARN.test(t)) return 'learn';
+    if(T_EXAM.test(t)) return 'exam';
+    if(T_PRAC.test(t)||b.matches('[data-tmpl]')) return 'practice';
+    return 'learn';
+  }
   const setK=(el,k)=>{ if(el.dataset.sd!==k) el.dataset.sd=k; };
 
   /* בחינה שהועלתה בצ׳אט: הכרטיס הראשון (כותרת + "לתרגל הכול") נשאר, הכפתורים בתוכו מתחלקים */
@@ -72,6 +80,9 @@
       if(c===head){ [...c.querySelectorAll(':scope > button, :scope > a')].forEach(b=>setK(b,kind(b))); return; }
       if(i===0&&!c.classList.contains('tx-card')) return; /* הפס העליון */
       if(c.tagName==='STYLE'||c.tagName==='SCRIPT') return;
+      /* כמה כפתורים יחד (מפה, חוברת, טריק, כוכבי הלכת…) — כל כפתור לטאב שלו */
+      const bs=c.querySelector('.up-tp')?[]:[...c.querySelectorAll('button')];
+      if(bs.length>1){ if(c.dataset.sd) delete c.dataset.sd; bs.forEach(b=>setK(b,kindBtn(b))); return; }
       setK(c,kind(c));
     });
   }
