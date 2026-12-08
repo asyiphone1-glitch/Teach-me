@@ -1,4 +1,5 @@
-/* teach-me — 🧭 טאבים בצד בתוך מקצוע (8.12.2026, אושר ע״י ההורה בישיבת צוות)
+/* teach-me — 🧭 טאבים בתוך מקצוע (8.12.2026, אושר ע״י ההורה בישיבת צוות)
+   9.12.2026 (ביקש ההורה): הטאבים עברו מהצד ללמטה — סרגל שני מעל הסרגל הראשי. תפריטים רק למטה.
    בכל מקצוע: סרגל צר לאורך הצד הימני, בחצי התחתון (איפה שהאגודל מגיע): ללמוד · לתרגל · מבחן · המורה.
    הסרגל התחתון (לומדת / בחינות / אוצרות / מתחרים) נשאר גם בתוך המקצוע — "גם וגם".
    לא מוחקים כפתורים: כל כפתור/כרטיס במסך מקבל data-sd, ו-CSS מסתיר את מה שלא בטאב שנבחר.
@@ -17,16 +18,16 @@
   const st=document.createElement('style');
   st.textContent=
     '#sdRail{display:none;}'+
-    'body.sdOn #sdRail{display:flex;flex-direction:column;gap:6px;position:fixed;right:0;z-index:60;'+
-      'bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:8px 5px;background:var(--surface,#fff);'+
-      'border:1px solid var(--line,#E1D6BF);border-right:none;border-radius:18px 0 0 18px;box-shadow:0 4px 16px rgba(0,0,0,.14);direction:rtl;}'+
-    '#sdRail button{width:60px;min-height:62px;border:none;border-radius:14px;background:transparent;color:var(--muted,#6b5c48);'+
-      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0;'+
+    'body.sdOn #sdRail{display:flex;flex-direction:row;gap:4px;position:fixed;left:0;right:0;z-index:60;'+
+      'bottom:calc(71px + env(safe-area-inset-bottom,0px));padding:5px 8px;background:var(--surface,#fff);'+
+      'border-top:1px solid var(--line,#E1D6BF);box-shadow:0 -3px 12px rgba(0,0,0,.08);direction:rtl;}'+
+    '#sdRail button{flex:1 1 0;min-width:0;min-height:50px;border:none;border-radius:14px;background:transparent;color:var(--muted,#6b5c48);'+
+      'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;'+
       'font-family:"Heebo",sans-serif;font-weight:800;font-size:.8rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}'+
     '#sdRail button[hidden]{display:none;}'+
-    '#sdRail button .i{font-size:1.45rem;line-height:1;}'+
+    '#sdRail button .i{font-size:1.3rem;line-height:1;}'+
     '#sdRail button[aria-current="page"]{background:var(--acc,#6E8C6A);color:var(--on-acc,#fff);}'+
-    '.sd-host{padding-inline-start:70px!important;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;}'+
+    '.sd-host{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;}'+
     '.sd-host[data-sdt="learn"] [data-sd]:not([data-sd="learn"]),'+
     '.sd-host[data-sdt="practice"] [data-sd]:not([data-sd="practice"]),'+
     '.sd-host[data-sdt="exam"] [data-sd]:not([data-sd="exam"]),'+
@@ -34,7 +35,7 @@
     '.sd-host .m-tiles{grid-template-columns:1fr!important;}'+
     '.sd-host .m-tiles .m-tile{min-height:72px;}'+
     '.sd-h{font-size:1.2rem;font-weight:800;margin:2px 0 10px;color:var(--acc-fg,var(--ink));}'+
-    'body.sdOn #tmTower,body.sdOn #tmCombo{bottom:calc(90px + env(safe-area-inset-bottom,0px))!important;}'+
+    'body.sdOn #tmTower,body.sdOn #tmCombo{bottom:calc(146px + env(safe-area-inset-bottom,0px))!important;}'+
     '#sdNav{display:none;}'+
     'body.sdOn #sdNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;'+
       'background:#111a2b;border-top:1px solid #24314a;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));direction:rtl;}'+
