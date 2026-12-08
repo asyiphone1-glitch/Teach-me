@@ -99,9 +99,11 @@
   }
 
   function find(){
+    /* 9.12: בודקים שהמסך (host) גלוי — לא הכפתור עצמו. כשהטאב "ללמוד" מסתיר את "לתרגל הכול"/את האריחים,
+       הבדיקה הישנה חשבה שיצאנו מהמקצוע, כיבתה והדליקה שוב בלולאה — וזה היה המסך שמרצד. */
     const all=$('upAll');
-    if(all&&vis(all)){ const host=all.closest('.tx-card')&&all.closest('.tx-card').parentElement; if(host) return {host,up:true}; }
-    const tl=[...document.querySelectorAll('.m-tiles[data-sdh]')].find(vis);
+    if(all){ const card=all.closest('.tx-card'); const host=card&&card.parentElement; if(host&&vis(host)) return {host,up:true}; }
+    const tl=[...document.querySelectorAll('.m-tiles[data-sdh]')].find(t=>t.parentElement&&vis(t.parentElement));
     if(tl&&tl.parentElement) return {host:tl.parentElement,tiles:tl};
     return null;
   }
