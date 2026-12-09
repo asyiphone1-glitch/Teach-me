@@ -51,6 +51,9 @@
 'body.tmT[data-tt="learn"] #hubBox > #ttTitle{order:-3;margin:4px 0 10px;}'+
 'body.tmT[data-tt="learn"] #hubBox > .hub-grid{order:-2;}'+
 'body.tmT #ttGo{display:none!important;}'+
+/* 10.12.2026 (ביקש ההורה): כל הכפתורים באותו גודל */
+'body.tmT #hubBox .hub-grid,body.tmT #hubBox .tx-row{grid-auto-rows:1fr;}'+
+'body.tmT #hubBox > .hub-grid .hub-sbtn{min-height:164px;box-sizing:border-box;padding:10px 8px;}'+
 '.hub-sbtn .tt-dt{font-style:normal;font-size:.95rem;font-weight:700;opacity:.9;}';
   document.head.appendChild(css);
 
@@ -178,7 +181,7 @@
       n.querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.k));
     }
     if(n.parentNode!==hub) hub.appendChild(n);
-    n.querySelectorAll('button').forEach(b=>{ if(b.dataset.k===cur) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    n.querySelectorAll('button').forEach(b=>{ const on=b.dataset.k===cur; if(on!==b.hasAttribute('aria-current')){ if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); } });
   }
   function setTab(k){
     cur=k; document.body.dataset.tt=k;
@@ -200,11 +203,24 @@
     busy=false;
   }
   let qd=0;
+  /* 10.12.2026 (המסך ריצד): כל כרטיס במסך נוסף בזמן אחר (30–350 אלפיות), והכפתורים קפצו עד 8 פעמים בכל כניסה.
+     עכשיו כל מי שמוסיף משהו למסך הבית נרשם ב-TM_HUBQ [סדר, פונקציה], והכול רץ יחד בפריים אחד, לפני שהמסך מצויר.
+     הטיימרים הישנים נשארו כגיבוי, והם כבר לא מוצאים מה לשנות. כרטיס חדש = להירשם ל-TM_HUBQ. */
+  let rq=0, calm=false;
+  function settle(){
+    rq=0; const hub=$('hub'); if(calm||!prof()||!hub||hub.classList.contains('hide')) return;
+    calm=true;
+    try{ const L=(window.TM_HUBQ||[]).slice().sort((a,b)=>a[0]-b[0]);
+      for(let i=0;i<2;i++) L.forEach(q=>{ try{ q[1](); }catch(e){} });
+      apply();
+    }finally{ calm=false; }
+  }
+  function soon(){ if(!rq&&!document.hidden) rq=requestAnimationFrame(settle); }
   function later(){ if(busy||qd) return; qd=setTimeout(()=>{ qd=0; apply(); },40); }
 
   function start(){
     const box=$('hubBox'), hub=$('hub'); if(!box||!hub) return false;
-    new MutationObserver(later).observe(box,{childList:true,subtree:true});
+    new MutationObserver(()=>{ soon(); later(); }).observe(box,{childList:true,subtree:true});
     new MutationObserver(()=>{ if(!hub.classList.contains('hide')) later(); }).observe(hub,{attributes:true,attributeFilter:['class']});
     if(typeof showHub==='function'){
       const _sh=showHub;

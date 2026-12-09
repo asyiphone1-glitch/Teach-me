@@ -7365,7 +7365,10 @@ function renderGate(){
       if(a.c==='al-red') reds.push('<b>'+P.name+'</b> — '+SUBJ[nx.x.subj].n+' '+(nx.d===0?'היום':nx.d===1?'מחר':'בעוד '+nx.d+' ימים')+(s.n?', ב־3 הימים האחרונים תרגלה '+minTxt(s.d3):', ועוד לא תרגלה באפליקציה'));
     } else info='<span class="gq-st">אין בחינה פעילה</span>';
     { const A=S._all; if(A&&A.nToday) info+='<span class="gq-st">היום בסך הכול: '+minTxt(A.today)+' · '+A.nToday+' שאלות'+(S._dict&&S._dict.nToday?' (מתוכן '+S._dict.nToday+' בהכתבה)':'')+'</span>'; }
+    /* 10.12.2026: התמונה של הילדה נשארת אותה תמונה (לא נטענת מחדש) — באייפון היא הבהבה בכל עדכון */
+    const oi=btn.querySelector('.gq-n img.tm-av');
     btn.innerHTML='<span class="gq-n">'+(window.TM_AV?TM_AV(pid,64):P.emoji)+P.name+'</span><span class="gq-info">'+info+'</span>';
+    const ni=btn.querySelector('.gq-n img.tm-av'); if(oi&&ni&&oi.getAttribute('src')===ni.getAttribute('src')) ni.replaceWith(oi);
   });
   al.hidden=!reds.length;
   al.innerHTML=reds.length?'🔔 <b>להורה:</b><br>'+reds.join('<br>'):'';
@@ -9822,11 +9825,17 @@ window.TM_LOOK={
     if(!w){ w=document.createElement('div'); w.id='txTiles'; const before=hbx.querySelector('.wk-hub')||grid; if(before) before.before(w); else hbx.appendChild(w); }
     const mis=misGet(pid), inf=srsInfo(pid), inv=myInvites(pid), s=streak(pid);
     /* 1.12.2026: כרטיס הרצף (🔥⭐🛡️🌴 + "היום: X מתוך 5 שאלות") הוסר לבקשת ההורה. stBar נשאר בקוד */
-    w.innerHTML=(inv.length?'<button type="button" class="tx-inv" id="txInv">⚔️ '+esc(nm(inv[0].a))+' הזמינה אותך לדו-קרב! לחצי לשחק ←</button>':'')+
+    const h_=(inv.length?'<button type="button" class="tx-inv" id="txInv">⚔️ '+esc(nm(inv[0].a))+' הזמינה אותך לדו-קרב! לחצי לשחק ←</button>':'')+
       '<div class="tx-row">'+
       /* 28.11.2026: "🔁 שאלות שחוזרות" הוסר לבקשת ההורה — הבנות פחות אוהבות */
       '<button type="button" class="tx-tile" id="txDuel"><span class="ic">⚔️</span>דו-קרב אחיות<small>מי תנצח?</small></button>'+
       '</div>';
+    /* 10.12.2026 (המסך ריצד): כל עדכון מהענן בנה את האריחים מחדש ומחק את הביצים ואת החנוכייה לרגע.
+       עכשיו בונים מחדש רק אם משהו השתנה, והכרטיסים האלה נשארים במקום. */
+    if(w._h!==h_||!$('txDuel')){
+      const keep=['tmPlay','tmChag'].map(id=>$(id)).filter(x=>x&&x.parentNode===w);
+      w._h=h_; w.innerHTML=h_; keep.reverse().forEach(x=>w.prepend(x));
+    }
     $('txDuel').onclick=openDuel; /* 3.11.2026: הוסרו לבקשת ההורה — תסבירי לינשופי + ההסברים שלי */
     if($('txInv')) $('txInv').onclick=()=>playDuel(inv[0],'b');
     try{ eveBtn(); }catch(e){}
@@ -11310,8 +11319,10 @@ html.tm-locked .nv-kid,html.tm-locked #hubBack,html.tm-locked #switchBtn,html.tm
     } finally { busy=false; }
     function paint(){ const b=document.getElementById('hbMoreBtn'), p=document.getElementById('hbMore'); if(!b||!p) return;
       p.classList.toggle('open',open);
-      b.innerHTML=(open?'▲ פחות':'✨ עוד דברים')+(!open&&b._due?' <span class="b">'+b._due+'</span>':''); }
+      /* 10.12.2026: כותבים רק אם השתנה — אחרת ה-MutationObserver נכנס ללולאה (33 פעם בשנייה) והמסך מרצד */
+      const h=(open?'▲ פחות':'✨ עוד דברים')+(!open&&b._due?' <span class="b">'+b._due+'</span>':''); if(b._h!==h){ b._h=h; b.innerHTML=h; } }
   }
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([10,tidy]);
   const start=()=>{ const hbx=document.getElementById('hubBox'); if(!hbx){ setTimeout(start,400); return; }
     let t=null; new MutationObserver(()=>{ if(busy) return; clearTimeout(t); t=setTimeout(tidy,30); }).observe(hbx,{childList:true,subtree:true}); tidy(); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
@@ -11880,6 +11891,7 @@ button:not(:disabled):active{filter:brightness(.93);}
   function exName(ex){ try{ return SUBJ[ex.subj].i+' '+SUBJ[ex.subj].n; }catch(e){ return ex.title; } }
 
   /* פס קטן על כל כפתור מקצוע */
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([20,()=>{ hubBars(); orderMore(); }]);
   function hubBars(){
     const pid=pidNow(), hb=$('hubBox'); if(!pid||!hb) return;
     hb.querySelectorAll('.hub-sbtn[data-ex]').forEach(b=>{
@@ -12845,6 +12857,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
     b.onclick=openUp;
     const ms=$('msTile'); if(ms&&ms.parentNode===row) ms.after(b); else row.prepend(b);
   }
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([30,tile]);
   const startTile=()=>{ const hb=$('hubBox'); if(!hb){ setTimeout(startTile,500); return; }
     let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(tile,60); }).observe(hb,{childList:true,subtree:true}); tile(); setInterval(tile,800); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',startTile); else startTile();
@@ -13099,7 +13112,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612092345';
+  const TM_BUILD='202612100120';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -13846,6 +13859,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
     b.innerHTML='<span class="ic">👗</span>הדמות שלי<small>💎 '+bal(prof().id)+' יהלומים</small>';
     b.onclick=openAv; const up=$('txUp'); if(up&&up.parentNode===row) up.after(b); else row.appendChild(b);
   }
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([40,avTile]);
   (function startAv(){ const hb=$('hubBox'); if(!hb){ setTimeout(startAv,600); return; }
     let t=null; new MutationObserver(()=>{ clearTimeout(t); t=setTimeout(avTile,80); }).observe(hb,{childList:true,subtree:true}); setInterval(avTile,1500); })();
   setTimeout(dressAll,300);   setTimeout(paintPodium,800); setInterval(paintPodium,20000);
@@ -14063,9 +14077,10 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
       const rows=[];
       (EXAMS[pid]||[]).filter(x=>x.subj!=='dict'&&!isArch(x)&&!(nx&&x.id===nx.x.id)).forEach(x=>{ const S=SUBJ[x.subj]||{i:'📝',n:''}; rows.push({id:x.id,t:S.i+' '+S.n}); });
       const d=dictOn(pid); if(d) rows.push({id:d.ex.id,t:'✍️ הכתבה'+(d.n?' · '+d.n+' מילים':'')});
-      if(!rows.length) return;
+      const rd=pid==='aviv'; /* 📖 10.12.2026 (ביקש ההורה): קריאה גם ברבע של אביב במסך הפתיחה */
+      if(!rows.length&&!rd) return;
       const m=document.createElement('div'); m.className='gq-more';
-      m.innerHTML=rows.map(r=>'<div class="gq-row'+(isEnded(r.id)?' off':'')+'"><span class="t">'+r.t+'</span>'+(lk?'':tog(r.id))+'</div>').join('');
+      m.innerHTML=(rd?'<div class="gq-row gq-rd" role="button" tabindex="0" aria-label="קריאה של אביב"><span class="t">📖 קריאה</span><span class="go" aria-hidden="true">←</span></div>':'')+rows.map(r=>'<div class="gq-row'+(isEnded(r.id)?' off':'')+'"><span class="t">'+r.t+'</span>'+(lk?'':tog(r.id))+'</div>').join('');
       if(ex) ex.after(m); else info.appendChild(m);
     });
   }
@@ -14098,6 +14113,9 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
   /* שלב capture — כדי שהלחיצה לא תפתח את הפרופיל של הילדה */
   ['click','pointerdown','touchstart','mousedown'].forEach(t=>window.addEventListener(t,hit,{capture:true,passive:false}));
   window.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gq-tg')){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click',{bubbles:true})); } },true);
+  /* 📖 לחיצה על "קריאה" ברבע של אביב — ישר לסיפור */
+  window.addEventListener('click',e=>{ const a=e.target&&e.target.closest&&e.target.closest('.gq-rd'); if(!a||!window.TM_RD) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); setProfile('aviv'); TM_RD.open(); },true);
   const _rg=renderGate;
   renderGate=function(){ const r=_rg.apply(this,arguments); try{ paint(); }catch(e){} return r; };
 
@@ -14125,6 +14143,9 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
 .gq-more{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
 .gq-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:var(--surface,#fff);border-radius:10px;padding:5px 6px;}
 .gq-row .t{font-weight:800;font-size:.85rem;}
+.gq-rd{min-height:44px;box-sizing:border-box;border:2px solid var(--acc-fg);cursor:pointer;color:var(--acc-fg);}
+.gq-rd .t{font-size:1rem;} .gq-rd .go{font-weight:800;}
+.gq-rd:active{transform:scale(.97);}
 .gq-row.off .t{color:#8A847B;text-decoration:line-through;}
 </style>
 
@@ -14780,6 +14801,7 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
   const cls=p=>p<1?'':p<40?'r0':p<75?'r1':'r2';
   window.TM_READY={pct,
     txt:(pid,ex)=>{ const p=pct(pid,ex); return p==null?'':' · מוכנה '+p+'%'; }};
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([70,()=>hubReady()]);
   function hubReady(){
     try{ if(typeof PROFILE==='undefined'||!PROFILE) return; const hb=$('hubBox'); if(!hb) return;
       const L=(typeof EXAMS==='object'&&EXAMS[PROFILE.id])||[];
@@ -15544,6 +15566,7 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
   }
 
   /* ---------------- ⭕ טבעת מוכנות ---------------- */
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([80,()=>rings()]);
   function rings(){
     try{
       if(typeof PROFILE==='undefined'||!PROFILE) return; const hb=$('hubBox'); if(!hb) return;
@@ -16290,12 +16313,13 @@ function __dadDelPatch(){
   }
   document.addEventListener('click',ev=>{ const b=ev.target.closest&&ev.target.closest('[data-trick]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); openTricks(b.dataset.trick); },true);
   /* בחומר שהועלה: הכפתור מעל רשימת הנושאים */
-  setInterval(()=>{
+  const upq_=()=>{
     const box=$('txIn'); if(!box||!$('upAll')||box.querySelector('[data-trick]')) return;
     let ex=null; try{ ex=CUR_EXAM; }catch(e){} if(!ex) return;
     const h=TM_TRICK_BTN(ex.id); if(!h) return;
     const card=$('upAll').closest('.tx-card'); if(card) card.insertAdjacentHTML('afterend','<div style="margin:0 0 12px">'+h+'</div>');
-  },700);
+  };
+  setInterval(upq_,700); (window.TM_UPQ=window.TM_UPQ||[]).push(upq_); /* 10.12: גם מיד בכניסה (tm-side) */
 
   /* ---------- 10 · 📲 אייקון אישי במסך הבית ---------- */
   function applyIcon(){
@@ -16561,14 +16585,15 @@ function __dadDelPatch(){
     const p=ev.target.closest&&ev.target.closest('[data-upsk]'); if(p){ ev.preventDefault(); printBook(p.dataset.upsk,p); }
   });
   /* מסך החומר של בחינה שהועלתה: שני הכפתורים מתחת לכרטיס הראשון */
-  setInterval(()=>{
+  const upq_=()=>{
     const box=$('txIn'); if(!box||!$('upAll')||box.querySelector('[data-upmm]')) return;
     let ex=null; try{ ex=CUR_EXAM; }catch(e){} if(!ex||!data(ex.id)) return;
     const card=$('upAll').closest('.tx-card'); if(!card) return;
     card.insertAdjacentHTML('afterend','<div style="margin:0 0 12px">'+
       '<button type="button" class="mm-btn" data-upmm="'+E(ex.id)+'"><span class="mm-ic">🗺️</span><span><b>מפת זיכרון</b><small>כל המבחן במסך אחד</small></span></button>'+
       '<button type="button" class="mm-btn" data-upsk="'+E(ex.id)+'"><span class="mm-ic">🖨️</span><span><b>חוברת סיכום להדפסה</b><small>כל החומר · דף שינון · שאלות</small></span></button></div>');
-  },700);
+  };
+  setInterval(upq_,700); (window.TM_UPQ=window.TM_UPQ||[]).push(upq_); /* 10.12: גם מיד בכניסה (tm-side) */
   window.TM_UPDOC={openMap,printBook};
 })();
 </script>
@@ -16738,6 +16763,7 @@ html:has(#kefOv.show),html:has(#kefOv.show) body{overflow:hidden;overscroll-beha
   }
   window.addEventListener('message',ev=>{ const d=ev.data; const fr=$('kefFrame');
     if(d&&d.tm==='kefelClose'&&fr&&ev.source===fr.contentWindow) closeKef(); });
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([5,()=>kefBtn()]);
   function kefBtn(){
     if(typeof PROFILE==='undefined'||!PROFILE||KEF_FOR.indexOf(PROFILE.id)<0) return;
     const grid=document.querySelector('#hubBox .hub-grid'); if(!grid||$('hubKef')) return;
@@ -16798,6 +16824,7 @@ html:has(#rdOv.show),html:has(#rdOv.show) body{overflow:hidden;overscroll-behavi
     }
     else if(d.tm==='readDone'){ try{ tSess('read',+d.first||0,+d.n||4); }catch(e){} }
   });
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([6,()=>rdBtn()]);
   function rdBtn(){
     if(typeof PROFILE==='undefined'||!PROFILE||RD_FOR.indexOf(PROFILE.id)<0) return;
     const grid=document.querySelector('#hubBox .hub-grid'); if(!grid||$('hubRd')) return;
@@ -17083,7 +17110,7 @@ html:has(#tmPl.show),html:has(#tmPl.show) body{overflow:hidden;}
   }
   window.TM_PLANETS={open:plOpen,close:plClose};
   /* הכפתור — במסך החומר של הבחינה, מתחת למפת הזיכרון */
-  setInterval(()=>{
+  const upq_=()=>{
     const box=$('txIn'); if(!box||!$('upAll')||box.querySelector('[data-tmpl]')) return;
     let ex=null; try{ ex=CUR_EXAM; }catch(e){} if(!ex||!hasPlanets(ex.id)) return;
     const anchor=box.querySelector('[data-upsk]')||null, card=$('upAll').closest('.tx-card'); if(!card) return;
@@ -17091,7 +17118,8 @@ html:has(#tmPl.show),html:has(#tmPl.show) body{overflow:hidden;}
     btn.innerHTML='<span class="mm-ic">🪐</span><span><b>לסדר את כוכבי הלכת</b><small>משחק קצר · מהשמש והלאה</small></span>';
     btn.onclick=()=>plOpen(ex.id);
     if(anchor) anchor.after(btn); else card.after(btn);
-  },700);
+  };
+  setInterval(upq_,700); (window.TM_UPQ=window.TM_UPQ||[]).push(upq_); /* 10.12: גם מיד בכניסה (tm-side) */
   /* חזרה אחורה בטלפון (כפתור/מחווה) סוגרת את המשחק */
   addEventListener('popstate',()=>{ const o=$('tmPl'); if(o&&o.classList.contains('show')) plClose(); });
 })();
@@ -17259,12 +17287,13 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
   }
   window.TM_SPACE={open:sjOpen,close:sjClose};
   /* הכפתור — מתחת ל"לסדר את כוכבי הלכת" (רק בבחינה שיש בה את 8 כוכבי הלכת) */
-  setInterval(()=>{
+  const upq_=()=>{
     const pl=document.querySelector('#txIn [data-tmpl]'); if(!pl||pl.parentNode.querySelector('[data-tmsj]')) return;
     const b=document.createElement('button'); b.type='button'; b.className='mm-btn'; b.dataset.tmsj='1';
     b.innerHTML='<span class="mm-ic">🚀</span><span><b>מסע בחללית</b><small>סיפור של דקה · שומעים</small></span>';
     b.onclick=sjOpen; pl.after(b);
-  },700);
+  };
+  setInterval(upq_,700); (window.TM_UPQ=window.TM_UPQ||[]).push(upq_); /* 10.12: גם מיד בכניסה (tm-side) */
   addEventListener('popstate',()=>{ const o=$('tmSj'); if(o&&o.classList.contains('show')) sjClose(); });
   document.addEventListener('visibilitychange',()=>{ if(document.hidden){ const o=$('tmSj'); if(o&&o.classList.contains('show')) sjClose(); } });
 

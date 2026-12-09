@@ -33,7 +33,16 @@
     '.sd-host[data-sdt="exam"] [data-sd]:not([data-sd="exam"]),'+
     '.sd-host[data-sdt="teacher"] [data-sd]:not([data-sd="teacher"]){display:none!important;}'+
     '.sd-host .m-tiles{grid-template-columns:1fr!important;}'+
-    '.sd-host .m-tiles .m-tile{min-height:72px;}'+
+    /* 10.12.2026 (ביקש ההורה): כל הכפתורים בתוך מקצוע באותו גודל ובאותו מבנה — אייקון בצד, טקסט לידו */
+    '.sd-host{--sdh:84px;}'+
+    '.sd-host .m-tiles{gap:12px!important;}'+
+    '.sd-host .m-tiles .m-tile,.sd-host .sk-btn,.sd-host .mm-btn{min-height:var(--sdh)!important;box-sizing:border-box;padding:10px 16px!important;border-radius:18px!important;margin-top:0!important;margin-bottom:0!important;}'+
+    '.sd-host .sk-btn,.sd-host .mm-btn{margin-bottom:12px!important;}'+
+    '.sd-host .m-tiles .m-tile{display:grid;grid-template-columns:38px 1fr;column-gap:12px;row-gap:2px;align-content:center;align-items:center;}'+
+    '.sd-host .m-tiles .m-tile .ic{grid-row:1/span 2;font-size:1.8rem;text-align:center;}'+
+    '.sd-host .m-tiles .m-tile b{grid-column:2;align-self:end;}'+
+    '.sd-host .m-tiles .m-tile b+span{grid-column:2;align-self:start;}'+
+    '.sd-host .sd-empty{display:none!important;}'+
     '.sd-h{font-size:1.2rem;font-weight:800;margin:2px 0 10px;color:var(--acc-fg,var(--ink));}'+
     'body.sdOn #tmTower,body.sdOn #tmCombo{bottom:calc(146px + env(safe-area-inset-bottom,0px))!important;}'+
     '#sdNav{display:none;}'+
@@ -146,6 +155,10 @@
     const has={}; c.host.querySelectorAll('[data-sd]').forEach(e=>has[e.dataset.sd]=1);
     let k=want||lsG(keyOf())||'practice'; if(!has[k]) k=has.practice?'practice':(TABS.find(T=>has[T.k])||{k:'learn'}).k;
     if(c.host.dataset.sdt!==k) c.host.dataset.sdt=k;
+    /* 10.12: כרטיס שכל הכפתורים שלו בטאב אחר — לא מציגים מסגרת ריקה */
+    if(c.up) [...c.host.children].forEach(x=>{ if(!x.classList.contains('tx-card')) return;
+      const ch=[...x.children].filter(y=>y.tagName!=='STYLE'&&y.tagName!=='SCRIPT'&&(y.children.length||y.textContent.trim())), e=ch.length>0&&!x.dataset.sd&&ch.every(y=>y.dataset.sd&&y.dataset.sd!==k);
+      if(x.classList.contains('sd-empty')!==e) x.classList.toggle('sd-empty',e); });
     const r=rail();
     r.querySelectorAll('button').forEach(b=>{ const hd=!has[b.dataset.k]; if(b.hidden!==hd) b.hidden=hd; if(b.dataset.k===k){ if(b.getAttribute('aria-current')!=='page') b.setAttribute('aria-current','page'); } else b.removeAttribute('aria-current'); });
     /* כותרת קטנה מעל האריחים (חשבון/שיעורים) */
@@ -163,6 +176,8 @@
   function scan(){
     if(busy) return; busy=true;
     try{
+      /* 10.12: הכפתורים שמצטרפים למסך (מפה, חוברת, טריק, כוכבי הלכת…) נכנסים מיד, לפני החלוקה לטאבים */
+      if($('upAll')) (window.TM_UPQ||[]).forEach(f=>{ try{ f(); }catch(e){} });
       const P=prof(); const c=(P&&P.id!=='dad')?find():null;
       if(!c){ if(CUR||document.body.classList.contains('sdOn')) off(); return; }
       if(c.up) tagUp(c.host); else tagTiles(c.host,c.tiles);
@@ -173,7 +188,8 @@
     }catch(e){ try{ console.warn('tm-side',e); }catch(_){} }
     finally{ busy=false; }
   }
-  let q=0; const later=()=>{ if(busy||q) return; q=setTimeout(()=>{ q=0; scan(); },60); };
+  let q=0; /* 10.12.2026: באותו פריים, לפני שהמסך מצויר — קודם הכול הופיע לרגע ואז חצי מהכפתורים נעלמו */
+  const later=()=>{ if(busy||q) return; const go=()=>{ q=0; scan(); }; if(document.hidden) q=setTimeout(go,60); else q=requestAnimationFrame(go); };
   function start(){
     new MutationObserver(later).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
     scan();

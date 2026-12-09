@@ -75,6 +75,7 @@
     b.dataset.ex=ex.id; b.innerHTML='🎓 לדבר עם המורה'; b.onclick=function(){ open(p,ex); };
     all.after(b);
   }
+  (window.TM_UPQ=window.TM_UPQ||[]).push(paintBtn);
   var pt=0; new MutationObserver(function(){ if(pt) return; pt=setTimeout(function(){ pt=0; try{ paintBtn(); }catch(e){} },150); }).observe(document.documentElement,{childList:true,subtree:true});
 
   /* ---------- הוראות למורה ---------- */

@@ -99,6 +99,7 @@
   }
   window.TM_CHAG={info,gate(pid){ const I=info(pid); return I&&I.n?'🕎'+I.n:''; }};
   let chT=0;
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([60,()=>chagCard()]);
   (function watch(){ const hb=$('hubBox'); if(!hb){ setTimeout(watch,800); return; }
     new MutationObserver(()=>{ if(!chT) chT=setTimeout(()=>{ chT=0; try{ chagCard(); }catch(e){} },160); }).observe(hb,{childList:true,subtree:true}); })();
   setInterval(()=>{ try{ chagCard(); }catch(e){} },30000);

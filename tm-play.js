@@ -225,6 +225,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
   let chipsMore=null;
 
   let hubT=0;
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([50,()=>hubTick()]);
   function hubTick(){ hubT=0; try{ hubChips(); }catch(e){} try{ albumTile(); }catch(e){} }
   (function watchHub(){ const hb=$('hubBox'); if(!hb){ setTimeout(watchHub,700); return; }
     new MutationObserver(()=>{ if(!hubT) hubT=setTimeout(hubTick,120); }).observe(hb,{childList:true,subtree:true}); })();
