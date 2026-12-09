@@ -296,3 +296,48 @@
   })();
   window.TM_0512={makeExam,printExam,openHelp,chagCard};
 })();
+
+/* 🎯 ישיבת צוות 9.12 (אושר): 3 הנושאים הכי חלשים של אביב בחשבון — באזור ההורים, צפייה בלבד */
+(function(){
+  const EX='aviv-math-mixed-1216', FROM=new Date('2026-11-30T00:00:00').getTime();
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function on(){ try{ const x=(EXAMS.aviv||[]).find(e=>e.id===EX); if(!x||x.archived) return false;
+    const d=(typeof DATES==='object'&&DATES[EX])||'2026-12-16'; const t=new Date(); const k=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); return d>=k; }catch(e){ return false; } }
+  function weak(E){
+    const T={};
+    E.forEach(e=>{ if(e.t<FROM||!e.mt||e.g==='m_bd'||e.g==='open') return; if(e.ex&&e.ex!==EX) return; if(!e.ex&&!(typeof M_TYPE_NAMES==='object'&&M_TYPE_NAMES[e.mt])) return;
+      const m=T[e.mt]||(T[e.mt]={mt:e.mt,n:0,ok:0,last:[]}); m.n++; m.ok+=e.ok?1:0; m.last.push(e.ok?1:0); });
+    return Object.values(T).filter(m=>m.n>=3).map(m=>{ const L=m.last.slice(-8); m.acc=Math.round(100*m.ok/m.n); m.rec=Math.round(100*L.reduce((a,b)=>a+b,0)/L.length);
+      m.name=(typeof M_TYPE_NAMES==='object'&&M_TYPE_NAMES[m.mt])||m.mt; m.sc=m.rec*0.6+m.acc*0.4; return m; })
+      .sort((a,b)=>a.sc-b.sc||b.n-a.n);
+  }
+  function draw(box,L){
+    const bad=L.filter(m=>m.sc<90).slice(0,3);
+    let h='<div style="font-weight:800;margin-bottom:6px">🎯 3 הנושאים הכי חלשים של אביב בחשבון</div>';
+    if(!L.length) h+='<div style="font-size:.85rem">עוד אין מספיק תרגול כדי לדעת. כדאי שתתרגל קצת, ואז זה יופיע כאן.</div>';
+    else if(!bad.length) h+='<div style="font-size:.85rem">💪 אין נושא חלש. בכל הנושאים היא מצליחה 90% ומעלה.</div>';
+    else { h+=bad.map((m,i)=>{ const col=m.sc<65?'var(--bad,#C0392B)':'var(--warn,#C98A00)';
+        return '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:'+(i?'1px solid rgba(127,127,127,.2)':'0')+'">'+
+          '<b style="min-width:1.2em">'+(i+1)+'.</b><div style="flex:1"><div style="font-weight:700">'+esc(m.name)+'</div>'+
+          '<div style="font-size:.8rem;opacity:.8">'+m.ok+' נכונות מתוך '+m.n+' · בפעמים האחרונות: <b style="color:'+col+'">'+m.rec+'%</b></div></div></div>'; }).join('');
+      if(bad.length<3&&L.length<3) h+='<div style="font-size:.8rem;opacity:.75;margin-top:4px">בשאר הנושאים עוד אין מספיק תרגול.</div>';
+      h+='<div style="font-size:.8rem;opacity:.8;margin-top:6px">כדאי לעבור איתה על אלה ב-14 וב-15.12, לפני המבחן המודפס.</div>'; }
+    box.innerHTML=h;
+  }
+  async function fill(box){
+    box.textContent='🎯 בודקים את הנושאים של אביב…';
+    try{ const A=await loadAll('aviv'); draw(box,weak(A.E||[])); }
+    catch(e){ box.textContent='🎯 לא הצלחנו לטעון את הנתונים 😕 נסו שוב מאוחר יותר.'; }
+  }
+  if(typeof window.showDash!=='function') return;
+  const _sd=window.showDash;
+  window.showDash=function(){ const p=_sd.apply(this,arguments);
+    const add=()=>{ const top=document.querySelector('#parentBox .dash-top'); if(!top||$('dWeak')||!on()) return;
+      const b=document.createElement('div'); b.id='dWeak';
+      b.style.cssText='background:var(--surface,#fff);color:var(--ink,#1b2330);border:1.5px solid var(--acc-fg,#1F55B8);border-radius:12px;padding:10px 12px;margin:0 0 10px;direction:rtl;font-size:.92rem;';
+      top.insertAdjacentElement('afterend',b); fill(b); };
+    add(); const bx=$('parentBox'); if(bx){ const mo=new MutationObserver(add); mo.observe(bx,{childList:true}); setTimeout(()=>mo.disconnect(),20000); }
+    return p; };
+  window.TM_WEAK={weak};
+})();
