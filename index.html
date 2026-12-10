@@ -13112,7 +13112,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612101730';
+  const TM_BUILD='202612110100';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -15885,7 +15885,7 @@ function __dadDelPatch(){
 #tmClk{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:2147481200;display:none;padding:6px 14px;border-radius:99px;background:#1C2233;color:#fff;font-family:'Heebo',sans-serif;font-weight:800;font-size:.95rem;direction:ltr;}
 #tmClk.show{display:block;}
 #tmClk.late{background:#B93A2B;}
-#hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav){display:none !important;}
+body:not(.tmT) #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav),body.tmT[data-tt="learn"] #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav):not(.sy-who){display:none !important;}
 #tmMorn{text-align:center;padding:24px 8px 10px;}
 #tmMorn .sun{font-size:4rem;line-height:1.1;}
 #tmMorn h2{margin:8px 0 4px;font-size:1.5rem;}
@@ -16782,7 +16782,7 @@ html:has(#kefOv.show),html:has(#kefOv.show) body{overflow:hidden;overscroll-beha
 #rdOv.show{display:flex;}
 html:has(#rdOv.show),html:has(#rdOv.show) body{overflow:hidden;overscroll-behavior:none;}
 #rdOv .dict-bar{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid #E7DFCC;background:#FBF6EC;font-family:'Heebo',sans-serif;}
-#rdOv .dict-bar b{flex:1;}
+#rdOv .dict-bar b{flex:1;color:#3A2E22;}
 #rdOv .nv-sq{background:#fff;border:2px solid #E1D6BF;color:#3A2E22;}
 #rdOv iframe{flex:1;width:100%;border:0;display:block;}
 </style>

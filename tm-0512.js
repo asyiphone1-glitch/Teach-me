@@ -342,3 +342,43 @@
     return p; };
   window.TM_WEAK={weak};
 })();
+
+/* 🎯 ישיבת צוות 11.12 (אושר): בתרגול החשבון של אביב — רבע מהסבב מהנושאים הכי חלשים שלה (עד 5), עד יום הבחינה.
+   בלי כפתור ובלי הודעה. השאלות מפוזרות בתוך הסבב (לא בהתחלה), כדי שתישאר בערך ב-85% הצלחה.
+   תרגול לפי נושא: רק סוגים חלשים מאותו נושא. תרגול מעורב: מכל הנושאים. לא נוגע בחזרות (_rv), בצעדים המודרכים ובהמשך מאיפה שעצרה. */
+(function(){
+  const EX='aviv-math-mixed-1216';
+  if(typeof mSeq!=='function'||typeof MTY!=='object'||!window.TM_WEAK) return;
+  let WK=[], at=0, busy=false;
+  const pid=()=>{ try{ return (typeof PROFILE==='object'&&PROFILE&&PROFILE.id)||''; }catch(e){ return ''; } };
+  const today=()=>{ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); };
+  const on=()=>{ try{ const x=(EXAMS.aviv||[]).find(e=>e.id===EX); if(!x||x.archived) return false; return ((typeof DATES==='object'&&DATES[EX])||'2026-12-16')>=today(); }catch(e){ return false; } };
+  function refresh(){
+    if(busy||Date.now()-at<5*60e3||pid()!=='aviv'||!on()) return; busy=true;
+    Promise.resolve(loadAll('aviv')).then(A=>{ WK=window.TM_WEAK.weak((A&&A.E)||[]).filter(m=>m.sc<90&&MTY[m.mt]&&!/^g[A-Z]/.test(m.mt)).slice(0,3).map(m=>m.mt); at=Date.now(); })
+      .catch(()=>{}).finally(()=>{ busy=false; });
+  }
+  setInterval(refresh,60e3); setTimeout(refresh,4000);
+  const _seq=mSeq;
+  mSeq=function(o){
+    try{
+      refresh();
+      if(o&&o.mode==='practice'&&!o.resume&&pid()==='aviv'&&on()&&MS&&MS.ex&&MS.ex.id===EX&&Array.isArray(o.items)&&WK.length){
+        const its=o.items, free=[];
+        its.forEach((it,i)=>{ if(i>0&&it&&it.t&&!it._rv&&MTY[it.t]&&it.t!=='colorHalf'&&!/^g[A-Z]/.test(it.t)) free.push(i); });
+        const tops=new Set(free.map(i=>mTopicOf(its[i].t)));
+        const pool=tops.size===1?WK.filter(t=>mTopicOf(t)===[...tops][0]):WK;
+        const n=Math.min(5,Math.round(its.length/4),free.length);
+        if(pool.length&&n>0){
+          const seen=new Set(its.map(it=>JSON.stringify(it&&it.spec)));
+          for(let j=0;j<n;j++){
+            const i=free[Math.floor((j+.5)*free.length/n)];
+            const it=mMakeUnique(pool[j%pool.length],seen); it._wk=1; its[i]=it;
+          }
+        }
+      }
+    }catch(e){}
+    return _seq.apply(this,arguments);
+  };
+  window.TM_WEAKQ={get:()=>WK.slice()};
+})();
