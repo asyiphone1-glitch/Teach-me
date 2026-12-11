@@ -1864,10 +1864,34 @@ const WORDS_AVIV_T10 = [  /* Spelling test 10 — הכתבה 3.12.2026 */
   { en:"need",    he:"צריך",        icon:"🙏" },
   { en:"was",     he:"היה",         icon:"⌛" }
 ];
+const WORDS_RONI_HILI_3 = [  /* 22 שמות תואר — הכתבה ביום רביעי 16.12.2026 (מהמחברת, 11.12) */
+  { en:"angry",        he:"כועס",          icon:"😠" },
+  { en:"double",       he:"כפול",          icon:"✌️" },
+  { en:"final",        he:"סופי",          icon:"🏁" },
+  { en:"free",         he:"חינם",          icon:"🆓" },
+  { en:"great",        he:"נהדר",          icon:"🌟" },
+  { en:"healthy",      he:"בריא",          icon:"🥗" },
+  { en:"heavy",        he:"כבד",           icon:"🏋️" },
+  { en:"huge",         he:"ענק",           icon:"🐘" },
+  { en:"musical",      he:"מוזיקלי",       icon:"🎵" },
+  { en:"necessary",    he:"נחוץ",          icon:"❗" },
+  { en:"perfect",      he:"מושלם",         icon:"💯" },
+  { en:"personal",     he:"אישי",          icon:"🙋‍♀️" },
+  { en:"popular",      he:"פופולרי",       icon:"🔥" },
+  { en:"prepared",     he:"מוכן",          icon:"🎒" },
+  { en:"professional", he:"מקצועי",        icon:"👩‍🔧" },
+  { en:"public",       he:"ציבורי",        icon:"🏛️" },
+  { en:"serious",      he:"רציני",         icon:"🧐" },
+  { en:"similar",      he:"דומה",          icon:"👯‍♀️" },
+  { en:"successful",   he:"מצליח",         icon:"🏆" },
+  { en:"total",        he:"סך הכול",       icon:"🧮" },
+  { en:"valuable",     he:"יקר ערך",       icon:"💎" },
+  { en:"well-known",   he:"מוכר / מפורסם", icon:"⭐" }
+];
 const PROFILES = {
   'אביב': { current: WORDS_AVIV_T10, archive: WORDS_AVIV_UNIT1.concat(ARCHIVE_WORDS_AVIV, CURRENT_WORDS, WORDS_AVIV_NEW, WORDS_AVIV_NEWEST).filter((w,i,a)=>!WORDS_AVIV_T10.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
-  'רוני': { current: WORDS_RONI_HILI_2, archive: WORDS_RONI_ELI },
-  'הילי': { current: WORDS_RONI_HILI_2, archive: WORDS_RONI_ELI },
+  'רוני': { current: WORDS_RONI_HILI_3, archive: WORDS_RONI_HILI_2.concat(WORDS_RONI_ELI).filter((w,i,a)=>!WORDS_RONI_HILI_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
+  'הילי': { current: WORDS_RONI_HILI_3, archive: WORDS_RONI_HILI_2.concat(WORDS_RONI_ELI).filter((w,i,a)=>!WORDS_RONI_HILI_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   'זיו':  { current: WORDS_ZIV_3, archive: WORDS_ZIV_2.concat(WORDS_ZIV).filter((w,i,a)=>!WORDS_ZIV_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   /* 4.11.2026: אבא — המילים מגיעות מ-teach-me (שאבא מוסיף), דרך w= */
   'אבא':  { current: [], archive: [] }
