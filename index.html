@@ -13125,7 +13125,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"aviv-torah1","pid
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612111300';
+  const TM_BUILD='202612111330';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -15642,7 +15642,8 @@ function __fcPatch611(){
   document.addEventListener('visibilitychange',function(){ try{ if(document.hidden) hidAt=Date.now(); else if(hidAt){ if(FC.shownAt) FC.shownAt+=Date.now()-hidAt; hidAt=0; } }catch(e){} });
   css.textContent+='#fc-stats .s{color:#B7791F}.fc-slowmsg{color:#B7791F;font-weight:800}.fc-box.s{border-color:#F3DDA8}.fc-box.s h3{color:#B7791F}';
   /* מילה שלא ידעת: חוזרת אחרי 3 כרטיסים (עד 3 פעמים בסבב) */
-  function addRep(w){ FC.rc[w.en]=(FC.rc[w.en]||0)+1; if(FC.rc[w.en]>3) return; var p=Math.min(FC.i+4,FC.list.length); FC.list.splice(p,0,w); FC.rp.splice(p,0,true); }
+  /* 11.12.2026: 🗺️ סבב מיפוי = בלי חזרות. 🎯 "רק מה שעוד לא יודעת" = המילה חוזרת שוב ושוב עד שיודעים (בלי תקרה של 3) */
+  function addRep(w){ if(FC.mode==='map') return; FC.rc[w.en]=(FC.rc[w.en]||0)+1; if(FC.rc[w.en]>3&&FC.mode!=='weak') return; var p=Math.min(FC.i+4,FC.list.length); FC.list.splice(p,0,w); FC.rp.splice(p,0,true); }
   function dropRep(w){ for(var j=FC.i+1;j<FC.list.length;j++){ if(FC.list[j]===w&&FC.rp[j]){ FC.list.splice(j,1); FC.rp.splice(j,1); FC.rc[w.en]=Math.max(0,(FC.rc[w.en]||1)-1); return; } } }
   function dadSet(w,lv){ w.lv=lv; w.due=t0()+(lv?INT[Math.min(lv,INT.length)-1]:1)*DAY; try{ parent.postMessage({tm:'dadSrs',en:w.en,lv:w.lv,due:w.due},'*'); }catch(e){} }
   function msg(h){ var m=document.getElementById('fc-msg'); if(m) m.innerHTML=h; }

@@ -4577,6 +4577,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden && hr.want
 .fc-pk small{display:block;font-size:15px;color:var(--ink-soft);font-weight:600;margin-top:2px;}
 .fc-pk.weak{border-color:#F59E0B;box-shadow:0 5px 0 #F7C77A;}
 .fc-pk.all{border-color:#3FA79A;box-shadow:0 5px 0 #A9DCD4;}
+.fc-pk.map{border-color:#6D5BD0;box-shadow:0 5px 0 #C9C0F2;}
 .fc-pk:disabled{opacity:.55;box-shadow:none;cursor:default;}
 #fc-play{padding-bottom:100px;}
 .fc-end-btns{display:flex;flex-direction:column;gap:10px;margin-top:6px;}
@@ -4743,10 +4744,18 @@ function fcEnd(nothingLeft){
    🔁 כל המילים — חוזרים על הכול, גם מה שכבר יודעת. */
 let FC_MODE='weak';
 function fcWeakList(){ const k=fcKnown(), m=getMistakeCounts(); return fcWords().filter(w=>!k.includes(w.en)||(m[w.en]||0)>0); }
+/* 🗺️ מיפוי — פעם ראשונה (11.12.2026, ביקש ההורה): עוברים על כל מילה פעם אחת, בלי חזרות.
+   "לא יודעת" → נכנסת לרשימת "עוד לא יודעת" וממשיכים. אחר כך "🎯 רק מה שעוד לא יודעת" חוזר על המילים האלה שוב ושוב עד שיודעים.
+   נשמר בטלפון: flash-map-<ילדה> (ובכיוון ההפוך flash-map-en-<ילדה>) = מילים שכבר מופו. מילה חדשה ברשימה = עוד לא מופתה. */
+function fcMapKey(d){ return 'flash-map-' + ((d||FC_DIR)==='en' ? 'en-' : '') + activeProfile; }
+function fcMapped(){ try{ return JSON.parse(localStorage.getItem(fcMapKey())||'[]')||[]; }catch(e){ return []; } }
+function fcMarkMapped(en){ try{ const a=fcMapped(); if(!a.includes(en)){ a.push(en); localStorage.setItem(fcMapKey(), JSON.stringify(a)); } }catch(e){} }
+function fcMapList(){ const k=fcKnown(), m=fcMapped(); return fcWords().filter(w=>!k.includes(w.en)&&!m.includes(w.en)); }
 function fcStartMode(mode, dir){
-  FC_MODE = mode==='all' ? 'all' : 'weak';
+  FC_MODE = mode==='all' ? 'all' : (mode==='map' ? 'map' : 'weak');
   if (dir) FC_DIR = dir;
-  startFlash(FC_MODE==='all' ? fcWords() : fcWeakList(), FC_DIR);
+  startFlash(FC_MODE==='all' ? fcWords() : (FC_MODE==='map' ? fcMapList() : fcWeakList()), FC_DIR);
+  FC.mode = FC_MODE;   /* שייך לסבב הזה בלבד (FC נוצר מחדש בכל סבב) */
 }
 function fcChoose(){
   if (FC.timer){ clearTimeout(FC.timer); FC.timer=null; }
@@ -4760,6 +4769,7 @@ function fcChoose(){
   /* 11.11.2026: שתי אפשרויות — מעברית לאנגלית / מאנגלית לעברית */
   const dirB=(d,t)=>'<button type="button" class="fc-dir'+(FC_DIR===d?' on':'')+'" onclick="FC_DIR=\''+d+'\';fcChoose()">'+t+'</button>';
   end.innerHTML='<div class="fc-sum fc-pick"><div class="fc-dirs">'+dirB('he','מעברית<br>לאנגלית')+dirB('en','מאנגלית<br>לעברית')+'</div><h2>מה לומדים עכשיו?</h2>'+
+    (function(){ const mp=fcMapList().length; return '<button type="button" class="fc-pk map" '+(mp?'':'disabled ')+'onclick="fcStartMode(\'map\')"><span class="i">🗺️</span><span><b>פעם ראשונה: מה אני יודעת?</b><small>'+(mp?'כל מילה פעם אחת, בלי חזרות · '+mp:'כבר עברת על כל המילים ✓')+'</small></span></button>'; })()+
     '<button type="button" class="fc-pk weak" '+(wk?'':'disabled ')+'onclick="fcStartMode(\'weak\')"><span class="i">🎯</span><span><b>רק מה שעוד לא יודעת</b><small>'+(wk?'מילים שלא ידעת או שטעית בהן · '+wk:'אין! את יודעת הכול 🌟')+'</small></span></button>'+
     '<button type="button" class="fc-pk all" onclick="fcStartMode(\'all\')"><span class="i">🔁</span><span><b>כל המילים</b><small>חוזרים על הכול, גם מה שכבר יודעת · '+all+'</small></span></button>'+
     '</div>';
@@ -4940,6 +4950,33 @@ html.fc-lock #fc-next-btns{flex:0 0 auto;}
   };
   const _sh=showScreen;
   showScreen=function(){ const r=_sh.apply(this,arguments); upd(); return r; };
+})();
+</script>
+<script>
+/* 🗺️ מיפוי (11.12.2026): בסבב מיפוי אין חזרות בתוך הסבב, וכל מילה שנענתה נרשמת כ"מופתה" */
+(function(){
+  const _a=fcAnswer;
+  fcAnswer=function(knows){
+    const map=FC.mode==='map', w=FC.list[FC.i], len=FC.list.length, first=!FC.busy;
+    const r=_a.apply(this,arguments);
+    if(map&&first&&w){ fcMarkMapped(w.en); if(FC.list.length>len) FC.list.length=len; }
+    return r;
+  };
+  const _e=fcEnd;
+  fcEnd=function(nothingLeft){
+    const r=_e.apply(this,arguments);
+    try{
+      if(FC.mode!=='map'||nothingLeft) return r;
+      const sum=document.querySelector('#fc-end .fc-sum'); if(!sum) return r;
+      const h2=sum.querySelector('h2'), p=sum.querySelector('p.s');
+      const un=Math.max(0,FC.n-FC.known.length);
+      if(h2) h2.textContent='🗺️ סיימת לעבור על המילים!';
+      if(p) p.textContent='ידעת '+FC.known.length+' מתוך '+FC.n+(un?' · עכשיו נלמד את מה שעוד לא 💪':' 🎉');
+      const b=sum.querySelector('.fc-end-btns .fc-next');
+      if(b&&un) b.innerHTML='🎯 עכשיו ללמוד את המילים שלא ידעתי ('+fcWeakList().length+')';
+    }catch(e){}
+    return r;
+  };
 })();
 </script>
 <style>
