@@ -208,7 +208,7 @@
   }
   function mdraw(ctx,q,x,y,fs){ /* x = שמאל, y = אמצע השורה */
     q.forEach(it=>{ const w=iw(ctx,it,fs);
-      if(it.k==='t'){ ctx.font='500 '+fs+'px '+FONT; ctx.textAlign='left'; try{ ctx.direction=heb(it.s)?'rtl':'ltr'; }catch(e){} ctx.textBaseline='middle'; ctx.fillStyle='#1d1d1d'; ctx.fillText(it.s.trim(),x+fs*.18,y); try{ ctx.direction='ltr'; }catch(e){} }
+      if(it.k==='t'){ ctx.font='500 '+fs+'px '+FONT; ctx.textAlign='left'; try{ ctx.direction=(heb(it.s)||(it.p&&/[():.,?!]/.test(it.s)))?'rtl':'ltr'; }catch(e){} ctx.textBaseline='middle'; ctx.fillStyle='#1d1d1d'; ctx.fillText(it.s.trim(),x+fs*.18,y); try{ ctx.direction='ltr'; }catch(e){} }
       else if(it.k==='box'){ ctx.strokeStyle='#888'; ctx.lineWidth=2.5; ctx.strokeRect(x+5,y-fs*.5,fs*1.0,fs*1.0); }
       else if(it.k==='fr'){ const f=Math.round(fs*.82), nw=mw(ctx,it.n,f), dw=mw(ctx,it.d,f);
         ctx.fillStyle='#1d1d1d'; ctx.fillRect(x+fs*.15,y-1.5,w-fs*.3,3);
@@ -219,7 +219,7 @@
   const hasFr=q=>q.some(x=>x.k==='fr'||(x.k==='g'&&hasFr(x.q)));
   /* פסקה בעברית עם שברים: מילים מימין לשמאל, שבר / מספר מעורב כיחידה אחת */
   function para(ctx,q,yTop,fs,width){
-    const toks=[]; q.forEach(x=>{ if(x.k==='t') x.s.split(' ').filter(Boolean).forEach(s=>toks.push({k:'t',s})); else toks.push(x); });
+    const toks=[]; q.forEach(x=>{ if(x.k==='t') x.s.split(' ').filter(Boolean).forEach(s=>toks.push({k:'t',s,p:1})); else toks.push(x); });
     const lh=Math.round(fs*(hasFr(q)?2.2:1.6)), R=PW-MG-60; let xr=R, y=yTop+lh/2;
     toks.forEach(t=>{ const w=iw(ctx,t,fs); if(xr-w<R-width){ xr=R; y+=lh; } mdraw(ctx,[t],xr-w,y,fs); xr-=w; });
     return y+lh/2;
@@ -295,7 +295,127 @@
       add(); const bx=$('parentBox'); if(bx){ const mo=new MutationObserver(add); mo.observe(bx,{childList:true}); setTimeout(()=>mo.disconnect(),20000); }
       return p; };
   })();
-  window.TM_0512={makeExam,printExam,openHelp,chagCard};
+
+  /* =========================================================
+     3. 📄 דף חזרה מודפס לאביב — חשבון 16.12 (ביקש ההורה 11.12)
+     לפי נושא: "לזכור" + דוגמה פתורה + תרגילים. נושא שהיא חלשה בו = עוד 2 תרגילים.
+     דף תשובות נפרד להורים. כל לחיצה = מספרים חדשים.
+     ========================================================= */
+  const RV_RULE={
+    amx:['שלמים + שלמים, שברים + שברים. <b>המכנה לא משתנה.</b>','יצא שבר "שמן" (המונה גדול מהמכנה או שווה לו)? מוציאים ממנו שלם ומוסיפים לשלמים.'],
+    smx:['שלם משלם, שבר משבר.','בסוף — אם אפשר, מצמצמים.'],
+    wmf:['שוברים שלם אחד לחתיכות: <bdi>3 = '+mMX(2,4,4)+'</bdi>','קיצור דרך: השלם קטן ב-1, והשבר הוא מה שחסר עד שלם.'],
+    fof:['המכנה אומר לכמה לחלק.',mF(1,5)+' מתוך 40: <bdi>40 : 5 = 8</bdi>'],
+    wxf:['כופלים <b>רק את המונה.</b> המכנה נשאר.','<bdi>3 × '+mF(2,11)+' = '+mF(6,11)+'</bdi>'],
+    wrd:['מחפשים מילים: <b>השאר, נשארו, בסך הכול, ביחד</b> — יש עוד שלב.','כותבים תרגיל, ותשובה עם מילה (עמודים, ק״ג…).']
+  };
+  const RV_N={amx:4,smx:3,wmf:3,fof:3,wxf:2,wrd:4};
+  let RV_WK=[];
+  function rvWeak(){ try{ if(typeof loadAll!=='function'||!window.TM_WEAK) return Promise.resolve();
+    return Promise.race([Promise.resolve(loadAll('aviv')).then(A=>{ RV_WK=window.TM_WEAK.weak((A&&A.E)||[]).filter(m=>m.sc<90&&MTY[m.mt]&&!/^g[A-Z]/.test(m.mt)).slice(0,3).map(m=>m.mt); }),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+  }catch(e){ return Promise.resolve(); } }
+  function rvGen(t,seen){ for(let i=0;i<12;i++){ try{ const it=MTY[t].build(MTY[t].gen()); const k=String(it.expr||'')+'|'+String(it.ins||''); if(seen.has(k)&&i<11) continue; seen.add(k); it._t=t; return it; }catch(e){ return null; } } return null; }
+  function makeReview(){
+    const ex=(EXAMS.aviv||[]).find(x=>x.id===MEX); if(!ex||typeof MTY!=='object') return null;
+    const T=((window.TM_MTFOR?TM_MTFOR(ex):[])||[]).filter(g=>RV_N[g.k]);
+    const pages=[]; let c,ctx,y;
+    const page=()=>{ c=document.createElement('canvas'); c.width=PW; c.height=PH; ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,PW,PH); pages.push(c); y=MG; };
+    const txt=(s,fs,wt,col)=>{ ctx.font=wt+' '+fs+'px '+FONT; ctx.fillStyle=col||'#1d1d1d'; ctx.textAlign='right'; ctx.textBaseline='top'; try{ ctx.direction='rtl'; }catch(e){} ctx.fillText(s,PW-MG,y); };
+    const frame=(y0,y1,col)=>{ ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.strokeRect(MG,y0,PW-2*MG,y1-y0); ctx.fillStyle=col; ctx.fillRect(PW-MG-8,y0,8,y1-y0); };
+    page();
+    txt('📄 דף חזרה בחשבון',52,800); y+=72;
+    txt('מספרים מעורבים · חלק של כמות · כפל שבר במספר',28,400,'#555'); y+=46;
+    txt('שם: ______________      תאריך: ________      קודם קוראים "לזכור" ואת הדוגמה, ואז פותרים',26,400,'#444'); y+=60;
+    let n=0; const ans=[]; const seen=new Set();
+    T.forEach(g=>{
+      const more=g.ty.some(t=>RV_WK.includes(t)), cnt=RV_N[g.k]+(more?2:0);
+      /* סוגים: קודם החלשים, ואז מחזור על כל הסוגים של הנושא */
+      const tys=[]; const wk=g.ty.filter(t=>RV_WK.includes(t)); let i=0;
+      while(tys.length<cnt){ tys.push(wk.length&&tys.length<4&&i%2===0?wk[(i/2|0)%wk.length]:g.ty[i%g.ty.length]); i++; }
+      const its=tys.map(t=>rvGen(t,seen)).filter(Boolean); const exm=rvGen(g.ty[0],seen);
+      if(y>PH-MG-(g.k==='wrd'?640:330)) page();
+      y+=10; txt(g.ic+' '+g.n,36,800); y+=52;
+      if(more){ txt('⭐ כאן נתרגל קצת יותר',24,600,'#a05a00'); y+=36; }
+      ctx.fillStyle='#bbb'; ctx.fillRect(MG,y,PW-2*MG,2); y+=16;
+      /* 🧠 לזכור */
+      let y0=y; y+=14; txt('🧠 לזכור',28,800,'#7a5b00'); y+=40;
+      (RV_RULE[g.k]||[]).forEach(r=>{ y=para(ctx,parse('• '+r),y,30,PW-2*MG-90)+4; });
+      y+=10; frame(y0,y,'#E8B400'); y+=16;
+      /* 👀 דוגמה פתורה */
+      if(exm){
+        if(y>PH-MG-380) page();
+        y0=y; y+=14; txt('👀 דוגמה פתורה',28,800,'#1f5fa8'); y+=44;
+        const word=/^wp/.test(exm._t);
+        if(word){ y=para(ctx,parse(String(exm.ins||'').replace(/📖\s*/,'').replace(/<small>[\s\S]*?<\/small>/,'')),y,28,PW-2*MG-90)+6; }
+        else{ const qq=parse(exm.expr||''), w=mw(ctx,qq,34), mid=y+(hasFr(qq)?44:26); mdraw(ctx,qq,PW-MG-60-w,mid,34); y+=hasFr(qq)?92:56; }
+        const steps=String(exm.explain||'').split(/<br\s*\/?>/i).map(s=>s.trim()).filter(Boolean);
+        (steps.length?steps:['✔ '+String(exm.show||'')]).slice(0,4).forEach(s=>{ y=para(ctx,parse(s),y,28,PW-2*MG-90)+2; });
+        if(steps.length&&exm.show&&!steps.some(s=>/✅|תשובה/.test(s))){ y=para(ctx,parse('✔ תשובה: '+exm.show),y,28,PW-2*MG-90)+2; }
+        y+=10; frame(y0,y,'#4A8FE0'); y+=24;
+      }
+      /* ✏️ תרגילים */
+      if(y>PH-MG-(/^wp/.test(g.ty[0])?330:200)) page();
+      txt('✏️ עכשיו את:',28,800); y+=46;
+      const half=(PW-2*MG)/2; let col=0, rowH=0;
+      const flush=()=>{ if(col){ y+=rowH; col=0; rowH=0; } };
+      its.forEach(it=>{
+        n++; const word=/^wp/.test(it._t);
+        const qq=word?parse(String(it.ins||'').replace(/📖\s*/,'')):parse(it.expr||'');
+        if(word){
+          flush(); if(y+250>PH-MG-40) page();
+          ctx.font='800 30px '+FONT; ctx.fillStyle='#1d1d1d'; ctx.textAlign='right'; ctx.textBaseline='top'; try{ ctx.direction='rtl'; }catch(e){} ctx.fillText(n+'.',PW-MG,y+6);
+          y=para(ctx,qq,y,30,PW-2*MG-60)+16; ctx.strokeStyle='#ccc'; ctx.lineWidth=2;
+          for(let k=0;k<3;k++){ ctx.beginPath(); ctx.moveTo(MG,y+40); ctx.lineTo(PW-MG-60,y+40); ctx.stroke(); y+=48; }
+          ctx.font='600 26px '+FONT; ctx.fillStyle='#555'; ctx.textAlign='right'; ctx.textBaseline='top'; ctx.fillText('תשובה: ____________________',PW-MG-60,y+12); y+=64;
+        }else{
+          const fs=38, w=mw(ctx,qq,fs), h=hasFr(qq)?140:110, wide=w>half-90;
+          if(wide) flush();
+          if(y+h>PH-MG-40){ flush(); page(); }
+          const right=PW-MG-(col?half:0);
+          ctx.font='800 30px '+FONT; ctx.fillStyle='#1d1d1d'; ctx.textAlign='right'; ctx.textBaseline='middle'; try{ ctx.direction='rtl'; }catch(e){} ctx.fillText(n+'.',right,y+h/2-8);
+          mdraw(ctx,qq,Math.max(MG,right-60-w),y+h/2-8,fs);
+          if(wide){ y+=h; } else { rowH=Math.max(rowH,h); if(col){ y+=rowH; col=0; rowH=0; } else col=1; }
+        }
+        ans.push({n,q:parse(it.show||'')});
+      });
+      flush(); y+=24;
+    });
+    if(y+90<PH-MG-30){ y+=10; txt('סיימת? כל הכבוד! 💪 עכשיו בודקים עם אבא או אמא.',28,700,'#2e7d32'); }
+    pages.forEach((p,i)=>{ const x=p.getContext('2d'); x.font='400 20px '+FONT; x.fillStyle='#888'; x.textAlign='center'; x.textBaseline='alphabetic'; x.fillText('דף חזרה · אביב · עמוד '+(i+1),PW/2,PH-46); });
+    /* דף התשובות — להורים */
+    page();
+    txt('✅ דף תשובות — להורים',46,800); y+=66;
+    txt('לא לתת לאביב לפני שסיימה 🙂',26,400,'#555'); y+=50;
+    ans.forEach(a=>{
+      const fs=28, h=hasFr(a.q)?74:52;
+      if(y+h>PH-MG-30) page();
+      ctx.font='800 28px '+FONT; ctx.fillStyle='#1d1d1d'; ctx.textAlign='right'; ctx.textBaseline='middle'; try{ ctx.direction='rtl'; }catch(e){} ctx.fillText(a.n+'.',PW-MG,y+h/2);
+      const w=mw(ctx,a.q,fs); mdraw(ctx,a.q,Math.max(MG,PW-MG-60-w),y+h/2,fs); y+=h;
+    });
+    if(RV_WK.length){ y+=20; if(y+60>PH-MG-20) page(); txt('⭐ נושאים עם תרגילים נוספים: '+RV_WK.map(t=>(typeof M_TYPE_NAMES==='object'&&M_TYPE_NAMES[t])||t).join(' · '),24,600,'#a05a00'); }
+    return pages;
+  }
+  async function printReview(btn){
+    if(!window.TM_PDF) return;
+    const box=TM_PDF.msgBox(btn); btn.disabled=true; box.textContent='מכינה את דף החזרה… ⏳';
+    try{
+      try{ if(document.fonts&&document.fonts.load) await Promise.race([document.fonts.load('800 40px Heebo'),new Promise(r=>setTimeout(r,2500))]); }catch(e){}
+      await rvWeak(); await new Promise(r=>setTimeout(r,30));
+      const pages=makeReview(); if(!pages) throw new Error('no review');
+      TM_PDF.offer(btn,TM_PDF.pdf(pages),'דף חזרה בחשבון - אביב.pdf');
+      const b=box.firstChild; if(b&&b.nodeType===3) b.textContent='✅ דף החזרה מוכן! כל פעם מספרים חדשים.';
+    }catch(e){ box.textContent='משהו לא הצליח 😕 נסו שוב'; }
+    finally{ btn.disabled=false; }
+  }
+  (function revBtn(){
+    if(typeof window.showDash!=='function') return;
+    const _sd=window.showDash;
+    window.showDash=function(){ const p=_sd.apply(this,arguments);
+      const add=()=>{ const top=document.querySelector('#parentBox .dash-top'); if(top&&!$('dRev')&&examOn()){ const b=document.createElement('button'); b.type='button'; b.id='dRev'; b.textContent='📄 דף חזרה לאביב'; b.onclick=()=>printReview(b); const m=$('dMock'); if(m&&m.parentNode===top) top.insertBefore(b,m); else top.appendChild(b); } };
+      add(); const bx=$('parentBox'); if(bx){ const mo=new MutationObserver(add); mo.observe(bx,{childList:true}); setTimeout(()=>mo.disconnect(),20000); }
+      return p; };
+  })();
+  window.TM_0512={makeExam,printExam,makeReview,printReview,openHelp,chagCard};
 })();
 
 /* 🎯 ישיבת צוות 9.12 (אושר): 3 הנושאים הכי חלשים של אביב בחשבון — באזור ההורים, צפייה בלבד */
