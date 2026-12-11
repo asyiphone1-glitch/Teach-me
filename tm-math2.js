@@ -169,6 +169,23 @@
   MTY.smA={gen(){ const d=pick([3,4,5,6,7,8,9,10]), c=ri(1,d-2), a=ri(c+1,d-1); return {w1:ri(1,7),a,w2:0,c,d}; }, build:subBuild};
   MTY.smB={gen(){ const d=pick([3,4,5,6,9,10,11,12]), c=ri(1,d-1), a=ri(c,d-1), w2=ri(1,4), w1=ri(w2+1,w2+5); return {w1,a,w2,c,d}; }, build:subBuild};
 
+  /* 🔓 חיסור עם פריטה (הודעת המורה 11.12: "חיבור וחיסור … מכנה זהה כולל פריטות")
+     השבר הראשון קטן מהשני → פורטים שלם אחד: 5 1/4 = 4 5/4, ואז שלם משלם ושבר משבר. */
+  function brBuild(p){
+    const {w1,a,w2,c,d}=p, N=(w1*d+a)-(w2*d+c), res=nice(N,d), right=w2?MX(w2,c,d):F(c,d);
+    const Wt=w1-1-w2, r=a+d-c;
+    const it={kind:'keypad',ins:'פתרי<small>אם אפשר — לצמצם עד הסוף</small>',q:RT(w1,a,d)+' − '+RT(w2,c,d)+' = ?',
+      expr:MX(w1,a,d)+OP('−')+right+EQ+ansMix(d,Wt===0,r===0),
+      show:L(MX(w1,a,d)+' − '+right+' = '+res),
+      explain:'🔓 '+L(F(a,d))+' קטן מ-'+L(F(c,d))+', אז פורטים שלם אחד: '+L(MX(w1,a,d)+' = '+(w1-1?MX(w1-1,a+d,d):F(a+d,d)))+
+        '<br>1️⃣ שלמים: '+L((w1-1)+' − '+w2+' = '+Wt)+'<br>2️⃣ שברים: '+L(F(a+d,d)+' − '+F(c,d)+' = '+F(r,d))+
+        (G(r,d)>1?'<br>3️⃣ מצמצמים: '+L(F(r,d)+' = '+nice(r,d)):'')+'<br>✅ '+L(res),
+      hint:'אי אפשר להוריד '+L(F(c,d))+' מ-'+L(F(a,d))+'. פורטים שלם אחד ל-'+L(F(d,d))+' ומוסיפים לשבר.'};
+    it.check=v=>{ const q=chkMix(v,N,d); if(q.imp) return false; if(q.ok) it.okNote=simpNote(q,N,d); return q.ok; };
+    return it;
+  }
+  MTY.smP={gen(){ const d=pick([3,4,5,6,7,8,10]), a=ri(1,d-2), c=ri(a+1,d-1), w2=Math.random()<.3?0:ri(1,3); return {w1:ri(w2+1,w2+4),a,w2,c,d}; }, build:brBuild};
+
   /* 🍕 חיסור שבר ממספר שלם (עמוד 3) */
   function wfBuild(p){
     const {W0,w,a,d}=p, N=W0*d-(w*d+a), res=nice(N,d), take=w?MX(w,a,d):F(a,d);
@@ -281,16 +298,16 @@
   /* ---------- נושאים, מבחן חזרה ומרוץ ---------- */
   const MT2=[
     {k:'amx',n:'חיבור מספרים מעורבים',pg:'דף 1 · "מכתב שכתב גד" + "צעדו עם החץ"',ic:'➕',ty:['amA','amA','amA','amArrow']},
-    {k:'smx',n:'חיסור מספרים מעורבים',pg:'דף 2',ic:'➖',ty:['smA','smB','smB']},
+    {k:'smx',n:'חיסור מספרים מעורבים',pg:'דף 2',ic:'➖',ty:['smA','smB','smP','smP']},
     {k:'wmf',n:'חיסור שבר ממספר שלם',pg:'דף 3',ic:'🍕',ty:['wf1','wf1','wf2','wfC']},
     {k:'fof',n:'חלק של כמות',pg:'דף 5 · תרגילים 1–2',ic:'🔢',ty:['fq','fq','fqDiv']},
     {k:'wxf',n:'מספר שלם × שבר',pg:'דף 5 · תרגיל 3',ic:'✖️',ty:['wx']},
     {k:'wrd',n:'בעיות מילוליות',pg:'דפים 2 ו-4',ic:'📖',ty:['wpOne','wpRest','wpTwo','wpCmp','wp3','wpHalf','wpMix']}
   ];
-  const EXAM2=['amA','amA','amA','amArrow','smA','smB','smB','wf1','wf2','wfC','fq','fqDiv','wx','wx','wpOne','wpRest','wpTwo','wpCmp','wpMix','wp3'];
-  const RACE2=['amA','amA','smA','smA','wf1','wfC','wfC','fq','fq','wx','wx'];
-  Object.assign(MT_T,{amA:35,amArrow:25,smA:20,smB:30,wf1:20,wf2:30,wfC:8,fq:10,fqDiv:15,wx:12,wpOne:30,wpRest:40,wpTwo:50,wpCmp:40,wp3:60,wpHalf:45,wpMix:40});
-  if(typeof M_TYPE_NAMES==='object') Object.assign(M_TYPE_NAMES,{amA:'חיבור מספרים מעורבים',amArrow:'צעדו עם החץ',smA:'מספר מעורב פחות שבר',smB:'חיסור מספרים מעורבים',wf1:'שלם פחות שבר',wf2:'שלם פחות מספר מעורב',wfC:'השלמה לשלם',fq:'חלק של כמות',fqDiv:'חלק של כמות — לכתוב תרגיל',wx:'מספר שלם × שבר',wpOne:'בעיה: חלק של כמות',wpRest:'בעיה: כמה נשאר',wpTwo:'בעיה: שני חלקים',wpCmp:'בעיה: מי יותר',wp3:'בעיה: שלושה ימים',wpHalf:'בעיה: חצי מחצי',wpMix:'בעיה: מספרים מעורבים'});
+  const EXAM2=['amA','amA','amA','amArrow','smA','smB','smP','wf1','wf2','wfC','fq','fqDiv','wx','wx','wpOne','wpRest','wpTwo','wpCmp','wpMix','wp3'];
+  const RACE2=['amA','amA','smA','smP','wf1','wfC','wfC','fq','fq','wx','wx'];
+  Object.assign(MT_T,{amA:35,amArrow:25,smA:20,smB:30,smP:40,wf1:20,wf2:30,wfC:8,fq:10,fqDiv:15,wx:12,wpOne:30,wpRest:40,wpTwo:50,wpCmp:40,wp3:60,wpHalf:45,wpMix:40});
+  if(typeof M_TYPE_NAMES==='object') Object.assign(M_TYPE_NAMES,{amA:'חיבור מספרים מעורבים',amArrow:'צעדו עם החץ',smA:'מספר מעורב פחות שבר',smB:'חיסור מספרים מעורבים',smP:'חיסור עם פריטה',wf1:'שלם פחות שבר',wf2:'שלם פחות מספר מעורב',wfC:'השלמה לשלם',fq:'חלק של כמות',fqDiv:'חלק של כמות — לכתוב תרגיל',wx:'מספר שלם × שבר',wpOne:'בעיה: חלק של כמות',wpRest:'בעיה: כמה נשאר',wpTwo:'בעיה: שני חלקים',wpCmp:'בעיה: מי יותר',wp3:'בעיה: שלושה ימים',wpHalf:'בעיה: חצי מחצי',wpMix:'בעיה: מספרים מעורבים'});
 
   const MT1=MT.slice(), EX1=M_EXAM.slice(), RC1=M_RACE.slice();
   const isNew=ex=>!!(ex&&(ex.mt==='mix2'||ex.id===EXID));
@@ -327,7 +344,7 @@
     const C=(k,t,h)=>'<div class="m-card m-learn"><h3>'+t+'</h3>'+h+'<button type="button" class="go" data-p="'+k+'">לתרגל את זה ←</button></div>';
     let h=C('amx','➕ חיבור מספרים מעורבים','<p><b>שלמים עם שלמים, שברים עם שברים.</b> המכנה לא משתנה.</p><div class="ex">'+L(MX(3,7,10)+' + '+MX(1,7,10))+'<br>1️⃣ שלמים: '+L('3 + 1 = 4')+'<br>2️⃣ מונים: '+L('7 + 7 = 14')+' ← '+L(F(14,10))+'<br>3️⃣'+L(F(14,10))+' גדול מ-1! '+L(F(14,10)+' = '+MX(1,4,10))+' ← עוד שלם<br>✅ '+L(MX(5,4,10)+' = '+MX(5,2,5))+'</div>'+
       '<p class="warn">⚠️ שתי טעויות שהיו בדף:<br>• לחבר רק את השלמים ולהעתיק את השבר ✗<br>• להשאיר '+L(MX(5,8,8))+' — אבל '+L(F(8,8))+' = 1, אז התשובה '+L('6')+' ✓</p><p>🧠 <b>טריק:</b> מונה גדול מהמכנה או שווה לו? <b>"שבר שמן" — מוציאים ממנו שלם!</b></p>')+
-      C('smx','➖ חיסור מספרים מעורבים','<p>בדיוק כמו בחיבור: <b>שלם משלם, שבר משבר</b>, המכנה לא משתנה. ובסוף — לצמצם.</p><div class="ex">'+L(MX(4,5,9)+' − '+MX(2,2,9))+'<br>שלמים: '+L('4 − 2 = 2')+' · שברים: '+L(F(5,9)+' − '+F(2,9)+' = '+F(3,9))+'<br>✅ '+L(MX(2,3,9)+' = '+MX(2,1,3))+'</div><p>🧠 <b>לצמצם</b> = לחלק את המונה ואת המכנה באותו מספר. '+L(F(3,9))+': שניהם מתחלקים ב-3 ← '+L(F(1,3))+'</p>')+
+      C('smx','➖ חיסור מספרים מעורבים','<p>בדיוק כמו בחיבור: <b>שלם משלם, שבר משבר</b>, המכנה לא משתנה. ובסוף — לצמצם.</p><div class="ex">'+L(MX(4,5,9)+' − '+MX(2,2,9))+'<br>שלמים: '+L('4 − 2 = 2')+' · שברים: '+L(F(5,9)+' − '+F(2,9)+' = '+F(3,9))+'<br>✅ '+L(MX(2,3,9)+' = '+MX(2,1,3))+'</div><p>🧠 <b>לצמצם</b> = לחלק את המונה ואת המכנה באותו מספר. '+L(F(3,9))+': שניהם מתחלקים ב-3 ← '+L(F(1,3))+'</p><p>🔓 <b>פריטה:</b> השבר הראשון קטן מהשני? פורטים שלם אחד לחתיכות.</p><div class="ex">'+L(MX(5,1,4)+' − '+MX(2,3,4))+'<br>'+L(F(1,4))+' קטן מ-'+L(F(3,4))+' ← '+L(MX(5,1,4)+' = '+MX(4,5,4))+'<br>שלמים: '+L('4 − 2 = 2')+' · שברים: '+L(F(5,4)+' − '+F(3,4)+' = '+F(2,4))+'<br>✅ '+L(MX(2,2,4)+' = '+MX(2,1,2))+'</div>')+
       C('wmf','🍕 חיסור שבר ממספר שלם','<p>אין שבר לחסר ממנו? <b>"שוברים" שלם אחד לחתיכות</b> 🍕</p><div class="ex">'+L('3 − '+F(1,4))+'<br>'+L('3 = '+MX(2,4,4))+' (שלם אחד = '+L(F(4,4))+')<br>'+L(MX(2,4,4)+' − '+F(1,4)+' = '+MX(2,3,4))+'</div><p>🧠 <b>קיצור דרך:</b> השלם קטן ב-1, והשבר = מה שחסר עד שלם. '+L('3 − '+F(1,4))+' ← '+L('2')+' ו-'+L(F(3,4))+'</p><div class="ex">'+L('4 − '+MX(3,1,3)+' = '+F(2,3))+' (כי '+L(MX(3,1,3)+' + '+F(2,3)+' = 4')+')</div>')+
       C('fof','🔢 חלק של כמות','<p>'+L(F(1,5))+' מ-40 = מחלקים את 40 ל-<b>5</b> (המכנה!).</p><div class="ex">'+L(F(1,5)+' × 40 = 40 : 5 = 8')+'</div><p class="warn">⚠️ כותבים קודם את הכמות: '+L('56 : 8 = 7')+' ולא '+L('8 : 56')+'</p><p>🧠 <b>טריק:</b> "המכנה אומר לכמה חברים מחלקים".</p>')+
       C('wxf','✖️ מספר שלם × שבר','<p>כופלים <b>רק את המונה</b>. המכנה נשאר.</p><div class="ex">'+L('3 × '+F(2,11)+' = '+F('3 × 2',11)+' = '+F(6,11))+'</div><p>🧠 למה? '+L('3 × '+F(2,11))+' זה '+L(F(2,11)+' + '+F(2,11)+' + '+F(2,11))+' — מוסיפים חלקים, הגודל שלהם לא משתנה.</p>')+
@@ -355,7 +372,7 @@
   function mCode(){
     mStop(); MS.screen='game'; MS.back=mGames; mSetTitle('🔐 המכתב הסודי');
     const msg=pick(MSGS), letters=[...new Set(msg.replace(/\s/g,''))], open=new Set(), t0=Date.now();
-    const pool=['amA','amA','smA','smB','wf1','wf2','wfC','fq','wx','amArrow'], seen=new Set();
+    const pool=['amA','amA','smA','smB','smP','wf1','wf2','wfC','fq','wx','amArrow'], seen=new Set();
     let li=0, right=0, n=0;
     const body=mEl('mBody'); body.innerHTML='<div class="m-card"><div class="m-ins">כל תרגיל נכון חושף אות במכתב ✉️</div><div id="mCodeMsg" dir="rtl" style="font-size:1.55em;font-weight:800;letter-spacing:.08em;text-align:center;margin:6px 0;line-height:1.7"></div></div><div class="m-card m-q"></div>';
     const draw=()=>{ mEl('mCodeMsg').innerHTML=msg.split(' ').map(w=>[...w].map(ch=>open.has(ch)?'<span style="color:var(--acc-fg,#17794D)">'+ch+'</span>':'<span style="opacity:.45">_</span>').join('')).join('&nbsp;&nbsp;&nbsp;'); };
