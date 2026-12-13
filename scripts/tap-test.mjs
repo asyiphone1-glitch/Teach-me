@@ -116,7 +116,8 @@ async function tapSel(page, sel) {
 async function home(page) {
   await page.evaluate(() => { try { localStorage.removeItem('rh_profile'); } catch (e) {} }).catch(() => {});
   await page.goto(BASE + 'index.html'); await page.waitForTimeout(1800);
-  await tapSel(page, 'text=כניסה ללימודים'); await page.waitForTimeout(500);
+  // 13.12.2026: בטלפון הורים הפודיום רק פעם ביום — לוחצים רק אם הכפתור באמת מוצג
+  if (await page.locator('#tmStGo:visible').count().catch(() => 0)) { await tapSel(page, '#tmStGo'); await page.waitForTimeout(500); }
 }
 async function kid(page, pid) {
   await home(page);
