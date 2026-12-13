@@ -35,9 +35,9 @@ export default {
     const url = new URL(req.url);
 
     if (req.method === 'OPTIONS') return new Response(null, { status: okOrigin ? 204 : 403, headers: okOrigin ? cors(origin) : {} });
-    if (!okOrigin) return new Response('forbidden', { status: 403 });
-
-    if (url.pathname.endsWith('/ping')) return json({ ok: true, key: !!env.ANTHROPIC_API_KEY, model: env.MODEL || MODEL_DEFAULT }, 200, origin);
+    /* 14.12: בדיקה פתוחה מכל מקום (גם מהדפדפן) — מראה אם השרת חי, אם יש מפתח, ואם הכתובת של האפליקציה ברשימה */
+    if (url.pathname.endsWith('/ping')) return json({ ok: true, key: !!env.ANTHROPIC_API_KEY, model: env.MODEL || MODEL_DEFAULT, originOk: okOrigin, origin: origin }, 200, origin || '*');
+    if (!okOrigin) return json({ error: 'origin', origin: origin }, 403, origin || '*');
     /* האוזניים: מעבירים את ההקלטה לזיהוי הדיבור של Azure (המפתח של ההורים מגיע מהאפליקציה, כמו בקול של הילה).
        עובר דרך כאן כדי שלא תהיה בעיית הרשאות (CORS) בדפדפן. */
     if (req.method === 'POST' && url.pathname.endsWith('/stt')) {

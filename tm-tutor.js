@@ -607,7 +607,7 @@
     $('dtCPing').onclick=function(){
       var u=cBase($('dtCUrl').value), n=$('dtCNote'); if(!u){ n.textContent='חסרה כתובת'; return; } n.textContent='⏳';
       fetch(u+'/ping').then(function(r){ return r.ok?r.json():Promise.reject(new Error(r.status)); })
-        .then(function(j){ n.textContent=j&&j.key?'✓ מחובר, יש מפתח':'⚠️ השרת חי, אבל חסר המפתח ANTHROPIC_API_KEY'; },function(e){ n.textContent='⚠️ אין חיבור ('+String(e&&e.message||e).slice(0,40)+')'; });
+        .then(function(j){ n.textContent=j&&j.originOk===false?'⚠️ השרת חי, אבל הכתובת של האפליקציה לא ברשימה: '+location.origin:j&&j.key?'✓ מחובר, יש מפתח':'⚠️ השרת חי, אבל חסר המפתח ANTHROPIC_API_KEY'; },function(e){ n.textContent='⚠️ אין חיבור ('+String(e&&e.message||e).slice(0,40)+')'; });
     };
   }
   function loadVoice(){ try{ TM_VOICE.reload().then(function(){ var k=$('dvKey'); if(k&&!k.value) paintParent(); }); }catch(e){} }
