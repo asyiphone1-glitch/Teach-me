@@ -11706,7 +11706,16 @@ html.tm-locked .nv-par,html.tm-locked #parentBtn2,html.tm-locked #gateParent{dis
   }
   const go=st.querySelector('#tmStGo'); if(go) go.onclick=enter;
   window.tmShowStart=show;
-  show();
+  /* 13.12.2026 (בקשת אבא): בטלפון של הורים הפודיום מופיע רק בפתיחה הראשונה של היום.
+     בשאר הפעמים נכנסים ישר ל"מי לומדת עכשיו?". בטלפון נעול של ילדה — כמו קודם. */
+  function dayKey(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function podiumToday(){
+    if(lock()||old) return true;
+    if(get('tm_st_day')===dayKey()) return false;
+    set('tm_st_day',dayKey()); return true;
+  }
+  function startOrGate(){ if(podiumToday()) show(); else enter(); }
+  startOrGate();
 
   /* 15.11.2026: טלפון של אבא/אמא (לא נעול) — כשחוזרים לאפליקציה תמיד מתחילים במסך הבית, לא אצל הילדה האחרונה.
      באייפון האפליקציה רק "ממשיכה" מהרקע, ולכן מחזירים למסך הבית אחרי דקה ברקע (קפיצה קצרה לוואטסאפ לא מפריעה). */
@@ -11720,7 +11729,7 @@ html.tm-locked .nv-par,html.tm-locked #parentBtn2,html.tm-locked #gateParent{dis
     });
     document.body.style.overflow=''; document.body.classList.remove('focus');
     try{ document.title='teach-me'; }catch(e){}
-    if(!open) show();
+    if(!open) startOrGate();
     window.scrollTo(0,0);
   }
   /* 18.11.2026 (בקשת אבא): בכל חזרה לאפליקציה בטלפון של הורים — ישר למסך הבית (לא רק אחרי דקה).
@@ -13141,7 +13150,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612132030';
+  const TM_BUILD='202612132040';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
