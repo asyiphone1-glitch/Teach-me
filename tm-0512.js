@@ -454,7 +454,9 @@
   if(typeof window.showDash!=='function') return;
   const _sd=window.showDash;
   window.showDash=function(){ const p=_sd.apply(this,arguments);
-    const add=()=>{ const top=document.querySelector('#parentBox .dash-top'); if(!top||$('dWeak')||!on()) return;
+    const add=()=>{ const top=document.querySelector('#parentBox .dash-top'); if(!top||!on()) return;
+      /* 13.12.2026: הכרטיס תמיד מיד מתחת לכפתורים העליונים (3 דברים/טלפונים/קול נכנסים אחרי top ודחפו אותו למטה) */
+      const w=$('dWeak'); if(w){ if(top.nextElementSibling!==w) top.insertAdjacentElement('afterend',w); return; }
       const b=document.createElement('div'); b.id='dWeak';
       b.style.cssText='background:var(--surface,#fff);color:var(--ink,#1b2330);border:1.5px solid var(--acc-fg,#1F55B8);border-radius:12px;padding:10px 12px;margin:0 0 10px;direction:rtl;font-size:.92rem;';
       top.insertAdjacentElement('afterend',b); fill(b); };

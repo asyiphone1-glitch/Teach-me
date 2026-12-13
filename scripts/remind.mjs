@@ -61,6 +61,30 @@ const subs=(await listCol('push')).filter(s=>s.v&&s.v.sub&&s.v.sub.endpoint);
 console.log('day',day,'mode',mode,'exams',Object.keys(dates).length,'subs',subs.length);
 
 const msgs=[]; // {pid, title, body, tag}
+/* 🃏 ישיבת צוות 13.12 ערב (אושר, #2): ב-14.12 וב-15.12 ב-18:30 — לרוני ולהילי בלבד (לא לטלפון הורים),
+   כמה מילים מההכתבה של 16.12 עוד לא סומנו "יודעת" בכרטיסיות. לחיצה פותחת את הכרטיסיות. */
+if(mode==='dict'){
+  const DAYS=['2026-12-14','2026-12-15'], KIDS={roni:'רוני',hili:'הילי'};
+  if(!DAYS.includes(day)||isShabbat()){ console.log('dict: not today'); process.exit(0); }
+  const fs=await import('node:fs');
+  let words=[]; try{ const t=fs.readFileSync(new URL('../dictation.html',import.meta.url),'utf8'); const i=t.indexOf('const WORDS_RONI_HILI_3'), j=t.indexOf('];',i);
+    words=[...t.slice(i,j).matchAll(/en:\s*"([^"]+)"/g)].map(m=>m[1]); }catch(e){ console.log('dict: no word list'); }
+  if(!words.length) process.exit(0);
+  let sent=0;
+  for(const [pid,he] of Object.entries(KIDS)){
+    if(arch['dict-'+pid+'-20261211']===1||ended['dict-'+pid+'-20261211']) continue;
+    let known=[]; try{ const L=await getDoc('ls/'+pid); const e=L&&L.k&&L.k['flash-known-'+he]; known=JSON.parse((e&&e.v)||'[]')||[]; }catch(e){}
+    const left=words.filter(w=>!known.includes(w)).length;
+    const m=left?{title:'🃏 עוד '+left+' מילים להכתבה',body:'מתוך '+words.length+'. סבב כרטיסיות של 5 דקות?'}
+                :{title:'🌟 את יודעת את כל '+words.length+' המילים!',body:'סבב קצר לחזרה לפני ההכתבה?'};
+    for(const s of subs.filter(x=>x.v.who===pid)){
+      try{ await webpush.sendNotification(s.v.sub,JSON.stringify({...m,url:APP+'?go=fc',tag:'tm-'+pid+'-dict-'+day})); sent++; }
+      catch(e){ if(e.statusCode===404||e.statusCode===410) await fetch(BASE+s.name,{method:'DELETE',headers:H()}).catch(()=>{}); else console.log('send error',e.statusCode||e.message); }
+    }
+    console.log('dict',pid,'left',left);
+  }
+  console.log('dict sent',sent); process.exit(0);
+}
 const wd=ilWeekday(), fri=wd==='Fri';
 for(const [id,d] of Object.entries(dates)){
   if(!d||arch[id]===1||ended[id]) continue;

@@ -5,10 +5,11 @@ on:
   schedule:
     - cron: '30 5 * * *'
     - cron: '0 15 * * *'
+    - cron: '30 16 * * *'   # 18:30 בישראל — תזכורת כרטיסיות להכתבה (14–15.12.2026)
   workflow_dispatch:
     inputs:
       mode:
-        description: 'morning / evening'
+        description: 'morning / evening / dict'
         required: false
 jobs:
   remind:
@@ -27,7 +28,7 @@ jobs:
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
-          MODE: ${{ github.event.inputs.mode }}
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '30 16 * * *' && 'dict' || '') }}
       - name: Save server sign-in
         # עותק מוצפן של החיבור הקבוע של השרת, בענף נפרד (tm-state) כדי לא להפריע ל-dev/main
         if: always()

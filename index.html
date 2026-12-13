@@ -4400,15 +4400,15 @@ const EXAMS={
     {id:'aviv-math-fractions-1',subj:'math',type:'math',title:'שברים ומספרים מעורבים · השוואת שברים',sub:'לפי דפי החזרה: עמודים 8, 9, 10, 19, 20, 23 והדף ״גדול מ-1 / קטן מ-1״',added:'2026-10-27',archived:true /* 30.11.2026: בארכיון — יש בחינה חדשה בחשבון (16.12). להחזיר מאזור ההורים */},
     {id:'aviv-torah-chesed-1',subj:'torah',type:'core',title:'ביקור חולים, הכנסת אורחים, צדקה, ניחום אבלים · בין אדם לחברו',added:'2026-10-27',archived:true /* 27.11.2026 (אושר): בארכיון לבד — יש בחינת תורה חדשה. להחזיר מאזור ההורים */}
   ],
-  roni:[{id:'roni-lit-1',subj:'lit',type:'core',title:'מושגים ספרותיים, המדרש ״רבי טרפון ואמו״ והפיוט ״עת שערי רצון״'}],
+  roni:[{id:'roni-lit-1',subj:'lit',type:'core',title:'מושגים ספרותיים, המדרש ״רבי טרפון ואמו״ והפיוט ״עת שערי רצון״',archived:true /* 13.12.2026: בחינה מאוקטובר — בארכיון (המסך הישן) */}],
   hili:[
-    {id:'hili-torah-bereshit-1',subj:'torah',type:'bereshit',title:'בראשית — מבריאת העולם ועד המבול',added:'2026-10-27'},
-    {id:'hili-lit-1',subj:'lit',type:'core',title:'״אוצר תחת הגשר״, ״לו יהי״, מבנה העלילה ומושגים בסיפור'}
+    {id:'hili-torah-bereshit-1',subj:'torah',type:'bereshit',title:'בראשית — מבריאת העולם ועד המבול',added:'2026-10-27',archived:true},
+    {id:'hili-lit-1',subj:'lit',type:'core',title:'״אוצר תחת הגשר״, ״לו יהי״, מבנה העלילה ומושגים בסיפור',archived:true}
   ],
-  ziv:[{id:'ziv-eng-1',subj:'eng',type:'core',title:'Special Days · Jake\'s Travels — הבנת הנקרא',added:'2026-10-27'}]
+  ziv:[{id:'ziv-eng-1',subj:'eng',type:'core',title:'Special Days · Jake\'s Travels — הבנת הנקרא',added:'2026-10-27',archived:true}]
 };
 /* 30.10.2026: גם לרוני בחינה בתורה — אותו חומר כמו הילי (בראשית), הבחינה ב-2.11 */
-EXAMS.roni.push({id:'roni-torah-bereshit-1',subj:'torah',type:'bereshit',title:'בראשית — מבריאת העולם ועד המבול',added:'2026-10-30'});
+EXAMS.roni.push({id:'roni-torah-bereshit-1',subj:'torah',type:'bereshit',title:'בראשית — מבריאת העולם ועד המבול',added:'2026-10-30',archived:true});
 /* 4.11.2026: בחינה בחשבון לרוני ולהילי ב-12.11 — עוד אין חומר; כשיעלה חומר הוא ייכנס לבחינה הזאת */
 EXAMS.roni.push({id:'roni-math-1112',subj:'math',type:'up',title:'בחינה בחשבון',added:'2026-11-04'});
 EXAMS.hili.push({id:'hili-math-1112',subj:'math',type:'up',title:'בחינה בחשבון',added:'2026-11-04'});
@@ -13150,7 +13150,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612132040';
+  const TM_BUILD='202612132150';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -17818,4 +17818,21 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-side.js"></script>
 <script src="tm-0512.js"></script>
 <script src="tm-sync.js"></script>
+<script>
+/* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
+(function(){
+  let go=''; try{ go=new URLSearchParams(location.search).get('go')||''; }catch(e){}
+  if(go!=='fc') return;
+  try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+  let n=0; (function t(){
+    const L=window.TM_LOCK||(function(){ try{ return localStorage.getItem('tm_lock'); }catch(e){ return null; } })();
+    if(!L) return;
+    if(typeof PROFILE!=='undefined'&&PROFILE&&PROFILE.id===L&&typeof openDict==='function'){
+      try{ localStorage.setItem('tm_dt_tab','cards'); }catch(e){}
+      try{ const s=document.getElementById('tmStart'), g=document.getElementById('tmStGo'); if(s&&s.classList.contains('show')&&g) g.click(); }catch(e){}
+      setTimeout(()=>{ try{ openDict(); }catch(e){} },300); return; }
+    if(++n<40) setTimeout(t,250);
+  })();
+})();
+</script>
 </body></html>

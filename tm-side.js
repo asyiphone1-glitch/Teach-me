@@ -19,7 +19,7 @@
   st.textContent=
     '#sdRail{display:none;}'+
     'body.sdOn #sdRail{display:flex;flex-direction:row;gap:4px;position:fixed;left:0;right:0;z-index:60;'+
-      'bottom:calc(71px + env(safe-area-inset-bottom,0px));padding:5px 8px;background:var(--surface,#fff);'+
+      'bottom:var(--sdNavH,calc(71px + env(safe-area-inset-bottom,0px)));padding:5px 8px;background:var(--surface,#fff);'+
       'border-top:1px solid var(--line,#E1D6BF);box-shadow:0 -3px 12px rgba(0,0,0,.08);direction:rtl;}'+
     '#sdRail button{flex:1 1 0;min-width:0;min-height:50px;border:none;border-radius:14px;background:transparent;color:var(--muted,#6b5c48);'+
       'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;'+
@@ -52,6 +52,14 @@
       'min-height:56px;padding:6px 0;font-family:"Heebo",sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}'+
     '#sdNav button svg{width:26px;height:26px;}';
   document.head.appendChild(st);
+  /* 13.12.2026: הסרגל של המקצוע יושב בדיוק על הסרגל הראשי — לפי הגובה האמיתי שלו (באנדרואיד הוא גבוה יותר ב-4px) */
+  (function(){ let last=-1;
+    const fit=()=>{ const n=document.getElementById('sdNav'); if(!n) return; const h=Math.round(n.getBoundingClientRect().height);
+      if(h>0&&h!==last){ last=h; document.documentElement.style.setProperty('--sdNavH',h+'px'); } };
+    const hook=()=>{ const n=document.getElementById('sdNav'); if(!n){ setTimeout(hook,500); return; }
+      try{ new ResizeObserver(fit).observe(n); }catch(e){} fit(); };
+    hook(); addEventListener('resize',fit); addEventListener('orientationchange',()=>setTimeout(fit,300));
+  })();
 
   const vis=el=>{ if(!el) return false; const r=el.getBoundingClientRect(); return r.width>0&&r.height>0; };
   const prof=()=>{ try{ return (typeof PROFILE==='object'&&PROFILE)||null; }catch(e){ return null; } };

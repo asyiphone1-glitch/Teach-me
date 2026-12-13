@@ -2,7 +2,7 @@
 /* teach-me — תמיד הגרסה החדשה (14.11.2026, אושר).
    קבצי האפליקציה (html/js): קודם מהרשת — כך כל חומר חדש מגיע מיד. אם אין אינטרנט, או שהרשת איטית מ-4 שניות —
    מהזיכרון של הטלפון (והגרסה החדשה ממשיכה לרדת ברקע). תמונות, אייקונים וגופנים: מהזיכרון, ומתעדכנים ברקע. */
-const C='tm-v90';
+const C='tm-v92';
 const CORE=['./','index.html','tm-err.js','firebase-bridge.js','tm-voice.js','tm-tips.js','tm-tutor.js','tm-play.js','tm-book.js','tm-errs.js','tm-tabs.js','tm-side.js','tm-0512.js','tm-sync.js','tm-math2.js','manifest.webmanifest','icon-192.png','dictation.html','kefel.html','reading.html','t3d.js','lib/three-r128.min.js'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(CORE).catch(()=>{}))); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='tm-tts').map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
@@ -45,7 +45,8 @@ self.addEventListener('notificationclick',e=>{
   e.notification.close();
   const url=(e.notification.data&&e.notification.data.url)||'./';
   e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(L=>{
-    for(const c of L){ if('focus' in c) return c.focus(); }
+    /* 13.12.2026: התראה עם ?go= (כרטיסיות) — גם כשהאפליקציה פתוחה, עוברים לכתובת */
+    for(const c of L){ if('focus' in c){ if(/[?&]go=/.test(url)&&'navigate' in c) return c.navigate(url).then(w=>(w||c).focus()).catch(()=>c.focus()); return c.focus(); } }
     return self.clients.openWindow(url);
   }));
 });
