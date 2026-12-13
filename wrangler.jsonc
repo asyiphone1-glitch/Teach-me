@@ -1,0 +1,8 @@
+{
+  // teach-me — המוח של המורה (Claude), השרת ב-Cloudflare Workers. גיבוי ל-worker/wrangler.jsonc,
+  // כדי שה-Deploy יעבוד גם בלי להגדיר Root directory. הסוד ANTHROPIC_API_KEY מוגדר ב-Cloudflare, לא כאן.
+  "name": "teach-me-tutor",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true
+}
