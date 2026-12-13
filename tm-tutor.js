@@ -125,7 +125,7 @@
     var st=document.createElement('style'); st.textContent=CSS; document.head.appendChild(st);
     w=document.createElement('div'); w.id='tmTutor'; w.setAttribute('role','dialog'); w.setAttribute('aria-label','המורה שלי');
     w.innerHTML='<div><div class="tt-h">🎓 המורה שלי</div><div class="tt-s" id="ttSub"></div></div>'+
-      '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-o" id="ttOrb" aria-label="נגיעה = רגע / סיימתי לדבר">👩‍🏫</button><div class="tt-st" id="ttSt"></div><div class="tt-cap" id="ttCap"></div></div>'+
+      '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-o" id="ttOrb" aria-label="נגיעה = רגע / סיימתי לדבר">👩‍🏫</button><div class="tt-st" id="ttSt"></div><div class="tt-cap" id="ttCap"></div><div id="ttDbg" style="font-size:.75rem;color:#7A849A;direction:ltr;margin-top:6px;min-height:1em"></div></div>'+
       '<div style="display:flex;flex-direction:column;align-items:center"><button type="button" class="tt-end" id="ttEnd">סיימתי ✋</button><div class="tt-t" id="ttTime"></div></div>';
     document.body.appendChild(w);
     $('ttEnd').onclick=function(){ stop('end'); };
@@ -133,6 +133,7 @@
     return w;
   }
   function state(cls,txt){ var w=$('tmTutor'); if(!w) return; w.classList.remove('talk','listen'); if(cls) w.classList.add(cls); $('ttSt').textContent=txt||''; }
+  function dbg(my,t){ try{ (my.dbg=my.dbg||[]).push(t); if(my.dbg.length>30) my.dbg.shift(); if(window.TM_LOCK) return; var d=$('ttDbg'); if(d) d.textContent='🔧 '+t; }catch(e){} }
   function cap(t){ var c=$('ttCap'); if(c) c.textContent=t||''; }
 
   function usedToday(p){
@@ -281,8 +282,10 @@
     var parts=[part];
     if(my.wrapNow&&!my.wrapSent){ my.wrapSent=true; parts.push({text:'(הודעה מהאפליקציה: נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)'}); }
     var heard='', said=[], raw='', items=[], streamDone=false, wake=null, C=isC(), kid=!!part.inlineData, fillT=0;
+    /* 14.12: מדידה לכל תור (רק ההורים רואים): כמה זמן לקחו האוזניים, המוח והמשפט הראשון, ומי ענה */
+    var T0=Date.now(), dS=0, dF=0, via=C?'Claude':'Gemini', why='';
     function kick(){ if(wake){ var w=wake; wake=null; w(); } }
-    var sp=splitter(function(h){ if(!(C&&heard)) heard=h; },function(s){ said.push(s); items.push({t:s,p:tts(s),cap:said.join(' ')}); kick(); });
+    var sp=splitter(function(h){ if(!(C&&heard)) heard=h; },function(s){ if(!dF) dF=Date.now()-T0; said.push(s); items.push({t:s,p:tts(s),cap:said.join(' ')}); kick(); });
     /* 13.12: "רגע, אני חושבת…" אם המשפט הראשון מתעכב (רק במורה של Claude, רק אחרי שהילדה דיברה) */
     if(C&&kid&&my.fill&&my.fill.length) fillT=setTimeout(function(){ if(my!==S||my.closed||my.cut||items.length||streamDone) return; var f=my.fill[(my.fi=(my.fi||0)+1)%my.fill.length]; items.push({t:f.t,p:f.p,cap:f.t,f:1}); kick(); },FILL_MS);
     var player=(async function(){
@@ -301,7 +304,8 @@
         var utext=part.text||'';
         if(kid){
           /* אוזניים: Azure. לא נשמע כלום → מבקשים שתגיד שוב, בלי לשלוח למוח */
-          var tx=null; try{ tx=await TM_VOICE.stt(part.u8,cBase(cfg().cUrl)); }catch(e){ tx=null; my.note='stt: '+String(e&&e.message||e); }
+          var tx=null; try{ tx=await TM_VOICE.stt(part.u8,cBase(cfg().cUrl)); }catch(e){ tx=null; my.note='stt: '+String(e&&e.message||e); why=my.note; }
+          dS=Date.now()-T0;
           if(my!==S||my.closed) return;
           if(tx===''){ done=true; }
           else if(tx){ heard=tx; utext=tx; cap('🗣️ '+tx); }
@@ -309,17 +313,19 @@
         if(!done&&utext&&parts.length>1&&parts[1].text) utext+='\n'+parts[1].text;
         if(!done&&utext){
           try{ await askClaude(utext,function(t){ raw+=t; sp.push(t); }); sp.end(); done=true; }
-          catch(e){ my.note=String(e&&e.message||e); try{ console.warn('tutor claude',e); }catch(_){} if(said0()){ sp.end(); done=true; } else { raw=''; } }
+          catch(e){ my.note=String(e&&e.message||e); why=my.note; try{ console.warn('tutor claude',e); }catch(_){} if(said0()){ sp.end(); done=true; } else { raw=''; } }
 
         }
       }catch(e){ my.note=String(e&&e.message||e); }
       if(!done&&kid&&heard){ parts=[{text:'(תמלול של מה שהיא אמרה:) '+heard}]; }
     }
+    if(!done&&C&&!(kid&&tx==='')) via='Gemini (גיבוי)';
     if(!done){
       if(C&&!my.ai){ err=new Error(my.note||'claude failed'); }
       else { try{ await askStream(parts.map(function(x){ return x.u8?{inlineData:x.inlineData}:x; }),function(t){ raw+=t; sp.push(t); }); sp.end(); }catch(e){ err=e; } }
     }
     clearTimeout(fillT);
+    dbg(my,(kid?'👂 '+(C?(dS/1000).toFixed(1)+'s':'-')+' · ':'')+'🧠 '+via+' · 💬 '+(dF?(dF/1000).toFixed(1)+'s':'-')+(why?' · ⚠️ '+why.slice(0,120):''));
     streamDone=true; kick();
     if(my!==S||my.closed) return;
     if(err&&!said.length){ my.busy=false; try{ console.warn('tutor ask',err); }catch(_){}
@@ -520,7 +526,7 @@
     var dur=Date.now()-s.t0; if(dur<5000&&!s.lines.length) return;
     var d=db(); if(!d) return;
     var t=new Date(s.t0), id=dayKey(s.t0)+'_'+pad(t.getHours())+pad(t.getMinutes())+pad(t.getSeconds())+'_'+s.p;
-    var L=s.lines.slice(-160), rec={pid:s.p,ex:s.ex.id,exT:s.m.title,at:s.t0,dur:dur,L:L,br:s.claude?'claude':'gemini'};
+    var L=s.lines.slice(-160), rec={pid:s.p,ex:s.ex.id,exT:s.m.title,at:s.t0,dur:dur,L:L,br:s.claude?'claude':'gemini',dbg:(s.dbg||[]).slice(-30)};
     try{ d.doc('tutor/'+id).set(rec).catch(function(){}); }catch(e){}
     /* 🧠 סיכום קצר לשיעור הבא (רק אם היא באמת דיברה) */
     if(L.filter(function(l){ return l.w==='k'; }).length<2) return;
@@ -621,7 +627,7 @@
       if(!L.length){ el.textContent='עוד אין שיחות.'; return; }
       el.innerHTML=L.map(function(it){ var v=it.v, t=new Date(v.at||0);
         return '<details style="border-top:1px solid #E6E9F0;padding:6px 0"><summary>'+esc(KN[v.pid]||v.pid)+' · '+esc(v.exT||'')+' · '+t.getDate()+'.'+(t.getMonth()+1)+' '+pad(t.getHours())+':'+pad(t.getMinutes())+' · '+Math.max(1,Math.round((v.dur||0)/60000))+' דק׳</summary>'+
-          (v.sum?'<div style="margin:4px 0;background:#F3F6FF;border-radius:8px;padding:6px 8px">🧠 '+esc(v.sum)+'</div>':'')+(v.L||[]).map(function(l){ return '<div style="margin:4px 0;'+(l.w==='k'?'color:#1F55B8':'color:#33405F')+'"><b>'+(l.w==='k'?esc(KN[v.pid]||'')+':':'🎓')+'</b> '+esc(l.s)+'</div>'; }).join('')+'</details>'; }).join('');
+          (v.sum?'<div style="margin:4px 0;background:#F3F6FF;border-radius:8px;padding:6px 8px">🧠 '+esc(v.sum)+'</div>':'')+(v.dbg&&v.dbg.length?'<div style="margin:4px 0;font-size:.75rem;color:#7A849A;direction:ltr">🔧 '+v.dbg.map(esc).join('<br>')+'</div>':'')+(v.L||[]).map(function(l){ return '<div style="margin:4px 0;'+(l.w==='k'?'color:#1F55B8':'color:#33405F')+'"><b>'+(l.w==='k'?esc(KN[v.pid]||'')+':':'🎓')+'</b> '+esc(l.s)+'</div>'; }).join('')+'</details>'; }).join('');
     },function(){ el.textContent='לא הצלחתי לטעון.'; });
   }
   function hookDash(){
