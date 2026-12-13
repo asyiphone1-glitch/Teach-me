@@ -122,6 +122,11 @@ async function home(page) {
 async function kid(page, pid) {
   await home(page);
   // 20.11.2026: לוחצים על השם והתמונה (למעלה) — כמו ילדה אמיתית. באמצע הרבע יש עכשיו מתגים ותאריכים.
+  // 13.12.2026: מסך הבנות עם לשוניות (tm-girls.js) — בוחרים את הלשונית ונכנסים בכפתור "להיכנס כמו…"
+  if (await page.locator('.gt-tab[data-gt="' + pid + '"]').count().catch(() => 0)) {
+    await tapSel(page, '.gt-tab[data-gt="' + pid + '"]');
+    if (await tapSel(page, '.gt-enter[data-gin="' + pid + '"]')) { await dismiss(page); return; }
+  }
   const gb = page.locator('.gate-btn[data-p="' + pid + '"]').first();
   if (!(await gb.count().catch(() => 0))) throw new Error('לא מצאתי את הכפתור של ' + pid);
   await gb.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
