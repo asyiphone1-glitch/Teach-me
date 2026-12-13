@@ -162,3 +162,12 @@
 - 🗄️ הבחינות הישנות מאוקטובר (`roni-lit-1`, `hili-lit-1`, `ziv-eng-1`, `hili/roni-torah-bereshit-1`) קיבלו `archived:true` — לא מופיעות כפעילות. נפתחות מהארכיון במסך הישן.
 - 🏆 פודיום פעם ביום בטלפון הורים: `tm_st_day`, `startOrGate()`.
 - 🃏 תזכורת כרטיסיות להכתבה: `remind.mjs` מצב `dict` (cron 16:30 UTC = 18:30), רק 14–15.12.2026, רק לרוני ולהילי (לא להורים). סופר מילים מ-`WORDS_RONI_HILI_3` שאין ב-`ls/<ילדה>.k['flash-known-<שם>']`. הקישור `?go=fc` → טלפון נעול: `tm_dt_tab='cards'` + `openDict()`. sw.js: התראה עם `go=` עושה `navigate` גם כשהאפליקציה פתוחה.
+
+## 🧠 המורה של Claude — בלי Gemini (13.12.2026 לילה, אושר: "תבנה עכשיו")
+- `tm-tutor.js`: מוח `'claude'` ב-`MODELS` (בחירה באזור ההורים) + `cfg/tutor.cUrl` = כתובת השרת ב-Cloudflare. `isC()` = claude וגם יש כתובת.
+- תור: הקלטה (אותו VAD) → `TM_VOICE.stt(wav, cUrl)` (Azure he-IL, דרך השרת בגלל CORS) → `askClaude()` בזרם (SSE) → כל משפט → `tts()` = `TM_VOICE.url()` (הילה, הורדה מראש) → `decodeAudioData` ומשמיעים בתור.
+- ⏳ "רגע, אני חושבת" (`FILL`, `FILL_MS`=1300) אם אין משפט ראשון. מוקלט מראש בתחילת השיחה (מטמון הקול של הילה).
+- נפילה: STT נכשל → התור הולך ל-Gemini עם ההקלטה; Claude נכשל → Gemini עם התמלול. ההיסטוריה משותפת (`cMsgs()` ממיר, ומוריד שורות "ש:").
+- סיכום שיחה (`save`) — דרך Claude (`stream:false`) כשהמוח Claude. ב-`tutor/*` נשמר `br`.
+- השרת: `worker/index.js` + `worker/wrangler.jsonc` (שם `teach-me-tutor`). סוד `ANTHROPIC_API_KEY` ב-Cloudflare. מודל `claude-haiku-5-5` (אפשר `MODEL` במשתנים). רק מ-`ORIGINS` (+`EXTRA_ORIGINS`). `/chat`, `/stt`, `/ping`. החומר במטמון (`cache_control`).
+- הגנה על הכסף: תקרה חודשית ב-Anthropic Console.

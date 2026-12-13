@@ -163,6 +163,23 @@
     live:live,
     set:function(c){ setCfg(c); },
     reload:load,
+    /* 13.12.2026 (אושר — המורה של Claude): קובץ קול של הילה למשפט אחד, בלי להשמיע (המורה מורידה מראש ומשמיעה בעצמה) */
+    url:function(text){ var c=cfg(); if(!(c&&c.on&&Date.now()>BAD)) return Promise.reject(new Error('voice off')); return getAudio({text:text,rate:1,pitch:1,voice:null},c); },
+    /* 13.12.2026: האוזניים של המורה של Claude — זיהוי דיבור בעברית של Azure (אותו מפתח, 5 שעות חינם בחודש).
+       מקבל WAV של 16kHz, מחזיר את הטקסט ('' = לא נשמע דיבור). */
+    stt:function(wav,via){
+      var c=cfg(); if(!c) return Promise.reject(new Error('no azure key'));
+      var ctl=window.AbortController?new AbortController():null, to=setTimeout(function(){ try{ ctl&&ctl.abort(); }catch(e){} },9000);
+      /* via = השרת של המורה (Cloudflare) — עוברים דרכו כדי שהדפדפן לא יחסום (CORS) */
+      var u=via?via+'/stt?region='+encodeURIComponent(c.region):'https://'+c.region+'.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=he-IL&format=simple';
+      var h=via?{'X-Azure-Key':c.key,'Content-Type':'audio/wav'}:{'Ocp-Apim-Subscription-Key':c.key,'Content-Type':'audio/wav; codecs=audio/pcm; samplerate=16000','Accept':'application/json'};
+      return fetch(u,{
+        method:'POST', signal:ctl?ctl.signal:undefined,
+        headers:h,
+        body:wav
+      }).then(function(r){ clearTimeout(to); if(!r.ok) throw new Error('stt '+r.status); return r.json(); },function(e){ clearTimeout(to); throw e; })
+        .then(function(j){ var st=j&&j.RecognitionStatus; if(st==='Success') return String(j.DisplayText||'').trim(); if(st==='NoMatch'||st==='InitialSilenceTimeout'||st==='BabbleTimeout') return ''; throw new Error('stt '+st); });
+    },
     /* בדיקה מאזור ההורים: מחזיר '' אם עבד, או הודעת שגיאה קצרה */
     test:function(c,text){
       var n=norm(c); if(!n) return Promise.resolve('חסר מפתח או אזור');
