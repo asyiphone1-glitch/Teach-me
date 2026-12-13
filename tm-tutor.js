@@ -26,7 +26,7 @@
   var LS='tm_tcfg', CFG=null;
   try{ CFG=JSON.parse(localStorage.getItem(LS)||'null'); }catch(e){ CFG=null; }
   function cfg(){ var c=Object.assign({},DEF,CFG||{}); if(!MODELS[c.model]) c.model=DEF.model; if(!VOICES[c.voice]) c.voice=DEF.voice; return c; }
-  function cBase(u){ u=String(u||'').trim().replace(/\/+$/,'').replace(/\/(chat|ping)$/,''); if(u&&!/^https:\/\//i.test(u)) u='https://'+u; return u; }
+  function cBase(u){ u=String(u||'').replace(/[^\x21-\x7e]/g,'').replace(/\/+$/,'').replace(/\/(chat|ping)$/,''); if(u&&!/^https:\/\//i.test(u)) u='https://'+u; return u; }
   function isC(){ var c=cfg(); return c.model==='claude'&&!!cBase(c.cUrl); }
   function db(){ try{ return (typeof DB!=='undefined'&&DB)?DB:null; }catch(e){ return null; } }
   function pid(){ try{ return (typeof PROFILE!=='undefined'&&PROFILE)?PROFILE.id:null; }catch(e){ return null; } }
@@ -607,7 +607,7 @@
     $('dtCPing').onclick=function(){
       var u=cBase($('dtCUrl').value), n=$('dtCNote'); if(!u){ n.textContent='חסרה כתובת'; return; } n.textContent='⏳';
       fetch(u+'/ping').then(function(r){ return r.ok?r.json():Promise.reject(new Error(r.status)); })
-        .then(function(j){ n.textContent=j&&j.originOk===false?'⚠️ השרת חי, אבל הכתובת של האפליקציה לא ברשימה: '+location.origin:j&&j.key?'✓ מחובר, יש מפתח':'⚠️ השרת חי, אבל חסר המפתח ANTHROPIC_API_KEY'; },function(e){ n.textContent='⚠️ אין חיבור ('+String(e&&e.message||e).slice(0,40)+')'; });
+        .then(function(j){ n.textContent=j&&j.originOk===false?'⚠️ השרת חי, אבל הכתובת של האפליקציה לא ברשימה: '+location.origin:j&&j.key?'✓ מחובר, יש מפתח':'⚠️ השרת חי, אבל חסר המפתח ANTHROPIC_API_KEY'; },function(e){ n.textContent='⚠️ אין חיבור ('+String(e&&e.message||e).slice(0,40)+') · '+u+'/ping'; });
     };
   }
   function loadVoice(){ try{ TM_VOICE.reload().then(function(){ var k=$('dvKey'); if(k&&!k.value) paintParent(); }); }catch(e){} }
