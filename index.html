@@ -4895,7 +4895,7 @@ function mFeedback(host,it,ok,mode,next,pts){
     let gone=false; const go=()=>{ if(gone) return; gone=true; next(); };
     fb.querySelector('.m-next').onclick=go; if(!it.okNote) mT(go,1300); mKeyHandler=e=>{ if(e.key==='Enter'){ e.preventDefault(); go(); } };
   } else {
-    fb.className='m-fb bad'; fb.innerHTML='<b>לא מדויק.</b> התשובה הנכונה: <span class="ans">'+it.show+'</span><div class="ex">'+it.explain+'</div><button type="button" class="m-next">הבנתי, ממשיכים ←</button>';
+    fb.className='m-fb bad'; fb.innerHTML='<b>לא מדויק.</b> התשובה הנכונה: <span class="ans">'+it.show+'</span><div class="ex">'+it.explain+'</div>'+(it.pic||'')+'<button type="button" class="m-next">הבנתי, ממשיכים ←</button>';
     fb.querySelector('.m-next').onclick=next;
     mKeyHandler=e=>{ if(e.key==='Enter'){ e.preventDefault(); next(); } };
   }
@@ -13163,7 +13163,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612142215';
+  const TM_BUILD='202612142245';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -14289,12 +14289,15 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
   document.body.appendChild(fr);
   function list(){
     $('prList').innerHTML=KIDS.map(pid=>{ const P=PROFILES[pid]; return '<div class="pr-kid"><b>'+P.emoji+' '+P.name+'</b>'+
-      '<button type="button" data-p="'+pid+'" data-d="he">עברית → לכתוב באנגלית</button><button type="button" data-p="'+pid+'" data-d="en">אנגלית → לכתוב בעברית</button></div>'; }).join('');
-    $('prList').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>open(b.dataset.p,b.dataset.d));
+      '<button type="button" data-p="'+pid+'" data-d="he">עברית → לכתוב באנגלית</button><button type="button" data-p="'+pid+'" data-d="en">אנגלית → לכתוב בעברית</button>'+
+      '<button type="button" class="pr-weak" data-p="'+pid+'" data-d="he" data-w="1">🎯 רק מה שעוד לא יודעת</button></div>'; }).join('');
+    $('prList').querySelectorAll('button[data-p]').forEach(b=>b.onclick=()=>open(b.dataset.p,b.dataset.d,b.dataset.w));
   }
-  function open(pid,d){
+  /* 14.12.2026 (ישיבת צוות, אושר): 🎯 דף רק עם המילים שעוד לא יודעת — קודם מושכים את הכרטיסיות שלה מהענן */
+  async function open(pid,d,w){
+    if(w){ try{ if(window.TM_LSYNC) await Promise.race([TM_LSYNC.pull(pid),new Promise(r=>setTimeout(r,4000))]); }catch(e){} }
     let dw=''; try{ const D=window.TM_UP&&TM_UP.dictLists(pid); if(D) dw='&w='+encodeURIComponent(JSON.stringify(D)); }catch(e){}
-    $('prFrame').src='dictation.html#p='+encodeURIComponent(PROFILES[pid].name)+dw+'&print='+d;
+    $('prFrame').src='dictation.html#p='+encodeURIComponent(PROFILES[pid].name)+dw+'&print='+d+(w?'&only=weak':'');
     ov.classList.remove('show'); fr.classList.add('show');
   }
   $('prX').onclick=()=>ov.classList.remove('show');
@@ -14315,6 +14318,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
 #prOv{z-index:96;}
 .pr-kid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid var(--line,#E1D6BF);border-radius:14px;padding:10px;margin-bottom:8px;}
 .pr-kid b{flex:1 0 100%;font-size:1.05rem;}
+.pr-kid button.pr-weak{flex:1 0 100%;border-color:#B7791F;color:#8A4B00;}
 .pr-kid button{flex:1;min-height:44px;font-family:'Heebo',sans-serif;font-weight:700;font-size:.88rem;border-radius:999px;border:2px solid var(--sage,#6E8C6A);background:#fff;color:var(--sage-dark,#4E6A4B);cursor:pointer;}
 #prFrameOv{position:fixed;inset:0;z-index:97;background:#FBF6EC;display:none;flex-direction:column;}
 #prFrameOv.show{display:flex;}

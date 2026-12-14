@@ -180,10 +180,39 @@
       explain:'🔓 '+L(F(a,d))+' קטן מ-'+L(F(c,d))+', אז פורטים שלם אחד: '+L(MX(w1,a,d)+' = '+(w1-1?MX(w1-1,a+d,d):F(a+d,d)))+
         '<br>1️⃣ שלמים: '+L((w1-1)+' − '+w2+' = '+Wt)+'<br>2️⃣ שברים: '+L(F(a+d,d)+' − '+F(c,d)+' = '+F(r,d))+
         (G(r,d)>1?'<br>3️⃣ מצמצמים: '+L(F(r,d)+' = '+nice(r,d)):'')+'<br>✅ '+L(res),
-      hint:'אי אפשר להוריד '+L(F(c,d))+' מ-'+L(F(a,d))+'. פורטים שלם אחד ל-'+L(F(d,d))+' ומוסיפים לשבר.'};
+      hint:'אי אפשר להוריד '+L(F(c,d))+' מ-'+L(F(a,d))+'. פורטים שלם אחד ל-'+L(F(d,d))+' ומוסיפים לשבר.'+brPic(w1,a,c,d),
+      pic:brPic(w1,a,c,d)};
     it.check=v=>{ const q=chkMix(v,N,d); if(q.imp) return false; if(q.ok) it.okNote=simpNote(q,N,d); return q.ok; };
     return it;
   }
+  /* 🍕 14.12.2026 (ישיבת צוות, אושר): פריטה בתמונה — 3 צעדים עם פיצות. מופיע ברמז 💡 ובהסבר אחרי טעות (לא בדף המודפס) */
+  function brPie(d,full,cut,off){   /* full = כמה פרוסות מלאות, cut = לצייר קווי חיתוך, off = כמה פרוסות מורידים (מהסוף) */
+    const cx=30,cy=30,r=26; let s='';
+    if(!cut){ s='<circle cx="30" cy="30" r="26" fill="'+(full?'#F4A340':'#fff')+'" stroke="#7A4A10" stroke-width="1.6"/>'; }
+    else for(let k=0;k<d;k++){
+      const a0=(-90+360*k/d)*Math.PI/180, a1=(-90+360*(k+1)/d)*Math.PI/180, gone=k<full&&k>=full-off;
+      s+='<path d="M30 30 L'+(cx+r*Math.cos(a0)).toFixed(2)+' '+(cy+r*Math.sin(a0)).toFixed(2)+' A26 26 0 0 1 '+(cx+r*Math.cos(a1)).toFixed(2)+' '+(cy+r*Math.sin(a1)).toFixed(2)+' Z" fill="'+(gone?'#E9E4DA':k<full?'#F4A340':'#fff')+'" stroke="#7A4A10" stroke-width="1.4"'+(gone?' stroke-dasharray="3 2"':'')+'/>';
+      if(gone){ const m=(a0+a1)/2, x=cx+r*.6*Math.cos(m), y=cy+r*.6*Math.sin(m); s+='<text x="'+x.toFixed(1)+'" y="'+(y+4).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#B42318">✕</text>'; }
+    }
+    return '<svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true">'+s+'</svg>';
+  }
+  function brPic(w1,a,c,d){
+    if(d>10) return '';
+    const rest=w1-1, more=rest>0?'<span class="br-more">+ עוד '+rest+' '+(rest===1?'שלם':'שלמים')+'</span>':'';
+    /* מורידים קודם מהשבר הקטן (a), ואת השאר מהשלם שנפרט */
+    const offA=Math.min(a,c), offW=c-offA;
+    const row=(n,t,pies,eq)=>'<div class="br-step"><div class="br-t"><b>'+n+'</b> '+t+'</div><div class="br-p">'+pies+more+'</div>'+(eq?'<div class="br-eq">'+eq+'</div>':'')+'</div>';
+    return '<div class="br-pic" role="img" aria-label="פריטה בציור: פורטים שלם אחד ל-'+d+' חלקים ואז מורידים">'+
+      row('1️⃣','יש לנו שלם אחד ועוד '+L(F(a,d))+'. צריך להוריד '+L(F(c,d))+', וזה לא מספיק.', brPie(d,1,false,0)+brPie(d,a,true,0), '')+
+      row('2️⃣','פורטים: חותכים את השלם ל-'+d+' פרוסות.', brPie(d,d,true,0)+brPie(d,a,true,0), L(MX(1,a,d)+' = '+F(a+d,d)))+
+      row('3️⃣','עכשיו מורידים '+c+' פרוסות.', brPie(d,d,true,offW)+brPie(d,a,true,offA), L(F(a+d,d)+' − '+F(c,d)+' = '+F(a+d-c,d)))+
+      '</div>';
+  }
+  (function(){ if(document.getElementById('brPicCss')) return; const st=document.createElement('style'); st.id='brPicCss';
+    st.textContent='.br-pic{margin:10px 0 4px;display:flex;flex-direction:column;gap:8px}.br-step{background:#FFF8EC;border:1px solid #F3DDA8;border-radius:14px;padding:8px 10px}.br-t{font-size:.95rem;line-height:1.5}.br-p{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}.br-more{font-weight:700;color:#7A4A10;font-size:.9rem}.br-eq{text-align:center;margin-top:2px}'+
+      '@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .br-step{background:#3A3020;border-color:#6B5524;color:#F5EBD8}:root:not([data-theme="light"]) .br-more{color:#F4C27A}}:root[data-theme="dark"] .br-step{background:#3A3020;border-color:#6B5524;color:#F5EBD8}:root[data-theme="dark"] .br-more{color:#F4C27A}';
+    document.head.appendChild(st); })();
+
   MTY.smP={gen(){ const d=pick([3,4,5,6,7,8,10]), a=ri(1,d-2), c=ri(a+1,d-1), w2=Math.random()<.3?0:ri(1,3); return {w1:ri(w2+1,w2+4),a,w2,c,d}; }, build:brBuild};
 
   /* 🍕 חיסור שבר ממספר שלם (עמוד 3) */

@@ -73,10 +73,10 @@
           const x=exOf(pid,id), tg=c.querySelector('.gq-tg[data-id="'+id+'"]'), off=tg&&tg.classList.contains('off');
           const dict=!x||x.subj==='dict', s=dict?(S._dict||{ms:0}):(S[id]||{ms:0}), r=dict?null:ready(pid,x);
           const dv=(typeof DATES==='object'&&DATES[id])||'', dl=dv?daysLeft(id):null;
-          const dt=off?'הסתיימה':dv?short(dv)+(dl!=null&&dl>=0?' · '+cdText(dl).replace(/\s*🍀/,''):''):'+ לקבוע תאריך';
+          const dt=off?'הסתיימה':dv?short(dv)+(dl!=null&&dl>=0?' · '+cdText(dl).replace(/\s*🍀/,''):''):'📅 חסר תאריך';
           let wn=null; if(dict){ try{ const d=window.tmDictOn&&tmDictOn(pid); if(d&&d.ex&&d.ex.id===id) wn=d.n; }catch(e){} }
           return '<tr class="'+(off?'off':'')+'"><th scope="row"><button type="button" class="gt-open gt-rn" data-gex="'+esc(id)+'">'+esc(subjTxt(x,id,pid,1))+' <span aria-hidden="true">‹</span></button>'+(wn?'<span class="gt-wn">'+wn+' מילים</span>':'')+
-            '<button type="button" class="gt-dt'+(dv?'':' none')+'" data-gdt="'+esc(id)+'" style="'+(dv||off?'':'color:'+col)+'" aria-label="תאריך הבחינה">'+esc(dt)+'</button></th>'+
+            '<button type="button" class="gt-dt'+(dv?'':' none')+'" data-gdt="'+esc(id)+'" aria-label="'+(dv||off?'תאריך הבחינה':'חסר תאריך, לבחור תאריך')+'">'+esc(dt)+'</button></th>'+
             '<td><b>'+(r==null?'—':r+'%')+'</b><div class="gt-tr sm"><i style="width:'+(r||0)+'%;background:'+col+'"></i></div></td>'+
             '<td class="gt-tm">'+esc(s.ms?minTxt(s.ms):'—')+'</td>'+
             '<td><button type="button" class="gt-sw'+(off?' off':'')+'" data-gtg="'+esc(id)+'" role="switch" aria-checked="'+(!off)+'" aria-label="'+(off?'הסתיימה':'פעילה')+'"><i></i></button></td></tr>';
@@ -183,6 +183,7 @@
   '.gt-tm{color:var(--muted,#586079);white-space:nowrap;}'+
   '.gt-dt{display:inline-block;margin-top:2px;padding:4px 0;min-height:32px;border:0;background:none;font-family:Heebo,sans-serif;font-size:.8rem;font-weight:600;color:var(--muted,#586079);cursor:pointer;text-align:right;}'+
   '.gt-dt.none{font-weight:800;}'+
+  'tr:not(.off) .gt-dt.none{margin-top:4px;padding:4px 10px;border-radius:999px;background:#FFE7C7;color:#8A4B00;}'+
   '.gt-sw{position:relative;width:46px;height:28px;border-radius:999px;border:0;background:#2E8B57;cursor:pointer;padding:0;}'+
   '.gt-sw i{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s,right .15s;}'+
   '.gt-sw.off{background:#9A9DA6;} .gt-sw.off i{left:auto;right:4px;}'+

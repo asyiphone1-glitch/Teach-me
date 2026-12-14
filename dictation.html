@@ -4807,7 +4807,15 @@ function fcResetAll(){
 /* 🖨️ פתיחה ישירה לדף הדפסה מאזור ההורים (#print=he / #print=en) */
 (function(){ let m=null; try{ m=location.hash.match(/[#&]print=(he|en)/); }catch(e){} if(!m) return;
   document.documentElement.classList.add('print-only'); let n=0;
-  const go=()=>{ if(activeProfile){ try{ startHandwrite(m[1]); }catch(e){} return; } if(++n<60) setTimeout(go,100); };
+  /* 14.12.2026 (ישיבת צוות, אושר): &only=weak = רק המילים שעוד לא יודעת + 🐢 שעוד לא שולטת (לפי הכרטיסיות שלה) */
+  let weak=false; try{ weak=/[#&]only=weak/.test(location.hash); }catch(e){}
+  const flt=()=>{ if(!weak) return; let k=[],sl=[]; try{ k=JSON.parse(localStorage.getItem('flash-known-'+activeProfile)||'[]')||[]; }catch(e){} try{ sl=JSON.parse(localStorage.getItem('fc-slow-'+activeProfile)||'[]')||[]; }catch(e){}
+    const all=fcWords(), L=all.filter(w=>!k.includes(w.en)||sl.includes(w.en));
+    WORDS=L.length?L:[]; window.__prWeak={n:L.length,of:all.length}; };
+  const go=()=>{ if(activeProfile){ try{ flt(); startHandwrite(m[1]);
+      if(weak){ const W=window.__prWeak||{n:0,of:0}; ['hw-title1','hw-title2'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent='🎯 רק מה שעוד לא יודעת - '+activeProfile+' ('+W.n+' מתוך '+W.of+')'; });
+        if(!W.n){ const l=document.getElementById('hw-list1'); if(l) l.innerHTML='<div class="hw-row" style="justify-content:center;font-weight:800">🌟 את יודעת את כל המילים!</div>'; const l2=document.getElementById('hw-list2'); if(l2) l2.innerHTML=''; } }
+    }catch(e){} return; } if(++n<60) setTimeout(go,100); };
   setTimeout(go,50); })();
 </script>
 <style>html.print-only #screen-handwrite .top-bar .back-btn,html.print-only #big-home-btn{display:none !important;}</style>
