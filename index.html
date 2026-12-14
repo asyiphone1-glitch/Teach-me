@@ -8196,7 +8196,7 @@ window.TM_LOOK={
    - שבוע = ראשון 00:00 עד שבת בלילה.
    - נספר רק זמן שבו הילדה עונה על שאלות (כמו בלוח הבנות). שאלה אחת נספרת עד 90 שניות,
      ו״נרדמה מול המסך״ לא נספר בכלל. אפליקציה פתוחה בלי לענות — לא נספר.
-   - פרסים: מקום ראשון 20 ₪, שני 15 ₪, שלישי 10 ₪ (רק למי שלמדה לפחות דקה).
+   - 14.12.2026 (החלטת ההורה מ-13.12): אין יותר פרס כספי בתחרות. כסף רק לבונוס פרקי אבות. הזוכה בוחרת פרס משפחתי.
    - ההורה מפרסם את הזוכות → נשמר ב-meta/weekWinners, והבנות רואות את הטקס בקישור ‎#tekes.
    ================================================================ */
 (function(){
@@ -8241,7 +8241,8 @@ window.TM_LOOK={
   window.TM_WK={row:pid=>standings(weekStart(Date.now())).find(r=>r.pid===pid),st:standings,ws:weekStart};   /* st/ws — 24.11: שיא אישי ⬆️ */
   /* 15.11.2026 (אושר): מי שלא ענתה על אף שאלה לא מקבלת מקום, מדליה, פרס או הכרזה בטקס */
   function gIdx(L){ let g=0; L.forEach(r=>{ if(r) r.gi=(r.pid&&r.pid!=='dad'&&(r.n||0)>0)?g++:null; }); return L; }
-  function prizeOf(i,r){ if(!r||!r.pid||r.pid==='dad'||!((r.n||0)>0)) return 0; const k=r.gi!=null?r.gi:i; return k<3&&(r.n||0)>=MIN_Q_FOR_PRIZE?PRIZE[k]:0; }
+  /* 14.12.2026: בלי ₪ בתחרות (החלטת ההורה 13.12) — prizeOf תמיד 0, אז אין סכום בטבלה, בטקס, בסרט ובהקראה */
+  function prizeOf(i,r){ return 0; }
   function mTxt(ms){ return minTxt(ms); }
   async function loadEveryone(){ for(const pid of KIDS.concat('dad')){ try{ await loadAll(pid); }catch(e){} } }
   async function pubPull(){ if(!DB) return PUB; try{ const s=await DB.doc('meta/weekWinners').get(); if(s.exists) PUB=s.data()||null; }catch(e){} return PUB; }
@@ -8256,7 +8257,7 @@ window.TM_LOOK={
     const pd=document.getElementById('pdCard');
     if(pd){ if(s.previousElementSibling!==pd) pd.after(s); } else if(!s.isConnected){ const row=gate.querySelector('.gate-row'); if(row) row.before(s); }
     const st=standings(weekStart(Date.now())), lead=st[0];
-    s.innerHTML='<span class="h">🎁 פרסי השבוע: 20 ₪ · 15 ₪ · 10 ₪ <small>'+leftTxt()+'</small></span>'+
+    s.innerHTML='<span class="h">🎁 הזוכה בוחרת פרס משפחתי <small>'+leftTxt()+'</small></span>'+
       '<span class="wk-chips"><span class="wk-chip">'+(lead.n?(lead.pid==='dad'?'🥇 מוביל: ':'🥇 מובילה: ')+PROFILES[lead.pid].name+' · '+qTxt(lead.n):'עוד אף אחת לא התחילה השבוע')+'</span><span class="wk-chip">'+(Date.now()>=relAt(weekStart(Date.now()))?'🎬 הטקס מוכן! ←':'🏆 לטבלה ←')+'</span></span>';
   };
 
@@ -8307,7 +8308,7 @@ window.TM_LOOK={
         return '<div class="wk-row"><span class="r">'+((r.n||0)>0?(RNK[i]||String(i+1)):'·')+'</span><span class="n">'+P.emoji+' '+esc(P.name)+'<small>'+r.days+' ימי לימוד · ⏱ '+mTxt(r.ms)+'</small></span><span class="t">✏️ '+r.n+'</span><span class="p'+(pz?'':' z')+'">'+(pz?pz+' ₪':(r.pid==='dad'?'🧢':i<3?'—':'💪'))+'</span></div>'; }).join('')+'</div>'+
       (state==='load'?'<p class="wk-note">טוען את התשובות מכל הטלפונים…</p>':'<p class="wk-note">🟢 מתעדכן לבד ברגע שמישהי עונה</p>')+
       (BP?'<p class="wk-note">סופרים כמה שאלות כל ילדה ענתה השבוע (מיום ראשון עד שישי ב-11:00) (מכל המשחקים, כולל הכתבה). הזמן מופיע רק לידיעה. בתיקו — מי שלמדה יותר זמן. פרס רק למי שענתה על 10 שאלות לפחות. רק הבנות בתחרות — אבא לא משתתף.</p>'
-         :'<p class="wk-note">כל שאלה שאת עונה = נקודה בתחרות ✏️ סופרים עד יום שישי ב-11:00: מקום ראשון 20 ₪, שני 15 ₪, שלישי 10 ₪ 🎁 גם אבא משחק — אבל הפרסים רק לבנות.</p>')+
+         :'<p class="wk-note">כל שאלה שאת עונה = נקודה בתחרות ✏️ סופרים עד יום שישי ב-11:00. המקום הראשון בוחרת פרס משפחתי 🎁</p>')+
       '<div class="wk-act">'+
         (locked?'<div class="wk-lock">🎬 הטקס של השבוע יגיע '+relTxt()+', כשנגמרת הספירה של השבוע.</div>':'')+
         (BP?(locked?'':'<button type="button" class="pri" id="wkPlay">🎬 לצפות בטקס הזוכות</button><button type="button" id="wkPub">📣 לשלוח לבנות (קישור לטקס)</button><button type="button" id="wkVid">🎥 להכין סרטון ולשמור בטלפון</button>')+'<button type="button" id="wkBack">← חזרה ללוח הבנות</button>'
@@ -8327,7 +8328,7 @@ window.TM_LOOK={
       const d=data(); let saved=false;
       if(DB){ try{ await DB.doc('meta/weekWinners').set({ws:d.ws,rows:d.rows,at:Date.now()}); PUB=d; saved=true; }catch(e){} }
       const link=APP_URL+'#tekes';
-      const text='🏆 טקס הזוכות של השבוע מחכה לכן!\nמי זכתה ב-20 ₪? 😱\nלחצו כדי לצפות: '+link;
+      const text='🏆 טקס הזוכות של השבוע מחכה לכן!\nמי זכתה בפרס המשפחתי? 😱\nלחצו כדי לצפות: '+link;
       const ok=await copyText(text);
       msg((saved?'✓ הזוכות נשמרו. ':'⚠️ הטלפון הזה לא מחובר, אז הקישור יראה את הנתונים העדכניים. ')+(ok?'ההודעה הועתקה — מדביקים בוואטסאפ ושולחים לבנות.':'סמנו את ההודעה למטה, העתיקו ושלחו בוואטסאפ.'));
       $('wkLinkBox').innerHTML='<div class="wk-link">'+esc(text).replace(/\n/g,'<br>')+'</div>';
@@ -13162,7 +13163,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612142200';
+  const TM_BUILD='202612142215';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };

@@ -147,7 +147,10 @@
   }
   function goHub(k){
     /* לוחצים על כפתור הבית של המסך הפתוח — כל מסך יודע לסגור את עצמו */
-    const h=[...document.querySelectorAll('[aria-label="למסך הבית"],#focusHome')].find(vis);
+    /* 14.12: רק כפתור בית שבאמת למעלה (לא מוסתר מתחת לחלון של הבחינה) — #focusHome מתחת ל-#txOv לא סוגר אותו */
+    const top=e=>{ const r=e.getBoundingClientRect(), t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2); return !!t&&(t===e||e.contains(t)); };
+    const all=[...document.querySelectorAll('[aria-label="למסך הבית"],#focusHome')].filter(vis);
+    const h=all.find(top)||all[0];
     try{ if(h) h.click(); else if(typeof showHub==='function') showHub(); }catch(e){}
     try{ if(window.TM_TABS) TM_TABS.set(k); }catch(e){}
     off();
