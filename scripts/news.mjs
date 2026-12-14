@@ -115,6 +115,34 @@ try{
     console.log('help requests notified',nw.length);
   }
 }catch(e){ console.log('help check failed',e.message); }
+// 🎁 פרסי חוויה (אושר 13.12.2026, נבנה 14.12 — tm-prize.js): prize/<ילדה>_<שבוע>.
+// • עוד לא בחרה: התראה לילדה בכל זמן בחירה (שישי 11:00/13:00/15:00, מוצ״ש 18:30) — פעם אחת לכל זמן.
+// • 2 שעות אחרי הזמן האחרון ועדיין לא בחרה: התראה אחת להורים.
+// • לחצה "לממש": התראה אחת להורים. זוכר ב-meta/prizeSent. לא בין 21:00 ל-07:00.
+try{
+  const pz=(await listCol('prize')).filter(d=>d.kind==='pz'&&d.id&&NM[d.pid]);
+  const pp=await getDoc('meta/prizeSent'), psent=(pp&&pp.sent)||{}, h0=hourIL(), now=Date.now();
+  if(pz.length&&h0>=7&&h0<21){
+    const all=(await listCol('push')).filter(s=>s.sub&&s.sub.endpoint);
+    const par=all.filter(s=>s.who==='parent');
+    const send=async(list,o)=>{ for(const s of list){ try{ await webpush.sendNotification(s.sub,JSON.stringify(Object.assign({url:APP},o))); }catch(e){ console.log('prize send error',e.statusCode||e.message); } } };
+    let n=0;
+    for(const d of pz){
+      const S=Array.isArray(d.slots)?d.slots:[];
+      if(d.st==='wait'){
+        let i=-1; S.forEach((t,k)=>{ if(now>=t) i=k; });
+        const k=d.id+'#'+i;
+        if(i>=0&&!psent[k]&&now-S[i]<6*36e5){ psent[k]=1; n++;
+          await send(all.filter(s=>s.who===d.pid),{title:'🎁 '+NM[d.pid]+', מגיע לך פרס!',body:d.grp==='fam'?'מקום ראשון! בחרי פרס לכל המשפחה 🏆':'בחרי את הפרס שלך 🎟️',tag:'tm-pz-'+d.id}); }
+        const last=S[S.length-1];
+        if(last&&now>=last+2*36e5&&!psent[d.id+'#late']){ psent[d.id+'#late']=1; n++;
+          await send(par,{title:'🎁 '+NM[d.pid]+' עוד לא בחרה פרס',body:'השובר מחכה לה ב"אוצרות"',tag:'tm-pzl-'+d.id}); }
+      }else if(d.st==='ask'&&!psent[d.id+'#ask']){ psent[d.id+'#ask']=1; n++;
+        await send(par,{title:'🎟️ '+NM[d.pid]+' רוצה לממש פרס',body:((d.ch&&(d.ch.e+' '+d.ch.n))||'')+' — אחרי שמימשתם: ✅ באפליקציה',tag:'tm-pza-'+d.id}); }
+    }
+    if(n){ await putDoc('meta/prizeSent',{sent:psent}); console.log('prize notified',n); }
+  }
+}catch(e){ console.log('prize check failed',e.message); }
 const recs=new Map();
 for(const r of [...await listCol('uploads'),...builtin(),...codeExams()]){
   if(!r||!r.id||!NM[r.pid]||r.st!=='ready'||r.hide) continue;

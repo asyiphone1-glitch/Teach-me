@@ -71,7 +71,7 @@
     tmResume:'x', hbMoreBtn:'x', myBoard:'x',
     tmMock:'exams', msTile:'exams', txUp:'exams',
     t3Av:'treasures', tpAlb:'treasures', tpZoo:'treasures', tpShop:'treasures', tpEgg:'treasures',
-    txDuel:'compete', wkHubBtn:'compete', pdCard:'compete',
+    txDuel:'compete', wkHubBtn:'compete', pdCard:'compete', pzGoal:'compete', pzVch:'treasures',   /* 14.12: tm-prize.js */
     ttTitle:'learn exams treasures compete'
   };
   const CONTAINERS={txTiles:1, tmPlay:1, hbMore:1, hbMoreRow:1};
