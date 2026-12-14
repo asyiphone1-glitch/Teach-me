@@ -56,7 +56,7 @@
     const n=nx(pid);
     if(n){
       const s=S[n.x.id]||{ms:0,n:0}, a=alertFor(pid), r=ready(pid,n.x), dv=(typeof DATES==='object'&&DATES[n.x.id])||'';
-      h+='<div class="gt-hero"><div class="gt-lbl">הבחינה הקרובה</div><div class="gt-hrow"><div><div class="gt-subj">'+esc(subjTxt(n.x,n.x.id,pid))+'</div>'+
+      h+='<div class="gt-hero"><div class="gt-lbl">הבחינה הקרובה</div><div class="gt-hrow"><div><button type="button" class="gt-subj gt-open" data-gex="'+esc(n.x.id)+'">'+esc(subjTxt(n.x,n.x.id,pid))+' <span aria-hidden="true">‹</span></button>'+
         '<div class="gt-date">'+(dv?esc(fmtDate(dv)):'עוד אין תאריך')+'</div></div>'+
         (n.d!=null?'<div class="gt-cd" style="background:'+col+'">'+esc(cdText(n.d).replace(/\s*🍀/,''))+'</div>':'')+'</div>'+
         '<div class="gt-bar"><div class="gt-tr"><i style="width:'+(r||0)+'%;background:'+col+'"></i></div><span>'+(r==null?'עוד אין מוכנות':'מוכנה '+r+'%')+'</span></div>'+
@@ -74,13 +74,13 @@
           const dv=(typeof DATES==='object'&&DATES[id])||'', dl=dv?daysLeft(id):null;
           const dt=off?'הסתיימה':dv?short(dv)+(dl!=null&&dl>=0?' · '+cdText(dl).replace(/\s*🍀/,''):''):'+ לקבוע תאריך';
           let wn=null; if(dict){ try{ const d=window.tmDictOn&&tmDictOn(pid); if(d&&d.ex&&d.ex.id===id) wn=d.n; }catch(e){} }
-          return '<tr class="'+(off?'off':'')+'"><th scope="row"><b>'+esc(subjTxt(x,id,pid,1))+'</b>'+(wn?'<span class="gt-wn">'+wn+' מילים</span>':'')+
+          return '<tr class="'+(off?'off':'')+'"><th scope="row"><button type="button" class="gt-open gt-rn" data-gex="'+esc(id)+'">'+esc(subjTxt(x,id,pid,1))+' <span aria-hidden="true">‹</span></button>'+(wn?'<span class="gt-wn">'+wn+' מילים</span>':'')+
             '<button type="button" class="gt-dt'+(dv?'':' none')+'" data-gdt="'+esc(id)+'" style="'+(dv||off?'':'color:'+col)+'" aria-label="תאריך הבחינה">'+esc(dt)+'</button></th>'+
             '<td><b>'+(r==null?'—':r+'%')+'</b><div class="gt-tr sm"><i style="width:'+(r||0)+'%;background:'+col+'"></i></div></td>'+
             '<td class="gt-tm">'+esc(s.ms?minTxt(s.ms):'—')+'</td>'+
             '<td><button type="button" class="gt-sw'+(off?' off':'')+'" data-gtg="'+esc(id)+'" role="switch" aria-checked="'+(!off)+'" aria-label="'+(off?'הסתיימה':'פעילה')+'"><i></i></button></td></tr>';
         }).join('')+
-        (rd?'<tr><th scope="row"><b>📖 קריאה</b><span class="gt-dt none">לימוד קבוע</span></th><td>—</td><td class="gt-tm">—</td><td><button type="button" class="gt-go" data-grd="1" aria-label="לקריאה">←</button></td></tr>':'')+
+        (rd?'<tr><th scope="row"><button type="button" class="gt-open gt-rn" data-grd="1">📖 קריאה <span aria-hidden="true">‹</span></button><span class="gt-dt none">לימוד קבוע</span></th><td>—</td><td class="gt-tm">—</td><td><button type="button" class="gt-go" data-grd="1" aria-label="לקריאה">←</button></td></tr>':'')+
         '</tbody></table>';
     }
     /* שורות נוספות שמודולים אחרים מוסיפים לכרטיס (למשל 💬 איך היה) */
@@ -110,7 +110,7 @@
 
   /* לחיצות — מעבירים לכפתורים המקוריים בכרטיס המוסתר */
   document.addEventListener('click',e=>{
-    const t=e.target&&e.target.closest&&e.target.closest('[data-gt],[data-gtg],[data-gdt],[data-grd],[data-gin]'); if(!t||!t.closest('#gate')) return;
+    const t=e.target&&e.target.closest&&e.target.closest('[data-gt],[data-gtg],[data-gdt],[data-grd],[data-gin],[data-gex]'); if(!t||!t.closest('#gate')) return;
     e.preventDefault(); e.stopPropagation();
     if(t.dataset.gt){ sel=t.dataset.gt; try{ localStorage.setItem('tm_gt_sel',sel); }catch(x){} draw(); return; }
     const c=card(sel); if(!c) return;
@@ -118,6 +118,11 @@
     if(t.dataset.gdt){ const o=c.querySelector('.gq-dt[data-dt="'+t.dataset.gdt+'"]'); if(o) o.click(); return; }
     if(t.dataset.grd){ const o=c.querySelector('.gq-rd'); if(o) o.click(); return; }
     if(t.dataset.gin){ c.click(); }
+    if(t.dataset.gex){ /* לחיצה על שם המקצוע = נכנסים לילדה וישר לבחינה הזאת */
+      const id=t.dataset.gex, x=exOf(sel,id);
+      try{ setProfile(sel); }catch(er){ c.click(); }
+      setTimeout(()=>{ try{ if(!x||x.subj==='dict') openDict(); else enterExam(id); }catch(er){} },80);
+    }
   });
 
   const st=document.createElement('style');
@@ -139,6 +144,9 @@
   '.gt-hero{display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:20px;background:var(--surface,#fff);border:2px solid var(--gc);}'+
   '.gt-lbl{font-size:.85rem;font-weight:600;color:var(--muted,#586079);}'+
   '.gt-hrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;}'+
+  '.gt-open{border:0;background:none;padding:2px 0;margin:0;font-family:Heebo,sans-serif;color:inherit;cursor:pointer;text-align:right;min-height:36px;}'+
+  '.gt-open span{color:var(--gc);font-weight:800;}'+
+  '.gt-rn{display:block;font-size:1rem;font-weight:800;}'+
   '.gt-subj{font-size:1.35rem;font-weight:800;} .gt-date{font-size:.95rem;color:var(--muted,#586079);}'+
   '.gt-cd{flex:none;font-size:1.05rem;font-weight:800;color:#10141C;padding:7px 14px;border-radius:14px;}'+
   '.gt-bar{display:flex;align-items:center;gap:10px;} .gt-bar span{font-weight:800;font-size:.95rem;white-space:nowrap;}'+
@@ -153,7 +161,7 @@
   '.gt-t th[scope=row],.gt-t thead th:first-child{text-align:right;padding-right:12px;width:46%;}'+
   '.gt-t tbody tr:last-child th,.gt-t tbody tr:last-child td{border-bottom:none;}'+
   '.gt-t th[scope=row] b{display:block;font-size:1rem;font-weight:800;}'+
-  '.gt-t tr.off th b,.gt-t tr.off td>b,.gt-t tr.off .gt-tm{opacity:.45;}'+
+  '.gt-t tr.off .gt-rn,.gt-t tr.off th b,.gt-t tr.off td>b,.gt-t tr.off .gt-tm{opacity:.45;}'+
   '.gt-wn{display:block;font-size:.8rem;color:var(--muted,#586079);}'+
   '.gt-tm{color:var(--muted,#586079);white-space:nowrap;}'+
   '.gt-dt{display:inline-block;margin-top:2px;padding:4px 0;min-height:32px;border:0;background:none;font-family:Heebo,sans-serif;font-size:.8rem;font-weight:600;color:var(--muted,#586079);cursor:pointer;text-align:right;}'+
