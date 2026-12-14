@@ -39,7 +39,8 @@
       const c=card(p); if(!c) return '';
       const img=c.querySelector('.gq-n img'), P=(typeof PROFILES==='object'&&PROFILES[p])||{name:p};
       const a=alertFor(p), red=a&&a.c==='al-red';
-      return '<button type="button" role="tab" class="gt-tab'+(p===sel?' on':'')+'" data-gt="'+p+'" aria-selected="'+(p===sel)+'" style="--gc:'+COL[p]+'">'+
+      /* 14.12.2026: הבחירה לא נכנסת ל-HTML — היא מסומנת ב-mark() בלי לבנות את הסרגל מחדש (בנייה מחדש באמצע מגע "בלעה" את הלחיצה) */
+      return '<button type="button" role="tab" class="gt-tab" data-gt="'+p+'" aria-selected="false" style="--gc:'+COL[p]+'">'+
         (img?'<img src="'+esc(img.getAttribute('src'))+'" alt="">':'')+'<span>'+esc(P.name)+'</span>'+(red?'<i class="gt-dot" title="צריך לתרגל"></i>':'')+'</button>';
     }).join('')+'</div>';
   }
@@ -100,6 +101,7 @@
     const th=tabs();
     if(!tb){ row.insertAdjacentHTML('beforebegin',th); tb=document.getElementById('gtTabs'); tb._h=th; }
     else if(tb._h!==th){ tb.outerHTML=th; tb=document.getElementById('gtTabs'); tb._h=th; }
+    mark(tb);
     KS.forEach(p=>{ const c=card(p); if(c) c.classList.toggle('gt-sel',p===sel); });
     let pn=document.getElementById('gtPane');
     if(!pn){ pn=document.createElement('div'); pn.id='gtPane'; pn.className='gt-pane'; pn.setAttribute('role','tabpanel'); }
@@ -108,11 +110,26 @@
     const ph=pane(sel); if(pn._h!==ph){ pn.innerHTML=ph; pn._h=ph; }
   }
 
+  /* מסמנים את הלשונית שנבחרה — רק class, בלי לגעת בשאר הסרגל */
+  function mark(tb){
+    if(!tb) return;
+    tb.querySelectorAll('.gt-tab').forEach(b=>{ const on=b.dataset.gt===sel;
+      if(b.classList.contains('on')!==on) b.classList.toggle('on',on);
+      if(b.getAttribute('aria-selected')!==String(on)) b.setAttribute('aria-selected',String(on)); });
+  }
+  /* 14.12.2026 תיקון: בחזרה מילדה המסך נשאר גלול למטה והלשוניות היו מחוץ למסך — כל פתיחה של המסך מתחילה מלמעלה */
+  function toTop(){ const g=document.getElementById('gate'); if(g){ try{ g.scrollTop=0; }catch(e){} } }
+  (function watch(){
+    const g=document.getElementById('gate'); if(!g){ setTimeout(watch,300); return; }
+    let was=g.classList.contains('hide');
+    new MutationObserver(()=>{ const h=g.classList.contains('hide'); if(was&&!h) toTop(); was=h; }).observe(g,{attributes:true,attributeFilter:['class']});
+  })();
+
   /* לחיצות — מעבירים לכפתורים המקוריים בכרטיס המוסתר */
   document.addEventListener('click',e=>{
     const t=e.target&&e.target.closest&&e.target.closest('[data-gt],[data-gtg],[data-gdt],[data-grd],[data-gin],[data-gex]'); if(!t||!t.closest('#gate')) return;
     e.preventDefault(); e.stopPropagation();
-    if(t.dataset.gt){ sel=t.dataset.gt; try{ localStorage.setItem('tm_gt_sel',sel); }catch(x){} draw(); return; }
+    if(t.dataset.gt){ sel=t.dataset.gt; try{ localStorage.setItem('tm_gt_sel',sel); }catch(x){} draw(); toTop(); return; }
     const c=card(sel); if(!c) return;
     if(t.dataset.gtg){ const o=c.querySelector('.gq-tg[data-id="'+t.dataset.gtg+'"]'); if(o) o.click(); setTimeout(draw,60); return; }
     if(t.dataset.gdt){ const o=c.querySelector('.gq-dt[data-dt="'+t.dataset.gdt+'"]'); if(o) o.click(); return; }
@@ -129,7 +146,7 @@
   st.textContent=
   '#gate.gt-on .gate-row{display:flex;flex-direction:column;gap:12px;}'+
   '#gate.gt-on .gate-btn[data-p]{display:none!important;}'+
-  '.gt-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin:0 0 12px;border-radius:20px;background:var(--surface-2,#EDF0F7);}'+
+  '.gt-tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin:0 0 12px;border-radius:20px;background:var(--surface-2,#EDF0F7);box-shadow:0 0 0 6px var(--bg,var(--paper,#FBF4E7));}'+
   '.gt-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px;padding:7px 2px 6px;border:0;border-radius:14px;background:transparent;color:var(--ink,#1C2233);font-family:Heebo,sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}'+
   '.gt-tab img{width:44px;height:44px;border-radius:50%;object-fit:cover;}'+
   '.gt-tab.on{background:var(--gc);color:#10141C;box-shadow:0 2px 8px rgba(0,0,0,.18);}'+
