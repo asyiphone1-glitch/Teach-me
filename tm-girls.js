@@ -53,17 +53,7 @@
     let h='<div class="gt-head">'+(img?'<img src="'+esc(img.getAttribute('src'))+'" alt="">':'')+
       '<div class="gt-hd"><div class="gt-nm"><b style="color:'+col+'">'+esc(P.name)+'</b>'+(fl?'<span class="gt-fl">'+esc(fl.textContent)+'</span>':'')+(ol?ol.outerHTML:'')+'</div>'+
       (tdy?'<span class="gt-sub">'+esc(tdy.replace(/^⏱\s*/,''))+'</span>':'')+'</div></div>';
-    /* הבחינה הקרובה */
-    const n=nx(pid);
-    if(n){
-      const s=S[n.x.id]||{ms:0,n:0}, a=alertFor(pid), r=ready(pid,n.x), dv=(typeof DATES==='object'&&DATES[n.x.id])||'';
-      h+='<div class="gt-hero"><div class="gt-lbl">הבחינה הקרובה</div><div class="gt-hrow"><div><button type="button" class="gt-subj gt-open" data-gex="'+esc(n.x.id)+'">'+esc(subjTxt(n.x,n.x.id,pid))+' <span aria-hidden="true">‹</span></button>'+
-        '<div class="gt-date">'+(dv?esc(fmtDate(dv)):'עוד אין תאריך')+'</div></div>'+
-        (n.d!=null?'<div class="gt-cd" style="background:'+col+'">'+esc(cdText(n.d).replace(/\s*🍀/,''))+'</div>':'')+'</div>'+
-        '<div class="gt-bar"><div class="gt-tr"><i style="width:'+(r||0)+'%;background:'+col+'"></i></div><span>'+(r==null?'עוד אין מוכנות':'מוכנה '+r+'%')+'</span></div>'+
-        '<div class="gt-mini">למדה לבחינה: '+esc(minTxt(s.ms||0))+' · '+(s.n||0)+' שאלות</div>'+
-        (a&&a.c!=='al-gry'?'<span class="gq-al '+a.c+'">'+esc(a.t)+'</span>':'')+'</div>';
-    } else h+='<div class="gt-hero"><div class="gt-lbl">אין בחינה פעילה</div></div>';
+    /* ❌ כרטיס "הבחינה הקרובה" הוסר (16.12.2026, ביקש ההורה) — הטבלה למטה מציגה את כל הבחינות */
     /* טבלת כל הבחינות — לפי המתגים שבכרטיס המקורי (אותן בחינות, באותו סדר) */
     const ids=[]; c.querySelectorAll('.gq-tg[data-id]').forEach(t=>{ if(ids.indexOf(t.dataset.id)<0) ids.push(t.dataset.id); });
     const rd=c.querySelector('.gq-rd');
