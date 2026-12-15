@@ -2,6 +2,7 @@
    9.12.2026 (ביקש ההורה): הטאבים עברו מהצד ללמטה — סרגל שני מעל הסרגל הראשי. תפריטים רק למטה.
    בכל מקצוע: סרגל צר לאורך הצד הימני, בחצי התחתון (איפה שהאגודל מגיע): ללמוד · לתרגל · מבחן · המורה.
    הסרגל התחתון (לומדת / בחינות / אוצרות / מתחרים) נשאר גם בתוך המקצוע — "גם וגם".
+   15.12.2026 לילה (אושר): מ-16.12 14:00 — בתוך מקצוע רק הסרגל של המקצוע (html.sd1). #sdNav נבנה אבל מוסתר.
    לא מוחקים כפתורים: כל כפתור/כרטיס במסך מקבל data-sd, ו-CSS מסתיר את מה שלא בטאב שנבחר.
    טאב שאין בו כלום לא מופיע (למשל "המורה" כשאין מורה לבחינה הזאת).
    הטאב האחרון נשמר לכל בחינה (tm_sd_<בחינה>). בפעם הראשונה: "לתרגל".
@@ -50,8 +51,18 @@
       'background:#111a2b;border-top:1px solid #24314a;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));direction:rtl;}'+
     '#sdNav button{background:transparent;border:none;color:#9aa3b2;display:flex;flex-direction:column;align-items:center;gap:3px;'+
       'min-height:56px;padding:6px 0;font-family:"Heebo",sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}'+
-    '#sdNav button svg{width:26px;height:26px;}';
+    '#sdNav button svg{width:26px;height:26px;}'+
+    /* 🧭 15.12.2026 לילה (אושר ע״י ההורה): בתוך מקצוע — פס תחתון אחד בלבד. הסרגל הראשי נעלם,
+       הטאבים של המקצוע יורדים לתחתית. כפתור הבית שבראש המסך מחזיר החוצה. פעיל מ-16.12 14:00. */
+    'html.sd1 body.sdOn #sdNav{display:none!important;}'+
+    'html.sd1 body.sdOn #sdRail{bottom:0;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));}'+
+    'html.sd1 body.sdOn #sdRail button{min-height:56px;font-size:.88rem;}'+
+    'html.sd1 .sd-host{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important;}'+
+    'html.sd1 body.sdOn #tmTower,html.sd1 body.sdOn #tmCombo{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;}';
   document.head.appendChild(st);
+  (function(){ const ON=Date.parse('2026-12-16T14:00:00+02:00');
+    const chk=()=>{ if(Date.now()>=ON){ document.documentElement.classList.add('sd1'); return true; } return false; };
+    if(!chk()){ const t=setInterval(()=>{ if(chk()) clearInterval(t); },60000); } })();
   /* 13.12.2026: הסרגל של המקצוע יושב בדיוק על הסרגל הראשי — לפי הגובה האמיתי שלו (באנדרואיד הוא גבוה יותר ב-4px) */
   (function(){ let last=-1;
     const fit=()=>{ const n=document.getElementById('sdNav'); if(!n) return; const h=Math.round(n.getBoundingClientRect().height);

@@ -9270,6 +9270,14 @@ window.TM_LOOK={
 .tx-opt{min-height:56px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:1.02rem;text-align:start;cursor:pointer;}
 .tx-opt.ok{background:var(--good-soft);border-color:var(--good);font-weight:700;}
 .tx-opt.no{background:var(--bad-soft);border-color:var(--bad);}
+.tm-cm-ans{margin:4px 0 10px;padding:12px 14px;border-radius:14px;border:2px dashed var(--line,#E1D6BF);background:var(--surface,#fff);}
+.tm-cm-ans small{display:block;color:var(--muted,#6b5c48);font-size:.85rem;margin-bottom:4px;}
+.tm-cm-ans b{font-size:1.15rem;}
+.tm-cm-yn{margin-top:6px;}
+.tm-cm-yn .tx-next{margin:0;}
+.tm-cm-yn .tx-next.ok{outline:3px solid var(--good);}
+.tm-cm-yn .tx-next.no{outline:3px solid var(--bad);}
+.tm-cm-yn .tx-next:disabled{opacity:.75;}
 .tx-opt:disabled{cursor:default;}
 .tx-fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--acc-soft);font-size:.98rem;line-height:1.6;}
 .tm-more{margin-top:8px;padding:10px 14px;border-radius:14px;background:var(--surface);border-inline-start:4px solid var(--acc);font-size:.95rem;line-height:1.6;text-align:start}
@@ -9487,6 +9495,8 @@ window.TM_LOOK={
     const R=RUN; if(!R) return; const {cfg}=R;
     if(R.i>=cfg.items.length){ cfg.onEnd({ok:R.ok,n:cfg.items.length,ms:R.ms,res:R.res}); return; }
     const it=cfg.items[R.i], c=altC(it);
+    /* 🔍 תפסי את הטעות (אושר 15.12.2026 לילה) */
+    if(it.cm){ cmQ(it,c,cfg,R); return; }
     /* 📖 דוגמה פתורה ואז את (ישיבת צוות 10.11.2026, מיכל): קודם רואים תרגיל פתור, ואז פותרות תרגיל דומה */
     if(it.we&&!it._weDone){
       const w=it.we;
@@ -9553,6 +9563,64 @@ window.TM_LOOK={
       $('txY').onclick=()=>{ f.innerHTML=''; done(true,c.c); };
       $('txN').onclick=()=>{ f.innerHTML=''; done(false,'(לא ידעה)'); };
     };
+  }
+
+  /* 🔍 תפסי את הטעות (ישיבת צוות 15.12.2026 לילה, אושר ע״י ההורה):
+     2 מתוך 20 שאלות בסבב — "תלמידה אחרת" ענתה, והילדה בודקת: צדקה או טעתה?
+     ברוב הפעמים (70%) התשובה שגויה (מסיח מהשאלה), לפעמים נכונה — כדי שבאמת תבדוק.
+     טעתה ← "אז מה נכון?" ובוחרים מהאפשרויות. נכון רק אם גם השיפוט וגם התיקון נכונים. */
+  function cmQ(it,c,cfg,R){
+    const wrong=!!it.cm.w, shown=wrong?it.cm.d:c.c, nm=it.cm.n;
+    box.innerHTML=bar(cfg.title)+
+      '<div class="tx-pg"><i style="width:'+Math.round(R.i/cfg.items.length*100)+'%"></i></div><div class="tx-cnt">שאלה '+(R.i+1)+' מתוך '+cfg.items.length+'</div>'+
+      '<div class="tx-card tm-cm"><span class="tx-tag">🔍 תפסי את הטעות</span>'+
+      '<p class="tx-big">'+fx(c.q)+'</p>'+
+      '<div class="tm-cm-ans"><small>'+esc(nm)+' ענתה:</small><b>'+fx(shown)+'</b></div>'+
+      '<p class="tx-note">היא צדקה?</p>'+
+      '<div class="tx-row tm-cm-yn"><button type="button" class="tx-next" id="cmY">✅ צדקה</button><button type="button" class="tx-next" id="cmN">❌ טעתה</button></div>'+
+      '<div id="txFb"></div></div>';
+    wireBar(cfg.back);
+    try{ tStart(); }catch(e){}
+    const t0=Date.now();
+    const fin=(ok,ch,msg)=>{
+      const ms=Math.min(Date.now()-t0,90000); R.ms+=ms; if(ok) R.ok++; R.res.push({ok,ms});
+      try{ ok?playCorrectSound():playWrongSound(); }catch(e){}
+      const ce=CUR_EXAM; CUR_EXAM=null;
+      try{ tRec(cfg.game,{q:c.q,tp:c.tp},ok,ch,c.c,Object.assign({rid:c.key,cm:1},c.ex?{ex:c.ex}:{})); }catch(e){}
+      CUR_EXAM=ce;
+      $('txFb').innerHTML='<div class="tx-fb">'+msg+'</div>'+moreHtml(c)+
+        '<button type="button" class="tx-next" id="txNext">'+(R.i+1<cfg.items.length?'הבאה ←':'לסיום 🏁')+'</button>';
+      $('txNext').onclick=()=>{ R.i++; q(); };
+      $('txNext').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    const lock=()=>box.querySelectorAll('.tm-cm-yn button').forEach(b=>b.disabled=true);
+    $('cmY').onclick=()=>{ lock(); $('cmY').classList.add(wrong?'no':'ok');
+      if(!wrong) fin(true,'צדקה','נכון, היא צדקה! 🎯 עין של בודקת.');
+      else fin(false,'צדקה','היא דווקא טעתה. התשובה הנכונה: <b>'+fx(c.c)+'</b> 🔁'); };
+    $('cmN').onclick=()=>{ lock();
+      if(!wrong){ $('cmN').classList.add('no'); fin(false,'טעתה','דווקא צדקה! <b>'+fx(c.c)+'</b> זו התשובה הנכונה 🔁'); return; }
+      $('cmN').classList.add('ok');
+      const opts=(it.opts||[]).slice();
+      $('txFb').innerHTML='<p class="tx-note">תפסת! 🕵️‍♀️ אז מה נכון?</p><div class="tx-opts">'+opts.map((o,k)=>'<button type="button" class="tx-opt" data-k="'+k+'">'+fx(o)+'</button>').join('')+'</div>';
+      $('txFb').querySelectorAll('.tx-opt').forEach(b=>b.onclick=()=>{
+        const ch=opts[+b.dataset.k], ok=ch===c.c;
+        $('txFb').querySelectorAll('.tx-opt').forEach(x=>{ x.disabled=true; if(opts[+x.dataset.k]===c.c) x.classList.add('ok'); });
+        if(!ok) b.classList.add('no');
+        fin(ok,ch,ok?'תפסת ותיקנת! 🌟':'הטעות נתפסה, אבל התשובה הנכונה: <b>'+fx(c.c)+'</b> 🔁');
+      });
+      $('txFb').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+  }
+  /* בוחרים 2 שאלות בסבב (לא הראשונות, לא חזרות, לא אחרי דוגמה פתורה, עם לפחות 3 אפשרויות) */
+  const CM_FROM=Date.parse('2026-12-16T14:00:00+02:00');
+  const CM_NM=['נועה','תמר','שירה','עדי','ליה','מאיה'];
+  function markCm(items){
+    if(Date.now()<CM_FROM||!items||items.length<10) return items;
+    const ok=items.map((x,i)=>i).filter(i=>{ const x=items[i]; return i>=2&&!x.rv&&!x.we&&x.opts&&x.opts.length>=3&&x.c&&x.c.c; });
+    shuf(ok).slice(0,2).forEach(i=>{ const x=items[i]; const ds=x.opts.filter(o=>o!==x.c.c);
+      const w=Math.random()<0.7&&ds.length>0;
+      x.cm={w,d:w?ds[Math.floor(Math.random()*ds.length)]:'',n:CM_NM[Math.floor(Math.random()*CM_NM.length)]}; });
+    return items;
   }
 
   /* ---------- 🎯 משימת היום ---------- */
@@ -9945,7 +10013,7 @@ window.TM_LOOK={
     return p;
   };
 
-  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles};
+  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles,markCm};
 })();
 </script>
 <style>
@@ -12889,6 +12957,8 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
     /* דוגמה פתורה לפני השאלה הראשונה של כל נושא שיש לו דוגמה */
     const usedWe={};
     items.forEach(it=>{ if(it._we&&it._we.length&&!usedWe[it._tk]){ usedWe[it._tk]=1; it.we=it._we[Math.floor(Math.random()*it._we.length)]; } });
+    /* 🔍 תפסי את הטעות: 2 שאלות בסבב מלא (לא בתרגול נושא אחד) */
+    if(!one) try{ items=SM().markCm(items); }catch(e){}
     const title=one?'✏️ '+one.t.t:'✏️ '+(sn||'תרגול');
     SM().run({title,items,game:'up_q',back,onEnd:res=>{
       const box=shell(title,back);
@@ -13163,7 +13233,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612142300';
+  const TM_BUILD='202612160000';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
