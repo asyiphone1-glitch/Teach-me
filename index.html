@@ -8396,7 +8396,34 @@ window.TM_LOOK={
     bar.querySelector('#tkX').onclick=closeCeremony;
     bar.querySelector('#tkAgain').onclick=()=>{ stopAll(); unlockSpeech(); play(false); };
   }
+  /* 16.12.2026 (אושר ע״י ההורה): סרטון הזוכה מ-Gemini — פתיחת המרוץ + הניצחון שלה (vid/winner-<ילדה>.mp4).
+     ילדה בלי סרטון (כרגע הילי) או שבוע בלי זוכה = הטקס הקודם (תלת־ממד). */
+  const WVID={ziv:1,roni:1,aviv:1};
+  function winVid(d){
+    const L=(d&&d.rows||[]).filter(r=>PROFILES[r.pid]&&r.pid!=='dad'&&(r.n||0)>0).slice().sort((a,b)=>(b.n||0)-(a.n||0)||(b.ms||0)-(a.ms||0));
+    const w=L[0]; if(!w||!WVID[w.pid]) return false;
+    let o=document.getElementById('wvOv'); if(o) o.remove();
+    o=document.createElement('div'); o.id='wvOv'; o.dir='rtl';
+    o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-family:Heebo,sans-serif;color:#fff';
+    const nm=esc(PROFILES[w.pid].name), n=w.n||0;
+    o.innerHTML='<div style="font-size:22px;font-weight:800;text-align:center">🏆 אלופת השבוע: '+nm+'!</div>'+
+      '<video id="wvV" src="vid/winner-'+w.pid+'.mp4" poster="vid/winner-'+w.pid+'.jpg" playsinline controls autoplay preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
+      '<div style="font-size:16px;color:#FFE08A;font-weight:700;text-align:center">✏️ '+n+' שאלות השבוע · '+wkRange(d.ws)+'</div>'+
+      '<div style="display:flex;gap:10px"><button type="button" id="wvAgain" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#FFD54A;color:#222">▶️ שוב</button>'+
+      '<button type="button" id="wvX" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#444;color:#fff">סגירה</button></div>';
+    document.body.appendChild(o);
+    const v=o.querySelector('#wvV');
+    const close=()=>{ try{ v.pause(); }catch(e){} o.remove(); try{ if(location.hash==='#tekes') history.replaceState(null,'',location.pathname+location.search); }catch(e){} };
+    o.querySelector('#wvX').onclick=close;
+    o.querySelector('#wvAgain').onclick=()=>{ try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} };
+    v.addEventListener('ended',()=>{ try{ window.TM_PLAYX&&window.TM_PLAYX.confetti&&window.TM_PLAYX.confetti(); }catch(e){} });
+    /* הסרטון לא נטען (אין רשת וכו') — חוזרים לטקס הקודם */
+    v.addEventListener('error',()=>{ o.remove(); window.TM_WVOFF=1; openCeremony(d,false); window.TM_WVOFF=0; });
+    try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    return true;
+  }
   function openCeremony(d,record){
+    if(!record&&!window.TM_WVOFF){ try{ if(winVid(d)) return; }catch(e){ console.warn('wvid',e); } }
     /* 6.11.2026: טקס בתלת־ממד, אבא מכריז (t3d.js). "🎥 להכין סרטון" ממשיך עם הטקס הקודם */
     if(!record&&window.TM3D&&!window.TM3D_OFF){ try{ if(window.TM3D.open(d,{rows:rowsOf(d),prizeOf:prizeOf,wkRange:wkRange,enRange:enRange})) return; }catch(e){ console.warn('t3d',e); } }
     CURD=d;
@@ -13233,7 +13260,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612160000';
+  const TM_BUILD='202612160040';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
