@@ -25,6 +25,13 @@
   const dk=t=>{ const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 
   const START=new Date(2026,11,13).getTime();   /* השבוע הראשון עם שוברים */
+  /* 👭 16.12.2026 (אושר 15.12 לילה, "בלי דירוג בכלל"): מ-16.12 14:00 אין מקומות.
+     כל מי שעברה את היעד = שובר אישי. פרס משפחתי אחד בשבוע — בתורות (turn) בין מי שעברו את היעד. */
+  const SIS_FROM=Date.parse('2026-12-16T14:00:00+02:00');
+  const sisOn=()=>Date.now()>=SIS_FROM;
+  /* התור של השבוע: לפי מספר השבוע, ואם בעלת התור לא עברה את היעד — הבאה בתור שעברה */
+  function turnOf(ws,passed){ if(!passed.length) return null; const k=Math.round((ws-START)/(7*864e5));
+    for(let i=0;i<KIDS.length;i++){ const p=KIDS[((k+i)%KIDS.length+KIDS.length)%KIDS.length]; if(passed.indexOf(p)>=0) return p; } return null; }
   const MIN_Q=10;                                /* כמו בתחרות: מקום רק למי שענתה על 10 שאלות לפחות */
   const DEF={
     fam:[{e:'🍦',n:'גלידה משפחתית'},{e:'🍕',n:'בוחרת ארוחת שישי'},{e:'🎳',n:'בוחרת פעילות למוצ״ש'},{e:'🎬',n:'ערב סרט בבית'}],
@@ -80,6 +87,12 @@
     if(!mkT) mkT=Date.now(); if(Date.now()-mkT<wait) return;
     ls('tm_pz_mk_'+wk,'1');
     const G=goalsOf(ws)||calcGoals(ws), R=st(ws), S=slots(ws);
+    if(sisOn()){
+      const nOf=pid=>{ const r=R.find(x=>x.pid===pid); return r?(r.n||0):0; };
+      const passed=KIDS.filter(pid=>nOf(pid)>0&&nOf(pid)>=(G[pid]||1e9)), t=turnOf(ws,passed);
+      passed.forEach(pid=>setDoc({kind:'pz',id:pid+'_'+wk,pid,ws,wk,place:0,pass:true,turn:pid===t,goal:G[pid]||0,n:nOf(pid),grp:pid===t?'fam':'per',slots:S,st:'wait',ch:null,at:Date.now()}));
+      return;
+    }
     let place=0;
     R.forEach(r=>{ if(!r.pid||(r.n||0)<MIN_Q) return; place++;
       const pass=(r.n||0)>=(G[r.pid]||1e9);
@@ -92,7 +105,7 @@
       if(n>0&&n>=(G[pid]||1e9)) setDoc({kind:'pz',id,pid,ws,wk,place:0,pass:true,goal:G[pid],n,grp:'per',slots:S,st:'wait',ch:null,at:Date.now()}); });
   }
   const mine=pid=>Object.values(PZ.docs).filter(d=>d.pid===pid&&d.ws>=START&&Date.now()-d.ws<35*864e5).sort((a,b)=>b.ws-a.ws);
-  const why=d=>d.place===1?'🏆 מקום ראשון!':d.place===2?'🥈 מקום שני!':d.place===3?'🥉 מקום שלישי!':'🎯 עברת את היעד שלך!';
+  const why=d=>d.turn?'👨‍👩‍👧‍👧 עברת את היעד, והשבוע התור שלך!':d.place===1?'🏆 מקום ראשון!':d.place===2?'🥈 מקום שני!':d.place===3?'🥉 מקום שלישי!':'🎯 עברת את היעד שלך!';
   /* 4 תמונות: בפרס האישי מתחלפות בין הבנות ובין השבועות */
   function four(d){ const L=menu(d.grp); if(L.length<=4) return L;
     let h=0; (d.pid+d.wk).split('').forEach(c=>h=(h*31+c.charCodeAt(0))>>>0); const s=h%L.length; return [0,1,2,3].map(i=>L[(s+i)%L.length]); }
@@ -164,8 +177,8 @@
       '<div class="rp-sec">🎯 היעד של השבוע</div>'+KIDS.map(pid=>{ const r=R.find(x=>x.pid===pid), n=r?(r.n||0):0, g=G[pid];
         return '<p class="rp-note">'+E(NM[pid])+': '+n+(g?' מתוך '+g+(n>=g?' ✅':''):'')+'</p>'; }).join('')+
       (open.length?'<div class="rp-sec">שוברים פתוחים</div>'+open.map(d=>'<p class="rp-note">'+E(NM[d.pid])+' · '+why(d)+' · '+(d.st==='wait'?'עוד לא בחרה':E(d.ch.e+' '+d.ch.n))+'</p>').join(''):'')+
-      '<div class="rp-sec">👨‍👩‍👧‍👧 פרס משפחתי (מקום 1)</div><div id="pzF">'+rows('fam')+'</div><div class="ov-row"><button type="button" data-add="pzF">➕ פרס</button></div>'+
-      '<div class="rp-sec">🎟️ פרס אישי (מקומות 2–3 ומי שעברה את היעד)</div><div id="pzP">'+rows('per')+'</div><div class="ov-row"><button type="button" data-add="pzP">➕ פרס</button></div>'+
+      '<div class="rp-sec">👨‍👩‍👧‍👧 פרס משפחתי ('+(sisOn()?'בתורות, למי שעברה את היעד':'מקום 1')+')</div><div id="pzF">'+rows('fam')+'</div><div class="ov-row"><button type="button" data-add="pzF">➕ פרס</button></div>'+
+      '<div class="rp-sec">🎟️ פרס אישי ('+(sisOn()?'כל מי שעברה את היעד':'מקומות 2–3 ומי שעברה את היעד')+')</div><div id="pzP">'+rows('per')+'</div><div class="ov-row"><button type="button" data-add="pzP">➕ פרס</button></div>'+
       '<p class="rp-note">בחלון הבחירה מופיעות 4 תמונות. כשיש יותר מ-4 פרסים אישיים — הם מתחלפים.</p>'+
       '<div class="ov-row"><button type="button" class="pri" id="pzSv">💾 שמירה</button><button type="button" id="pzClose">סגירה</button></div>';
     const wire=r=>{ const d=r.querySelector('[data-del]'); if(d) d.onclick=()=>r.remove(); };
@@ -220,5 +233,5 @@
     new MutationObserver(()=>{ if(!wT) wT=setTimeout(()=>{ wT=0; try{ goalCard(); vchCard(); }catch(e){} },160); }).observe(hb,{childList:true,subtree:true}); })();
   setInterval(()=>{ try{ makeWeek(); }catch(e){} try{ refresh(); }catch(e){} try{ popCheck(); }catch(e){} },20000);
   setTimeout(()=>{ try{ gateBar(); }catch(e){} },2500);
-  window.TM_PZ={openPar,openPick,goals:goalsOf,docs:()=>PZ.docs,makeWeek};
+  window.TM_PZ={openPar,openPick,goals:goalsOf,docs:()=>PZ.docs,makeWeek,sisOn,turnOf,wsOf,START};
 })();

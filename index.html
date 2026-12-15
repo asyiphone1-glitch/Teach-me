@@ -7879,7 +7879,7 @@ showHub=(function(prev){ return function(){
 .pd-svg .medal{fill:none;}
 .pd-svg .r1 .medal{fill:#E8B730;} .pd-svg .r2 .medal{fill:#B9C2CC;} .pd-svg .r3 .medal{fill:#C98A4B;}
 .pd-svg .r4 .pupil{transform:translateX(1.6px);}
-.pd-svg.pd-row .blk,.pd-svg.pd-row .num{opacity:0;transition:opacity .4s;} .pd-svg .blk,.pd-svg .num{transition:opacity .4s;}
+.pd-svg.pd-row .blk,.pd-svg.pd-row .num{opacity:0;transition:opacity .4s;} .pd-sis .pd-tog,.pd-sis .crown,.pd-sis .medal{display:none!important;} .pd-svg .blk,.pd-svg .num{transition:opacity .4s;}
 .pd-svg .blk{fill:#F3E9D6;} .pd-svg .b1{fill:#F7E2A0;} .pd-svg .b2{fill:#E2E7ED;} .pd-svg .b3{fill:#F1D3B5;}
 .pd-svg .num{font-family:'Heebo',sans-serif;font-weight:800;fill:#3A2E22;}
 .pd-svg .nm{font-family:'Heebo',sans-serif;font-weight:800;font-size:15px;}
@@ -8029,21 +8029,28 @@ window.TM_LOOK={
   }
   function draw(){
     const card=document.getElementById('pdCard'); if(!card) return;
+    /* 👭 מסך האחיות (אושר 15.12 לילה, "בלי דירוג בכלל"): מ-16.12 14:00 — בלי מקומות, בלי כתר ובלי מדליות.
+       כולן בשורה קבועה, וכל אחת מול היעד האישי שלה השבוע. 👏 פרגון — ב-tm-1512.js */
+    const SIS=!!(window.TM_PZ&&TM_PZ.sisOn&&TM_PZ.sisOn()&&window.TM_WK);
+    if(card.classList.contains('pd-sis')!==SIS) card.classList.toggle('pd-sis',SIS);
+    if(SIS) MODE='week';
+    { const tt=card.querySelector('.pd-title'), want=SIS?'👭 האחיות השבוע':'🏆 מי מתרגל הכי הרבה?'; if(tt&&tt.textContent!==want) tt.textContent=want; }
     card.querySelectorAll('.pd-tog button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
     const ON=(MODE==='week'&&window.TM_WK)?ORDER.filter(p=>p!=='dad'):ORDER;
     card.querySelectorAll('.kid,.lab').forEach(el=>{ el.style.display=ON.includes(el.dataset.k)?'':'none'; });
     const S={}; ON.forEach(pid=>S[pid]=score(pid));
-    const rank=ON.slice().sort((a,b)=>(S[b].n-S[a].n)||(S[b].ms-S[a].ms)||(ORDER.indexOf(a)-ORDER.indexOf(b)));
+    const rank=SIS?ON.slice():ON.slice().sort((a,b)=>(S[b].n-S[a].n)||(S[b].ms-S[a].ms)||(ORDER.indexOf(a)-ORDER.indexOf(b)));
+    let G={}; if(SIS){ try{ G=TM_PZ.goals(TM_WK.ws(Date.now()))||{}; }catch(e){} }
     /* 14.11.2026 (אושר): כשאף אחד לא תרגל — הבמות נעלמות וכולם עומדים בשורה, בלי כתר ובלי מדליות.
        תיקו במקום הראשון (אותו מספר שאלות) — כולן במקום 1: שורה אחת, והמובילות עם כתר ומדליית זהב. */
     const nobody=rank.every(pid=>!S[pid].n);
     const topN=S[rank[0]].n, tied=topN?rank.filter(pid=>S[pid].n===topN):[];
-    const row=nobody||tied.length>1;
+    const row=SIS||nobody||tied.length>1;
     card.querySelector('.pd-svg').classList.toggle('pd-row',row);
     const rowX=i=>ON.length<2?200:Math.round(360-i*320/(ON.length-1));   /* מימין לשמאל */
     rank.forEach((pid,i)=>{
       let r,x,y,sc=AGEK[pid]||1;
-      if(row){ r=tied.includes(pid)?1:0; x=rowX(i); y=GROUND; }
+      if(row){ r=(!SIS&&tied.includes(pid))?1:0; x=rowX(i); y=GROUND; }
       else { r=i+1; x=SPOT[r].x; y=GROUND-SPOT[r].h; }
       const lx=x;
       const g=card.querySelector('.kid[data-k="'+pid+'"]');
@@ -8052,13 +8059,16 @@ window.TM_LOOK={
       const L=card.querySelector('.lab[data-k="'+pid+'"]');
       L.style.transform='translate('+lx+'px,'+(GROUND+20)+'px)';
       L.querySelector('.t1').textContent='✏️ '+(S[pid].n===1?'שאלה אחת':S[pid].n+' שאלות');
-      L.querySelector('.t2').textContent='⏱ '+minTxt(S[pid].ms);
+      L.querySelector('.t2').textContent=SIS&&G[pid]?'🎯 '+Math.min(S[pid].n,G[pid])+'/'+G[pid]+(S[pid].n>=G[pid]?' ✅':''):'⏱ '+minTxt(S[pid].ms);
     });
     /* דמות 5 מאחורי הבמות (מסתתרת ומציצה), כל השאר לפני — מזיזים רק כשצריך, כדי שהתנועה לא תקפוץ */
     try{ const sv=card.querySelector('.pd-svg'), b0=sv.querySelector('.blk'), nums=sv.querySelectorAll('.num'), bN=nums[nums.length-1];
       sv.querySelectorAll('.kid').forEach(g=>{ const back=g.classList.contains('r5'), before=!!(g.compareDocumentPosition(b0)&Node.DOCUMENT_POSITION_FOLLOWING);
         if(back&&!before) sv.insertBefore(g,b0); else if(!back&&before) bN.after(g); }); }catch(e){}
     const none=nobody, tie=tied.length>1;
+    if(SIS){ const ok=ON.filter(p=>G[p]&&S[p].n>=G[p]);
+      document.getElementById('pdMsg').textContent=ok.length===ON.length&&ok.length?'כולן עברו את היעד! 🎉':ok.length===1?PROFILES[ok[0]].name+' כבר עברה את היעד 🎯':ok.length?ok.map(p=>PROFILES[p].name).join(' ו')+' כבר עברו את היעד 🎯':'כל אחת מול היעד שלה 🎯';
+      liveTxt(); try{ window.dispatchEvent(new Event('tm-sis')); }catch(e){} return; }
     document.getElementById('pdMsg').textContent=none?(MODE==='today'?'עוד אף אחד לא תרגל היום. מי יהיה ראשון? 🏁':'השבוע עוד אף אחד לא תרגל. מי מתחיל? 🏁')
       :tie?'תיקו במקום הראשון! 🤝':'כל הכבוד '+PROFILES[rank[0]].name+'! 🌟';
     liveTxt();
@@ -8425,7 +8435,9 @@ window.TM_LOOK={
   function openCeremony(d,record){
     if(!record&&!window.TM_WVOFF){ try{ if(winVid(d)) return; }catch(e){ console.warn('wvid',e); } }
     /* 6.11.2026: טקס בתלת־ממד, אבא מכריז (t3d.js). "🎥 להכין סרטון" ממשיך עם הטקס הקודם */
-    if(!record&&window.TM3D&&!window.TM3D_OFF){ try{ if(window.TM3D.open(d,{rows:rowsOf(d),prizeOf:prizeOf,wkRange:wkRange,enRange:enRange})) return; }catch(e){ console.warn('t3d',e); } }
+    if(!record&&window.TM3D&&!window.TM3D_OFF){ try{ /* 👭 16.12 (אושר): בלי דירוג — הטקס חוגג את מי שעברה את היעד האישי שלה */
+      let goals=null; try{ if(window.TM_PZ&&TM_PZ.sisOn()&&d.ws>=TM_PZ.START) goals=TM_PZ.goals(d.ws)||null; }catch(e){}
+      if(window.TM3D.open(d,{rows:rowsOf(d),prizeOf:prizeOf,wkRange:wkRange,enRange:enRange,goals})) return; }catch(e){ console.warn('t3d',e); } }
     CURD=d;
     D={ws:d.ws,rows:rowsOf(d)}; while(D.rows.length<4) D.rows.push({pid:'',ms:0,n:0,name:'',emoji:'',col:'#888'});
     tk.classList.add('show'); stopAll(); frame(0,true);
@@ -8445,7 +8457,7 @@ window.TM_LOOK={
   bar.addEventListener('touchend',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled) return; e.preventDefault(); b.click(); },{passive:false});
   window.tmCeremony=openCeremony; window.tmCeremonyFrame=t=>frame(t,false);
   /* 6.11.2026: טוענים את טקס התלת־ממד */
-  try{ if(!window.TM3D){ const s3=document.createElement('script'); s3.src='t3d.js?v=1'; document.head.appendChild(s3); } }catch(e){}
+  try{ if(!window.TM3D){ const s3=document.createElement('script'); s3.src='t3d.js?v=2'; document.head.appendChild(s3); } }catch(e){}
   function closeCeremony(){ stopAll(); tk.classList.remove('show'); if(startEl){ startEl.remove(); startEl=null; } try{ if(location.hash==='#tekes') history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
   function stopAll(){ PLAY=false; cancelAnimationFrame(raf); speakT.forEach(clearTimeout); speakT=[]; sqReset(); if(REC&&REC.state==='recording'){ REC._abort=true; try{ REC.stop(); }catch(e){} } musicStop(); try{ if(SILENT_EL) SILENT_EL.pause(); }catch(e){} try{ if(AC){ AC.close(); } }catch(e){} AC=null; const r=tk.querySelector('.tk-rec'); if(r) r.remove(); }
 
@@ -9301,6 +9313,9 @@ window.TM_LOOK={
 .tm-cm-ans small{display:block;color:var(--muted,#6b5c48);font-size:.85rem;margin-bottom:4px;}
 .tm-cm-ans b{font-size:1.15rem;}
 .tm-cm-yn{margin-top:6px;}
+.tm-ps-done{margin:0 0 10px;padding:0 22px 0 0;line-height:1.6;font-weight:700;}
+.tm-ps-done:empty{display:none;}
+.tm-ps-done li{background:var(--good-soft);border-radius:10px;padding:4px 8px;margin:0 0 4px;}
 .tm-cm-yn .tx-next{margin:0;}
 .tm-cm-yn .tx-next.ok{outline:3px solid var(--good);}
 .tm-cm-yn .tx-next.no{outline:3px solid var(--bad);}
@@ -9524,6 +9539,7 @@ window.TM_LOOK={
     const it=cfg.items[R.i], c=altC(it);
     /* 🔍 תפסי את הטעות (אושר 15.12.2026 לילה) */
     if(it.cm){ cmQ(it,c,cfg,R); return; }
+    if(it.ps){ psQ(it,c,cfg,R); return; }
     /* 📖 דוגמה פתורה ואז את (ישיבת צוות 10.11.2026, מיכל): קודם רואים תרגיל פתור, ואז פותרות תרגיל דומה */
     if(it.we&&!it._weDone){
       const w=it.we;
@@ -9579,8 +9595,12 @@ window.TM_LOOK={
       const ms=Math.min(Date.now()-t0,90000); R.ms+=ms; R.res.push({ok:false,ms});
       try{ ok?playCorrectSound():playWrongSound(); }catch(e){}
       const fb=$('txFb');
+      /* 🎙️ נפתור יחד בדקה (אושר 15.12 לילה): אחרי טעות שנייה — המורה הקולי, דקה, על השאלה הזאת בלבד */
+      let tg=false; try{ tg=!ok&&Date.now()>=CM_FROM&&window.TM_TUTOR&&TM_TUTOR.can&&PROFILE&&CUR_EXAM&&TM_TUTOR.can(PROFILE.id,CUR_EXAM); }catch(e){ tg=false; }
       fb.innerHTML='<div class="tx-fb">'+(ok?TM_ALMOST.fixed()+' היא תחזור עוד מעט, לוודא שזכרת 🔁':'התשובה הנכונה: <b>'+fx(c.c)+'</b>. לא נורא, היא תחזור מחר 🔁')+'</div>'+moreHtml(c)+
+        (tg?'<button type="button" class="tx-next sec" id="txTog">🎙️ נפתור יחד בדקה</button>':'')+
         '<button type="button" class="tx-next" id="txNext">'+(R.i+1<cfg.items.length?'הבאה ←':'לסיום 🏁')+'</button>';
+      if(tg) $('txTog').onclick=()=>{ try{ TM_TUTOR.open(PROFILE.id,CUR_EXAM,{q:c.q,right:c.c,wrong:ch}); }catch(e){} };
       $('txNext').onclick=()=>{ R.i++; q(); };
       $('txNext').scrollIntoView({block:'nearest',behavior:'smooth'});
     };
@@ -9637,6 +9657,71 @@ window.TM_LOOK={
       });
       $('txFb').scrollIntoView({block:'nearest',behavior:'smooth'});
     };
+  }
+  /* 🧩 פאזל סידור שלבים (אושר 15.12.2026 לילה): תבנית אחת בתוך הסבב — לוחצים על השלבים לפי הסדר.
+     נכון רק אם כל הסדר בלי טעות. המקור: שורות ממוספרות בהסבר של נושא (1. … 2. … 3. …) או צעדי דוגמה פתורה. */
+  function psQ(it,c,cfg,R){
+    const P=it.ps, order=P.steps.slice(), left=shuf(order.map((t,i)=>({t,i})));
+    let nx=0, errs=0;
+    box.innerHTML=bar(cfg.title)+
+      '<div class="tx-pg"><i style="width:'+Math.round(R.i/cfg.items.length*100)+'%"></i></div><div class="tx-cnt">שאלה '+(R.i+1)+' מתוך '+cfg.items.length+'</div>'+
+      '<div class="tx-card tm-ps"><span class="tx-tag">🧩 מה בא קודם?</span><p class="tx-big">'+fx(P.title)+'</p>'+
+      '<ol class="tm-ps-done" id="psDone"></ol><p class="tx-note">לחצי לפי הסדר</p>'+
+      '<div class="tx-opts" id="psLeft">'+left.map(x=>'<button type="button" class="tx-opt" data-i="'+x.i+'">'+fx(x.t)+'</button>').join('')+'</div><div id="txFb"></div></div>';
+    wireBar(cfg.back);
+    try{ tStart(); }catch(e){}
+    const t0=Date.now();
+    const fin=()=>{
+      const ok=errs===0, ms=Math.min(Date.now()-t0,90000); R.ms+=ms; if(ok) R.ok++; R.res.push({ok,ms});
+      try{ ok?playCorrectSound():playWrongSound(); }catch(e){}
+      const ce=CUR_EXAM; CUR_EXAM=null;
+      try{ tRec(cfg.game,{q:P.title,tp:c.tp},ok,ok?'בסדר הנכון':'טעויות: '+errs,'בסדר הנכון',Object.assign({rid:c.key,ps:1},c.ex?{ex:c.ex}:{})); }catch(e){}
+      CUR_EXAM=ce;
+      $('txFb').innerHTML='<div class="tx-fb">'+(ok?'בדיוק לפי הסדר! 🧩🌟':'סידרת! בפעם הבאה — בלי טעויות 💪 ('+errs+' טעויות בדרך)')+'</div>'+
+        '<button type="button" class="tx-next" id="txNext">'+(R.i+1<cfg.items.length?'הבאה ←':'לסיום 🏁')+'</button>';
+      $('txNext').onclick=()=>{ R.i++; q(); };
+      $('txNext').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    box.querySelectorAll('#psLeft .tx-opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(i!==nx){ errs++; try{ playWrongSound(); }catch(e){} b.classList.add('no'); setTimeout(()=>b.classList.remove('no'),500); return; }
+      nx++; b.remove();
+      const li=document.createElement('li'); li.innerHTML=fx(order[i]); $('psDone').appendChild(li);
+      if(nx>=order.length) fin();
+    });
+  }
+  /* מוצאים רצפים בחומר: שורות "1. … 2. … 3. …" (3–6 שלבים) או צעדי דוגמה פתורה */
+  function psFind(pid,exId){
+    const out=[], ORD=/סדר|שלב|רצף|תהליך|מבנה|שיטת|ראשון|קודם/;
+    const short=x=>{ x=String(x).replace(/^[\s•·\-–]+/,'').trim(); if(x.length>34&&x.indexOf(' — ')>2) x=x.split(' — ')[0]; if(x.length>60) x=x.slice(0,58).replace(/\s+\S*$/,'')+'…'; return x; };
+    const add=(title,steps,tp,key)=>{ steps=steps.map(short).filter(Boolean); if(steps.length>=3&&steps.length<=8&&new Set(steps).size===steps.length) out.push({title,steps,tp,key}); };
+    try{ (window.TM_UP&&TM_UP.ready?TM_UP.ready(pid,exId):[]).forEach(r=>((r.mat&&r.mat.topics)||[]).forEach((t,ti)=>{
+      const K='ps:'+r.id+':'+ti+':';
+      /* חומר חדש מהצ׳אט יכול לכתוב t.seq=[שלב1, שלב2, …] */
+      if(Array.isArray(t.seq)) add('סדרי: '+t.t,t.seq,t.t,K+'s');
+      (Array.isArray(t.we)?t.we:[]).forEach((w,wi)=>add('סדרי את שלבי הפתרון: '+w.q,(w&&w.s)||[],t.t,K+'w'+wi));
+      /* רשימה ממוספרת — רק כשהנושא באמת על סדר (שלבים, לפי הסדר, מבנה…) */
+      const txt=String(t.ex||'').replace(/([0-9])\uFE0F?\u20E3/g,'$1. ');
+      const lines=[]; txt.split(/\n+/).forEach(l=>l.split(/\s+(?=\d{1,2}\.\s)/).forEach(x=>lines.push(x)));
+      let run=[], head=t.t;
+      const flush=()=>{ if(run.length&&ORD.test(head)) add('סדרי: '+t.t,run,t.t,K+'n'+out.length); run=[]; };
+      lines.forEach(l=>{ const m=l.match(/^\s*(\d{1,2})\.\s*(.+)$/);
+        if(m&&+m[1]===run.length+1) run.push(m[2]);
+        else { flush(); if(m&&+m[1]===1) run=[m[2]]; else if(l.trim()) head=t.t+' '+l; } });
+      flush();
+      /* שרשרת חצים בשורה אחת: א ← ב ← ג (או →) — 3 חלקים ויותר, כל חלק קצר */
+      String(t.ex||'').split(/\n+/).forEach((l,li)=>{ const body=l.replace(/^[^:]{0,30}:\s*/,''); const P=body.split(/\s*[←→]\s*/).map(x=>x.trim());
+        if(P.length>=3&&P.every(x=>x&&x.length<=40)) add('מה בא אחרי מה? '+t.t,P,t.t,K+'a'+li); });
+    })); }catch(e){}
+    return out;
+  }
+  function markPs(items,pid,exId){
+    if(Date.now()<CM_FROM||!items||items.length<10) return items;
+    const L=psFind(pid,exId); if(!L.length) return items;
+    const k=items.findIndex((x,i)=>i>=3&&!x.rv&&!x.cm&&!x.we); if(k<0) return items;
+    const P=L[Math.floor(Math.random()*L.length)];
+    items[k]={c:{key:P.key,q:P.title,c:'',tp:items[k].c&&items[k].c.tp,ex:exId},ps:P,opts:null};
+    return items;
   }
   /* בוחרים 2 שאלות בסבב (לא הראשונות, לא חזרות, לא אחרי דוגמה פתורה, עם לפחות 3 אפשרויות) */
   const CM_FROM=Date.parse('2026-12-16T14:00:00+02:00');
@@ -10040,7 +10125,7 @@ window.TM_LOOK={
     return p;
   };
 
-  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles,markCm};
+  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles,markCm,markPs};
 })();
 </script>
 <style>
@@ -12986,6 +13071,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
     items.forEach(it=>{ if(it._we&&it._we.length&&!usedWe[it._tk]){ usedWe[it._tk]=1; it.we=it._we[Math.floor(Math.random()*it._we.length)]; } });
     /* 🔍 תפסי את הטעות: 2 שאלות בסבב מלא (לא בתרגול נושא אחד) */
     if(!one) try{ items=SM().markCm(items); }catch(e){}
+    if(!one) try{ items=SM().markPs(items,pid,exId); }catch(e){}
     const title=one?'✏️ '+one.t.t:'✏️ '+(sn||'תרגול');
     SM().run({title,items,game:'up_q',back,onEnd:res=>{
       const box=shell(title,back);
@@ -13260,7 +13346,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612160045';
+  const TM_BUILD='202612160230';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -17960,6 +18046,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-sync.js"></script>
 <script src="tm-girls.js"></script>
 <script src="tm-prize.js"></script>
+<script src="tm-1512.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){

@@ -133,7 +133,7 @@ try{
         let i=-1; S.forEach((t,k)=>{ if(now>=t) i=k; });
         const k=d.id+'#'+i;
         if(i>=0&&!psent[k]&&now-S[i]<6*36e5){ psent[k]=1; n++;
-          await send(all.filter(s=>s.who===d.pid),{title:'🎁 '+NM[d.pid]+', מגיע לך פרס!',body:d.grp==='fam'?'מקום ראשון! בחרי פרס לכל המשפחה 🏆':'בחרי את הפרס שלך 🎟️',tag:'tm-pz-'+d.id}); }
+          await send(all.filter(s=>s.who===d.pid),{title:'🎁 '+NM[d.pid]+', מגיע לך פרס!',body:d.grp==='fam'?(d.turn?'השבוע התור שלך! בחרי פרס לכל המשפחה 👨‍👩‍👧‍👧':'מקום ראשון! בחרי פרס לכל המשפחה 🏆'):'עברת את היעד! בחרי את הפרס שלך 🎟️',tag:'tm-pz-'+d.id}); }
         const last=S[S.length-1];
         if(last&&now>=last+2*36e5&&!psent[d.id+'#late']){ psent[d.id+'#late']=1; n++;
           await send(par,{title:'🎁 '+NM[d.pid]+' עוד לא בחרה פרס',body:'השובר מחכה לה ב"אוצרות"',tag:'tm-pzl-'+d.id}); }

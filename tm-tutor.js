@@ -280,7 +280,7 @@
     var my=S; if(!my||my.closed) return;
     my.busy=true; my.mode='think'; my.cut=false; state('','המורה חושבת… 💭'); cap('');
     var parts=[part];
-    if(my.wrapNow&&!my.wrapSent){ my.wrapSent=true; parts.push({text:'(הודעה מהאפליקציה: נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)'}); }
+    if(my.wrapNow&&!my.wrapSent){ my.wrapSent=true; parts.push({text:my.focus?'(הודעה מהאפליקציה: הזמן כמעט נגמר. אם עוד לא הבינה — הסבירי במשפט אחד למה התשובה נכונה. ואז "עכשיו אפשר להמשיך".)':'(הודעה מהאפליקציה: נשארה דקה אחת. תסכמי במשפט אחד מה למדנו היום ותגידי להתראות.)'}); }
     var heard='', said=[], raw='', items=[], streamDone=false, wake=null, C=isC(), kid=!!part.inlineData, fillT=0;
     /* 14.12: מדידה לכל תור (רק ההורים רואים): כמה זמן לקחו האוזניים, המוח והמשפט הראשון, ומי ענה */
     var T0=Date.now(), dS=0, dF=0, via=C?'Claude':'Gemini', why='';
@@ -429,7 +429,18 @@
     });
   }
 
-  async function open(p,ex){
+  /* 🎙️ נפתור יחד בדקה (אושר 15.12.2026 לילה): F={q,right,wrong} — שיחה של דקה על שאלה אחת שבה טעתה פעמיים.
+     התשובה כבר על המסך — המורה לא מקריאה הסבר, אלא שואלת שאלות קטנות עד שהילדה מבינה לבד למה. בסוף — "אפשר להמשיך". */
+  var FOCUS_MS=75000;
+  function focusTxt(F){
+    return '\n\n=== עכשיו: עזרה של דקה אחת בשאלה אחת ===\n'+
+      'היא טעתה פעמיים בשאלה הזאת ולחצה "נפתור יחד". השאלה: "'+F.q+'". היא ענתה: "'+(F.wrong||'')+'". התשובה הנכונה: "'+F.right+'".\n'+
+      'התשובה הנכונה כבר כתובה לה על המסך. המטרה: שתבין למה היא נכונה ולמה מה שבחרה לא. אל תקריאי הסבר. תשאלי שאלות קטנות שמובילות אותה להבין בעצמה (מה שואלים? מה ההבדל בין מה שבחרה לבין הנכונה?). כל תור — רמז אחד קטן ושאלה אחת. '+
+      'כשהיא מסבירה נכון — מחמאה קצרה ואז "עכשיו אפשר להמשיך". אם אחרי שלושה רמזים עדיין תקועה — הסבירי במשפט או שניים ובקשי שתגיד את זה במילים שלה. '+
+      'לא לעבור לנושאים אחרים. כל השיחה דקה אחת בערך.';
+  }
+  function can(p,ex){ return !!(p&&ex&&allowed(p)&&material(p,ex)); }
+  async function open(p,ex,F){
     if(S) return;
     var m=material(p,ex); if(!m) return;
     var w=screen(); w.classList.add('show'); document.body.style.overflow='hidden';
@@ -438,7 +449,7 @@
     var e0=$('ttEnd'); if(e0){ e0.textContent='סיימתי ✋'; e0.onclick=function(){ stop('end'); }; }
     try{ speechSynthesis.cancel(); var wu=new SpeechSynthesisUtterance(' '); wu.volume=0; speechSynthesis.speak(wu); }catch(e){}
     var c=cfg();
-    S={p:p,ex:ex,m:m,t0:0,lines:[],hist:[],mode:'',busy:false,closed:false,claude:isC()};
+    S={p:p,ex:ex,m:m,t0:0,lines:[],hist:[],mode:'',busy:false,closed:false,claude:isC(),focus:F||null};
     var my=S;
     /* חייב לקרות מיד בתוך הנגיעה (אייפון) */
     try{ S.ctx=new (window.AudioContext||window.webkitAudioContext)(); if(S.ctx.state==='suspended') await S.ctx.resume(); }catch(e){ return fail('בטלפון הזה אי אפשר לדבר עם המורה 😕'); }
@@ -447,7 +458,7 @@
     if(my!==S) return;
     var used=await usedToday(p), left=(Math.max(1,+c.mins||20))*60000-used;
     if(left<60000) return fail('היום כבר דיברנו הרבה 😊 נמשיך מחר!');
-    S.limit=Math.min(MAX_SESSION,left);
+    S.limit=Math.min(F?FOCUS_MS:MAX_SESSION,left);
     var CL=isC();
     if(CL){ S.fill=FILL.map(function(t){ return {t:t,p:tts(t)}; }); }
     try{
@@ -455,6 +466,7 @@
       if(past0.length) mem0.push('סיכומי השיעורים הקודמים איתך:\n'+past0.join('\n'));
       S.mem=mem0.join('\n'); S.sysC=sysPrompt(p,m,S.mem,true);
     }catch(e){ S.mem=''; S.sysC=sysPrompt(p,m,'',true); }
+    if(F) S.sysC+=focusTxt(F);
     if(my!==S||S.closed) return;
     try{
       var A=await import('./lib/fb13/firebase-app.js'), AI=await import('./lib/fb13/firebase-ai.js');
@@ -462,7 +474,7 @@
       /* Google דורשת App Check ל-Gemini. Fraud Defense (reCAPTCHA Enterprise), רק לאפליקציית המורה — לא נוגע ב-Firestore של הבנות */
       if(AI_AC_KEY&&!window.__tmAiAC){ try{ var AC=await import('./lib/fb13/firebase-app-check.js'); window.__tmAcI=AC.initializeAppCheck(app,{provider:new AC.ReCaptchaEnterpriseProvider(AI_AC_KEY),isTokenAutoRefreshEnabled:true}); window.__tmAiAC=1; }catch(e){ try{ console.warn('tutor appcheck',e); }catch(_){} } }
       S.AI=AI; S.ai=AI.getAI(app,{backend:new AI.GoogleAIBackend()});
-      S.sys=sysPrompt(p,m,S.mem);
+      S.sys=sysPrompt(p,m,S.mem)+(F?focusTxt(F):'');
     }catch(e){ try{ console.warn('tutor',e); }catch(_){} if(!CL){ fail('המורה לא זמינה כרגע. נסי שוב עוד מעט 🙏'); whyParent(e); return; } S.ai=null; }
     if(my!==S||S.closed) return;
     try{
@@ -474,7 +486,7 @@
       S.srcNode.connect(S.node);
     }catch(e){ return fail('בטלפון הזה אי אפשר לדבר עם המורה 😕'); }
     try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').then(function(l){ if(S) S.lock=l; },function(){}); }catch(e){}
-    turn({text:'(הודעה מהאפליקציה: הילדה נכנסה עכשיו. תפתחי את השיחה.)'});
+    turn({text:F?'(הודעה מהאפליקציה: היא לחצה "נפתור יחד" על השאלה הזאת. תפתחי במשפט חם אחד ושאלה מכוונת ראשונה.)':'(הודעה מהאפליקציה: הילדה נכנסה עכשיו. תפתחי את השיחה.)'});
   }
   function orbTap(){
     if(!S||S.closed) return;
@@ -486,7 +498,7 @@
     if(!S||!S.t0) return;
     var el=Date.now()-S.t0, left=S.limit-el;
     $('ttTime').textContent='עוד '+Math.max(0,Math.ceil(left/60000))+' דק׳';
-    if(left<60000) S.wrapNow=true;
+    if(left<(S.focus?20000:60000)) S.wrapNow=true;
     if(left<=0){ S.timeUp=true; if(!S.busy) stop('time'); }
     if(left<-45000) stop('time');
   }
@@ -549,7 +561,7 @@
     var s=S; if(!s) { close(); return; }
     S=null; cleanup(s); save(s);
     if(why==='end'){ close(); return; }
-    state('', why==='time'?'הזמן נגמר להיום. כל הכבוד! 🌟':'השיחה נקטעה. אפשר להתחיל שוב 🙏');
+    state('', why==='time'?(s.focus?'נגמרה הדקה. ממשיכים! 💪':'הזמן נגמר להיום. כל הכבוד! 🌟'):'השיחה נקטעה. אפשר להתחיל שוב 🙏');
     var e=$('ttEnd'); if(e){ e.textContent='חזרה'; e.onclick=function(){ close(); }; }
   }
   function close(){
@@ -638,5 +650,5 @@
   }
   if(!hookDash()){ var hk=0, hi=setInterval(function(){ if(hookDash()||++hk>30) clearInterval(hi); },500); }
 
-  window.TM_TUTOR={open:open,cfg:cfg,reload:load};
+  window.TM_TUTOR={open:open,cfg:cfg,reload:load,can:can};
 })();

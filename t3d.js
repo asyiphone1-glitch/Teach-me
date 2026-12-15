@@ -506,7 +506,8 @@
       music('tense',.3);
       camAt(0,3.6,8.4,0,3.4,4.6,3);
       beam(3,true,0,4.4); W3.beams[3].tgt.set(0,0,4.4);
-      txt('T','Winners Show!'); txt('S',esc(CTX.enRange?CTX.enRange(D.ws):''));
+      const GO=CTX&&CTX.goals; /* 👭 16.12.2026 (אושר): בלי דירוג — חוגגים את מי שעברה את היעד */
+      txt('T',GO?'Goals Show!':'Winners Show!'); txt('S',esc(CTX.enRange?CTX.enRange(D.ws):''));
       await wait(1.4);
       FX.whoosh(2.2); FX.fanfare(false);
       tween(2.4,p=>{ const e=easeIO(p); W3.cur.forEach(g=>g.scale.x=lerp(1,.13,e)); });
@@ -515,7 +516,7 @@
       await wait(1.8);
       camOn(dad,4.3,1.6,-.4); await wait(.9);
       FX.tap(); await S('Tap, tap... is this on?');
-      await S('Welcome to the Winners Show!'); FX.clap(1.6);
+      await S(GO?'Welcome to the Goals Show!':'Welcome to the Winners Show!'); FX.clap(1.6);
       prog(.1);
 
       /* ---------- סה״כ שאלות ---------- */
@@ -526,6 +527,22 @@
       await S('Together, you answered '+tot+' questions this week! Amazing!'); FX.clap(1.4);
       txt('T',''); txt('S',''); txt('P',''); prog(.2);
 
+      /* ---------- 👭 יעדים: כל אחת בתורה, בלי מקומות ---------- */
+      if(GO){
+        const L=R.filter(r=>chOf(r)&&r.pid!=='dad'), XS=[-2.4,-.8,.8,2.4];
+        let k=0;
+        for(const r of L){
+          const ch=chOf(r), g=GO[r.pid]||0, pass=g>0&&(r.n||0)>=g, x=XS[k%4]; k++;
+          music('tense',pass?.7:.4); camWide(1.3); beam(0,true,x,1.3);
+          setPos(ch,x<0?-5.4:5.4,0,1.3); show(ch); ch.yawBase=x<0?.3:-.3;
+          await walkTo(ch,x,1.3,1.6); ok();
+          camOn(ch,3.8,1.8); tagOn(ch); txt('T',esc(r.name)); txt('S','✏️ '+esc(qSay(r.n))+(g?' · 🎯 '+g:''));
+          if(pass){ await twirl(ch,.8); ok(); await giveMedal(ch,1); ok(); confettiBurst(40,ch.g.position.clone().setY(ch.h+.4),1.8); FX.clap(2);
+            await S(r.name+'! '+qSay(r.n)+'! You reached your goal! Well done!'); await S('Thank you, Dad!',r.pid); }
+          else { FX.clap(1.2); await S(r.name+'! '+(r.n?qSay(r.n)+'! Next week, you can reach your goal!':'Next week, you can do it!')); await S('I will!',r.pid); }
+          txt('T',''); txt('S',''); beamsOff(); prog(.2+.6*k/Math.max(1,L.length));
+        }
+      } else {
       /* ---------- מקום 5 ומקום 4 ---------- */
       for(const i of [4,3]){
         const r=R[i], ch=chOf(r); if(!r||!ch) continue;
@@ -625,6 +642,7 @@
         await S(r.pid==='dad'?'Ha ha! Next week, girls, you can beat me!':'Yes! I did it! Thank you!',r.pid);
         txt('T',''); txt('S',''); txt('P',''); prog(.85);
       }
+      } /* סוף הדירוג הישן */
 
       /* ---------- ריקוד ---------- */
       beamsOff(); beam(1,true,-1.6,.2); beam(2,true,1.6,.2); beam(3,true,0,0);

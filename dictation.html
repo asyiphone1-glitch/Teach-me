@@ -1212,6 +1212,7 @@ html.vocab-only #doll-mini,html.vocab-only .doll-panel,html.vocab-only .ms-write
       <button type="button" class="mtile"  onclick="startSession('he2enTiles')"><svg viewBox="0 0 120 84" aria-hidden="true" style="direction:ltr"><g transform="rotate(0 32 57)"><rect x="20" y="44" width="24" height="26" rx="6" fill="#E7F5F2" stroke="#3FA79A" stroke-width="2.5"/><text x="32" y="63" text-anchor="middle" font-size="16" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#2E3A59">c</text></g><g transform="rotate(0 60 57)"><rect x="48" y="44" width="24" height="26" rx="6" fill="#E7F5F2" stroke="#3FA79A" stroke-width="2.5"/><text x="60" y="63" text-anchor="middle" font-size="16" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#2E3A59">a</text></g><rect x="76" y="44" width="24" height="26" rx="6" fill="none" stroke="#3FA79A" stroke-width="2.5" stroke-dasharray="4 3"/><g transform="rotate(12 90 21)"><rect x="78" y="8" width="24" height="26" rx="6" fill="#FFF6DA" stroke="#F6C445" stroke-width="2.5"/><text x="90" y="27" text-anchor="middle" font-size="16" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#2E3A59">t</text></g><path d="M86 37l2 6" stroke="#2E3A59" stroke-width="2" stroke-linecap="round"/></svg><b>בונים מילה</b></button>
       <button type="button" class="mtile"  onclick="startSession('test')"><svg viewBox="0 0 120 84" aria-hidden="true" style="direction:ltr"><rect x="10" y="8" width="100" height="70" rx="8" fill="#fff" stroke="#D9D2C1" stroke-width="2"/><path d="M44 24h7l9-8v28l-9-8h-7z" fill="#3FA79A"/><path d="M64 25q5 5 0 10M68 21q9 9 0 18" stroke="#3FA79A" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="28" y="66" font-size="17" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#3FA79A">c</text><rect x="26" y="69" width="14" height="3" rx="1.5" fill="#2E3A59"/><rect x="46" y="69" width="14" height="3" rx="1.5" fill="#2E3A59"/><rect x="66" y="69" width="14" height="3" rx="1.5" fill="#2E3A59"/><rect x="86" y="69" width="14" height="3" rx="1.5" fill="#2E3A59"/></svg><b>הכתבה כמו בכיתה</b></button>
       <button type="button" class="mtile mt-start" onclick="startHeRead()"><span class="mt-star">⭐ מתחילות כאן</span><svg viewBox="0 0 120 84" aria-hidden="true" style="direction:ltr"><path d="M84 22h7l9-8v28l-9-8h-7z" fill="#EF6F6C"/><path d="M104 23q5 5 0 10M108 19q9 9 0 18" stroke="#EF6F6C" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="62" y="48" width="52" height="26" rx="13" fill="#FDECEB" stroke="#EF6F6C" stroke-width="2"/><text x="88" y="66" text-anchor="middle" font-size="13" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700;direction:rtl" fill="#EF6F6C">חתול</text><rect x="6" y="10" width="46" height="62" rx="4" fill="#fff" stroke="#5B8DD6" stroke-width="2.5"/><text x="12" y="30" font-size="11" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#2E3A59">cat</text><path d="M12 34h32M12 48h32M12 62h32" stroke="#9AA3B8" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M30 52l14-14 4 4-14 14-6 2z" fill="#F6C445" stroke="#946E0F" stroke-width="1.5" stroke-linejoin="round"/></svg><b>מקריא לי בעברית</b></button>
+      <button type="button" class="mtile" id="mt-type" style="display:none;grid-column:1/-1" onclick="startSession('type')"><span class="fc-ic" aria-hidden="true">⌨️</span><span><b>מקלידה את המילה</b><small>שומעת, ומקלידה אות-אות</small></span></button>
       <button type="button" class="mtile" onclick="startHeRead('en')"><svg viewBox="0 0 120 84" aria-hidden="true" style="direction:ltr"><path d="M84 22h7l9-8v28l-9-8h-7z" fill="#3FA79A"/><path d="M104 23q5 5 0 10M108 19q9 9 0 18" stroke="#3FA79A" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="62" y="48" width="52" height="26" rx="13" fill="#E7F5F2" stroke="#3FA79A" stroke-width="2"/><text x="88" y="66" text-anchor="middle" font-size="14" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#276F65">cat</text><rect x="6" y="10" width="46" height="62" rx="4" fill="#fff" stroke="#5B8DD6" stroke-width="2.5"/><text x="12" y="30" font-size="11" style="font-family:Fredoka,Heebo,sans-serif;font-weight:700" fill="#2E3A59">cat</text><path d="M12 34h32M12 48h32M12 62h32" stroke="#9AA3B8" stroke-width="1.5" stroke-dasharray="2 3"/><path d="M30 52l14-14 4 4-14 14-6 2z" fill="#F6C445" stroke="#946E0F" stroke-width="1.5" stroke-linejoin="round"/></svg><b>מקריא לי באנגלית</b></button>
     </div></section>
 
@@ -2355,6 +2356,8 @@ function initProfile(){
   }
 }
 
+(function(){ const ON=Date.parse('2026-12-16T14:00:00+02:00'); const sh=()=>{ const b=document.getElementById('mt-type'); if(b&&Date.now()>=ON) b.style.display=''; };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sh); else sh(); setInterval(sh,60000); })();
 function startSession(mode){
   if (session.autoAdvanceHandle) clearTimeout(session.autoAdvanceHandle);
   const pool = WORDS;
@@ -2460,6 +2463,19 @@ function loadStep(){
     content.innerHTML = buildTilesHTML('checkSpellAnswer');
     setupTiles(word.en);
     setTimeout(() => speakHe(word.he), 300);
+  }
+
+  /* ⌨️ 15.12.2026 לילה (אושר): איות בהקלדה — שומעים את המילה (ורואים את המשמעות), ומקלידים במקלדת. שליפה, לא בחירה מאותיות */
+  if (session.mode === 'type'){
+    document.getElementById('play-hint').textContent = 'לחצו כדי לשמוע שוב';
+    document.getElementById('hint-area').innerHTML =
+      `<div class="translation-hint"><span style="font-size:26px;">${word.icon||''}</span> ${word.he}</div>`;
+    content.innerHTML = `<input id="type-in" type="text" inputmode="latin" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" aria-label="המילה באנגלית"
+      style="width:100%;box-sizing:border-box;font:700 28px 'Fredoka',sans-serif;text-align:center;padding:12px;border-radius:16px;border:2px solid var(--line);direction:ltr;letter-spacing:2px">
+      <div class="action-row" style="margin-top:14px;"><button class="btn primary" style="flex:1" onclick="checkTypeAnswer()">בדקו לי</button></div>`;
+    const inp=document.getElementById('type-in');
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); checkTypeAnswer(); } });
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} playCurrentWord(); }, 300);
   }
 
   if (session.mode === 'test'){
@@ -2656,6 +2672,18 @@ function checkTestAnswer(){
   const isCorrect = val === tileState.target;
   disableTiles();
   document.querySelector('#mode-content .btn.primary').disabled = true;
+  markAnswer(isCorrect, word);
+}
+
+function checkTypeAnswer(){
+  const word = currentWord(), inp = document.getElementById('type-in'); if(!inp||inp.disabled) return;
+  const norm = t => String(t||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ').trim();
+  const val = norm(inp.value);
+  if (!val){ const fb=document.getElementById('feedback'); fb.textContent='מקלידים את המילה, ואז בודקים'; fb.className='feedback-msg bad'; return; }
+  const isCorrect = val === norm(word.en);
+  inp.disabled = true; inp.style.borderColor = isCorrect ? 'var(--good,#2E9E62)' : 'var(--bad,#C0392B)';
+  document.querySelector('#mode-content .btn.primary').disabled = true;
+  try{ inp.blur(); }catch(e){}
   markAnswer(isCorrect, word);
 }
 

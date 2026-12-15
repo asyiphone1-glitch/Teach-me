@@ -61,7 +61,7 @@
     {k:'learn',n:'לומדת',t:'📅 הבחינות שלי',svg:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'},
     {k:'exams',n:'בחינות',t:'📅 הבחינות שלי',svg:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
     {k:'treasures',n:'אוצרות',t:'🎁 האוצרות שלי',svg:'<rect x="3" y="9" width="18" height="12" rx="1"/><path d="M2 9h20M12 9v12M12 9c-2-5-7-5-6-1M12 9c2-5 7-5 6-1"/>'},
-    {k:'compete',n:'מתחרים',t:'🏆 מתחרים',svg:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'}
+    {k:'compete',n:(Date.now()>=Date.parse('2026-12-16T14:00:00+02:00')?'אחיות':'מתחרים'),t:(Date.now()>=Date.parse('2026-12-16T14:00:00+02:00')?'👭 אחיות':'🏆 מתחרים'),svg:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'}
   ];
   let cur='learn', lastPid=null;
 
