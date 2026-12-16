@@ -8416,18 +8416,23 @@ window.TM_LOOK={
     bar.querySelector('#tkX').onclick=closeCeremony;
     bar.querySelector('#tkAgain').onclick=()=>{ stopAll(); unlockSpeech(); play(false); };
   }
-  /* 16.12.2026 (אושר ע״י ההורה): סרטון הזוכה מ-Gemini — פתיחת המרוץ + הניצחון שלה (vid/winner-<ילדה>.mp4).
-     ילדה בלי סרטון (כרגע הילי) או שבוע בלי זוכה = הטקס הקודם (תלת־ממד). */
-  const WVID={ziv:1,roni:1,aviv:1};
-  function winVid(d){
+  /* 16.12.2026 (אושר ע״י ההורה): סרטון הזוכה מ-Gemini — סרט הפתיחה המלא + הניצחון שלה (vid/winner-<ילדה>.mp4, ~19.5 שנ׳).
+     16.12 ערב (ביקש ההורה): יש סרטון לכל ארבע הבנות. שבוע בלי זוכה = הטקס הקודם (תלת־ממד).
+     auto = פופ-אפ של שישי בצהריים: בלי ניגון אוטומטי (אייפון חוסם קול בלי נגיעה) — כפתור ▶️ גדול. */
+  const WVID={ziv:1,roni:1,aviv:1,hili:1};
+  function winTop(d){
     const L=(d&&d.rows||[]).filter(r=>PROFILES[r.pid]&&r.pid!=='dad'&&(r.n||0)>0).slice().sort((a,b)=>(b.n||0)-(a.n||0)||(b.ms||0)-(a.ms||0));
-    const w=L[0]; if(!w||!WVID[w.pid]) return false;
+    return L[0]||null;
+  }
+  function winVid(d,auto){
+    const w=winTop(d); if(!w||!WVID[w.pid]) return false;
     let o=document.getElementById('wvOv'); if(o) o.remove();
     o=document.createElement('div'); o.id='wvOv'; o.dir='rtl';
     o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-family:Heebo,sans-serif;color:#fff';
     const nm=esc(PROFILES[w.pid].name), n=w.n||0;
     o.innerHTML='<div style="font-size:22px;font-weight:800;text-align:center">🏆 אלופת השבוע: '+nm+'!</div>'+
-      '<video id="wvV" src="vid/winner-'+w.pid+'.mp4" poster="vid/winner-'+w.pid+'.jpg" playsinline controls autoplay preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
+      '<video id="wvV" src="vid/winner-'+w.pid+'.mp4" poster="vid/winner-'+w.pid+'.jpg" playsinline controls '+(auto?'':'autoplay ')+'preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
+      (auto?'<button type="button" id="wvPlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 22px Heebo,sans-serif;padding:18px 30px;border-radius:999px;border:0;background:#FFD54A;color:#222;box-shadow:0 8px 30px rgba(0,0,0,.5)">▶️ לצפות בסרטון</button>':'')+
       '<div style="font-size:16px;color:#FFE08A;font-weight:700;text-align:center">✏️ '+n+' שאלות השבוע · '+wkRange(d.ws)+'</div>'+
       '<div style="display:flex;gap:10px"><button type="button" id="wvAgain" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#FFD54A;color:#222">▶️ שוב</button>'+
       '<button type="button" id="wvX" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#444;color:#fff">סגירה</button></div>';
@@ -8439,9 +8444,12 @@ window.TM_LOOK={
     v.addEventListener('ended',()=>{ try{ window.TM_PLAYX&&window.TM_PLAYX.confetti&&window.TM_PLAYX.confetti(); }catch(e){} });
     /* הסרטון לא נטען (אין רשת וכו') — חוזרים לטקס הקודם */
     v.addEventListener('error',()=>{ o.remove(); window.TM_WVOFF=1; openCeremony(d,false); window.TM_WVOFF=0; });
-    try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    const pb=o.querySelector('#wvPlay');
+    if(pb){ pb.onclick=()=>{ pb.remove(); try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }; v.addEventListener('play',()=>{ if(pb.parentNode) pb.remove(); }); }
+    else { try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
     return true;
   }
+  window.TM_WINVID={top:winTop,show:winVid};
   function openCeremony(d,record){
     if(!record&&!window.TM_WVOFF){ try{ if(winVid(d)) return; }catch(e){ console.warn('wvid',e); } }
     /* 6.11.2026: טקס בתלת־ממד, אבא מכריז (t3d.js). "🎥 להכין סרטון" ממשיך עם הטקס הקודם */
@@ -9178,6 +9186,34 @@ window.TM_LOOK={
   }
   addEventListener('hashchange',fromHash);
   setTimeout(fromHash,400);
+
+  /* ---------- 🏆 פופ-אפ "אלופת השבוע" — שישי מ-12:00 (16.12.2026, ביקש ההורה) ----------
+     בכל טלפון במשפחה (הבנות וההורים), פעם אחת לשבוע לכל טלפון (tm_wv_seen_<שבוע>), עד מוצאי שבת.
+     הזוכה = הכי הרבה שאלות מראשון עד שישי 11:00 (כמו התחרות). לא קופץ מעל חלון אחר (פרסים/טקס/סרטון). */
+  const WV_H=12;
+  async function wvAuto(){
+    try{
+      if(document.hidden) return;
+      const now=Date.now(), ws=weekStart(now), at=addDays(ws,5)+WV_H*36e5;
+      if(now<at) return;
+      const key='tm_wv_seen_'+dayKey(ws);
+      if(localStorage.getItem(key)) return;
+      if(document.getElementById('wvOv')||document.getElementById('pzOv')||(tk&&tk.classList.contains('show'))) return;
+      if(wvAuto.busy) return; wvAuto.busy=1;
+      try{
+        for(let i=0;i<20&&!DB;i++) await new Promise(r=>setTimeout(r,300));
+        await pubPull(); await loadEveryone();
+        const d=(PUB&&PUB.rows&&PUB.ws===ws)?PUB:{ws,rows:standings(ws,relAt(ws)).map(r=>({pid:r.pid,ms:r.ms,n:r.n}))};
+        if(document.getElementById('wvOv')||document.getElementById('pzOv')||(tk&&tk.classList.contains('show'))) return;
+        if(!winTop(d)){ localStorage.setItem(key,'0'); return; }
+        if(winVid(d,true)) localStorage.setItem(key,'1');
+      } finally { wvAuto.busy=0; }
+    }catch(e){ console.warn('wvAuto',e); }
+  }
+  window.TM_WVAUTO=wvAuto;
+  setTimeout(wvAuto,5000);
+  setInterval(wvAuto,60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(wvAuto,1500); });
   /* הפס במסך הפתיחה מתעדכן כשהנתונים מגיעים */
   setTimeout(()=>{ try{ renderGate(); }catch(e){} },800);
 })();
@@ -13356,7 +13392,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612162110';
+  const TM_BUILD='202612162200';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
