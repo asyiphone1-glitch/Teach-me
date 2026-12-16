@@ -153,7 +153,7 @@ window.FC_TIPS = {
   "virus":"וַיְרוּס — כמו בעברית, רק עם v ו-i 🦠",
   "again":"a-gain — gain = להרוויח. מרוויחים שוב ושוב 🔁",
   "(be) called":"call = לקרוא בשם. call + ed = called. שתי l! 🏷️",
-  "face":"פֵייס — כמו FaceTime! f-a-c-e, ה-e בסוף שותקת 🙂",
+  "race":"רֵייס — r + ace (אלוף). האלוף מנצח במרוץ! ה-e בסוף שותקת 🏁",
   "artist":"art = אמנות + ist = מי שעושה. art-ist = אמן 🎨",
   "easy":"אִיזִי — ea בהתחלה, y בסוף: e-a-s-y 🪶",
   "place":"פְּלֵייס — p + lace (שרוך). ה-e בסוף שותקת 📍",
