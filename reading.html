@@ -298,7 +298,7 @@ const META1={n:1,title:'החול שהתחיל לזוז',big:'🐢🌊',
   endLine:g=>'הניחוש שלך מההתחלה: <b>'+esc(g)+'</b>. בפרק 2 — "המצפן הסודי" — נגלה אם צדקת. ו… מה קרה לצבון האחרון בקן?'};
 const U1={UNIT:'hb1',PAGES,XR,KEYW,BUILD,SEGS,QS,OWN,SURP,CURIOUS,META:META1};
 let META=META1;
-const OPEN2=new Date(2026,11,17,0,0,0).getTime();
+const OPEN2=new Date(2026,11,17,14,0,0).getTime(); /* ישיבת צוות 16.12 לילה (אושר): 14:00, אחרי ההכתבה של אביב */
 function U2(){
   const P=[
  {seg:0,p:[[`הצבון האחרון לא יצא מהקן כמו כולם.`,`הוא שכב על הגב בתוך גומה קטנה בחול, והרגליים שלו התנופפו באוויר.`],
@@ -512,7 +512,7 @@ function home(m){
     '<p class="mut">סיפור בהמשכים. הסיפור בדיוני — אבל כל מה שתגלי על צבי ים אמיתי.</p></div>'+
     '<div class="eps">'+
       epB('hb1',1,META1.title,s1)+
-      (open2?epB('hb2',2,'המצפן הסודי',s2):'<div class="ep lock"><span class="n">2</span><div><b>פרק 2: המצפן הסודי</b><small>🔒 נפתח ב-17.12</small></div></div>')+
+      (open2?epB('hb2',2,'המצפן הסודי',s2):'<div class="ep lock"><span class="n">2</span><div><b>פרק 2: המצפן הסודי</b><small>🔒 נפתח ב-17.12 ב-14:00</small></div></div>')+
       ['כולן בנות?','אחד מאלף'].map((t,i)=>'<div class="ep lock"><span class="n">'+(i+3)+'</span><div><b>פרק '+(i+3)+': '+t+'</b><small>🔒 בקרוב</small></div></div>').join('')+
     '</div></div>';
   const openU=u=>{

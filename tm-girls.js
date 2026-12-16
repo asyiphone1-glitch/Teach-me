@@ -187,4 +187,39 @@
   setInterval(()=>{ try{ const g=document.getElementById('gate'); if(g&&!g.classList.contains('hide')) draw(); }catch(e){} },3000);
   draw(); setTimeout(draw,800); setTimeout(draw,2500);
   window.TM_GT={draw,pick:p=>{ sel=p; draw(); }};
+
+  /* 📅 תזכורת שבועית "בחינות בלי תאריך" (אושר 15.12, נבנה 16.12 לילה):
+     טלפון ההורים כותב לענן meta/noDate את רשימת הבחינות הפעילות בלי תאריך (אותו כלל כמו התג "📅 חסר תאריך").
+     השרת (scripts/weekly.mjs, MODE=nodate) שולח בראשון 19:00 רק להורים. הכתבה לא נספרת. */
+  function noDateList(){
+    const out=[];
+    KS.forEach(pid=>{ const c=card(pid); if(!c) return;
+      c.querySelectorAll('.gq-tg[data-id]').forEach(t=>{ const id=t.dataset.id; if(t.classList.contains('off')||out.some(o=>o.id===id)) return;
+        const x=exOf(pid,id); if(!x||x.subj==='dict'||x.archived) return;
+        if(typeof DATES==='object'&&DATES[id]) return;
+        out.push({pid,id,n:subjTxt(x,id,pid,1)}); }); });
+    return out;
+  }
+  async function pushNoDate(){
+    try{
+      const D=(typeof DB!=='undefined'&&DB)?DB:null; if(!D||!card('aviv')) return;
+      const list=noDateList(), j=JSON.stringify(list), k='tm_nodate_j';
+      let old=null; try{ old=localStorage.getItem(k); }catch(e){}
+      const day=new Date().toDateString(); if(old===j+day) return;
+      await D.doc('meta/noDate').set({list,up:Date.now()});
+      try{ localStorage.setItem(k,j+day); }catch(e){}
+    }catch(e){}
+  }
+  setTimeout(pushNoDate,12000); setInterval(pushNoDate,10*60000);
+  /* לחיצה על ההתראה (?go=dates) — מסך הבנות, הלשונית של הראשונה שחסר לה תאריך */
+  (function(){
+    let go=''; try{ go=new URLSearchParams(location.search).get('go')||''; }catch(e){}
+    if(go!=='dates') return;
+    try{ history.replaceState(null,'',location.pathname+location.hash); }catch(e){}
+    let n=0; (function t(){
+      try{ const s=document.getElementById('tmStart'), g=document.getElementById('tmStGo'); if(s&&s.classList.contains('show')&&g) g.click(); }catch(e){}
+      const L=noDateList(); if(L.length){ sel=L[0].pid; try{ localStorage.setItem('tm_gt_sel',sel); }catch(e){} draw(); return; }
+      if(++n<30) setTimeout(t,400);
+    })();
+  })();
 })();

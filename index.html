@@ -8434,6 +8434,7 @@ window.TM_LOOK={
       '<video id="wvV" src="vid/winner-'+w.pid+'.mp4" poster="vid/winner-'+w.pid+'.jpg" playsinline controls '+(auto?'':'autoplay ')+'preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
       (auto?'<button type="button" id="wvPlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 22px Heebo,sans-serif;padding:18px 30px;border-radius:999px;border:0;background:#FFD54A;color:#222;box-shadow:0 8px 30px rgba(0,0,0,.5)">▶️ לצפות בסרטון</button>':'')+
       '<div style="font-size:16px;color:#FFE08A;font-weight:700;text-align:center">✏️ '+n+' שאלות השבוע · '+wkRange(d.ws)+'</div>'+
+      wvGoalLine(d,w)+
       '<div style="display:flex;gap:10px"><button type="button" id="wvAgain" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#FFD54A;color:#222">▶️ שוב</button>'+
       '<button type="button" id="wvX" style="font:700 16px Heebo,sans-serif;padding:10px 18px;border-radius:12px;border:0;background:#444;color:#fff">סגירה</button></div>';
     document.body.appendChild(o);
@@ -8448,6 +8449,17 @@ window.TM_LOOK={
     if(pb){ pb.onclick=()=>{ pb.remove(); try{ v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }; v.addEventListener('play',()=>{ if(pb.parentNode) pb.remove(); }); }
     else { try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
     return true;
+  }
+  /* 👏 ישיבת צוות 16.12 לילה (אושר): מתחת לסרטון — שורה אחת לאחיות שעמדו ביעד האישי שלהן. בלי כפתור. */
+  function wvGoalLine(d,w){
+    try{
+      if(!window.TM_PZ||d.ws<TM_PZ.START) return '';
+      const G=TM_PZ.goals(d.ws); if(!G) return '';
+      const nm=((d.rows||[]).filter(r=>r.pid!==w.pid&&r.pid!=='dad'&&PROFILES[r.pid]&&(r.n||0)>0&&G[r.pid]&&(r.n||0)>=G[r.pid])).map(r=>esc(PROFILES[r.pid].name));
+      if(!nm.length) return '';
+      const s=nm.length===1?nm[0]:nm.slice(0,-1).join(', ')+' ו'+nm[nm.length-1];
+      return '<div style="font-size:17px;color:#fff;font-weight:700;text-align:center">👏 גם '+s+(nm.length===1?' עמדה':' עמדו')+' ביעד השבוע!</div>';
+    }catch(e){ return ''; }
   }
   window.TM_WINVID={top:winTop,show:winVid};
   function openCeremony(d,record){
@@ -13392,7 +13404,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612162330';
+  const TM_BUILD='202612162350';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };

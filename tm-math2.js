@@ -103,7 +103,7 @@
     const _seq=mSeq;
     mSeq=function(o){
       try{ if(o&&o.mode==='practice'&&MS&&MS.ex&&MS.ex.id===EXID&&scafOn()&&Array.isArray(o.items))
-        o.items=o.items.map(it=>{ if(!it||it.t!=='amA'||!it.spec) return it; const n=addSteps(it.spec.p); n.t=it.t; n.spec=it.spec; n.tp=it.tp; if(it._rv) n._rv=it._rv; return n; });
+        o.items=o.items.map(it=>{ if(!it||it.t!=='amA'||!it.spec||it.cm) return it; const n=addSteps(it.spec.p); n.t=it.t; n.spec=it.spec; n.tp=it.tp; if(it._rv) n._rv=it._rv; return n; });
       }catch(e){}
       return _seq.apply(this,arguments);
     };
@@ -421,4 +421,71 @@
   if(typeof GAME_NAMES==='object') GAME_NAMES.m_cd='חשבון — המכתב הסודי';
 
   /* מבחן מוצלח במצב של בחינה זו — כמו הקיים (M_EXAM מוחלף ב-use) */
+
+  /* 🔍 תפסי את הטעות — גרסת חשבון (אושר 15.12 לילה, נבנה 16.12 לילה בישיבת צוות):
+     בסבב תרגול של 10+ תרגילים, 2 תרגילי חיבור/חיסור מספרים מעורבים (amA/smB/smP) מוחלפים
+     ב"תלמידה אחרת פתרה" — פתרון בשלבים עם טעות אחת, והילדה לוחצת על השלב השגוי.
+     לא 2 הראשונים, לא חזרות (_rv). בלי כפתור חדש. it.cm=1 (addSteps לא נוגע בו). */
+  const CM_T={amA:1,smB:1,smP:1}, CM_N=['נועה','מאיה','שירה','טליה','יעל','הדס'];
+  const nz=(W,n,d)=>{ while(n>=d){ W++; n-=d; } return nice(W*d+n,d); };
+  function cmBuild(spec){
+    const t=spec.t, p=spec.p, {w1,a,w2,c,d}=p, plus=t==='amA', br=t==='smP';
+    const right=w2?MX(w2,c,d):F(c,d), op=plus?' + ':' − ';
+    /* שלבים נכונים: [תווית, ערך] */
+    let W, fn, fd=d, steps=[];
+    if(br){ W=w1-1-w2; fn=a+d-c;
+      steps.push({k:'br',ok:L(MX(w1,a,d)+' = '+(w1-1?MX(w1-1,a+d,d):F(a+d,d))),bad:L(MX(w1,a,d)+' = '+(w1-1?MX(w1-1,a+1,d):F(a+1,d)))}); }
+    else { W=plus?w1+w2:w1-w2; fn=plus?a+c:a-c; }
+    const W1=br?w1-1:w1, A1=br?a+d:a;
+    const ws={k:'w',ok:L(W1+op+w2+' = '+W),bad:null}, fs={k:'f',ok:L(F(A1,d)+op+F(c,d)+' = '+F(fn,d)),bad:null};
+    if(fn===0) return null;   /* שבר 0 — לא תרגיל טוב לזה */
+    if(w2) steps.push(ws); steps.push(fs);   /* בלי שלם שני — אין שורת "שלמים" (6 − 0 = 6) */
+    /* הטעות */
+    let kinds=br?['br','w','f','end']:(plus&&fn>=d?['w','f','end','end']:['w','f','end']); if(!w2) kinds=kinds.filter(x=>x!=='w');
+    const k=pick(kinds);
+    let bW=W, bn=fn, bd=d, brokeEnd=false;
+    if(k==='br'){ /* פרטה לא נכון: הוסיפה 1 במקום d למונה */ bn=a+1-c; if(bn<0){ return null; } }
+    if(k==='w'){ bW=br?w1-w2:W+(Math.random()<.5?1:-1); if(bW<0) bW=W+1; ws.bad=L(W1+op+w2+' = '+bW); }
+    if(k==='f'){
+      if(plus&&Math.random()<.6){ bd=2*d; fs.bad=L(F(A1,d)+op+F(c,d)+' = '+F(fn,2*d)); }   /* חיברה גם את המכנים */
+      else { bn=fn+(fn>0&&Math.random()<.5?-1:1); fs.bad=L(F(A1,d)+op+F(c,d)+' = '+F(bn,d)); }
+    }
+    let endOk=nice((W*d+fn),d), endBad;
+    if(k==='end'){
+      if(plus&&fn>=d){ brokeEnd=true; endBad=L(fn-d?MX(W,fn-d,d):String(W)); }  /* שכחה להעביר את השלם */
+      else { endBad=L(nz(W+(W>0&&Math.random()<.5?-1:1),fn,d)); brokeEnd=true; }
+    }
+    if(k==='br'){ fs.bad=L(F(a+1,d)+op+F(c,d)+' = '+F(bn,d)); }
+    /* התשובה הסופית של "התלמידה" — לפי השלבים שלה */
+    const endStu=brokeEnd?endBad:L(bd===d?nz(bW,bn,d):nice(bW*bd+bn,bd));
+    const lines=steps.map((s,i)=>({h:['1️⃣','2️⃣','3️⃣'][i]+' '+(s.k==='br'?'פורטים שלם: ':s.k==='w'?'שלמים: ':'שברים: ')+((s.k===k&&s.bad)?s.bad:s.ok),bad:s.k===k,fix:s.ok}));
+    lines.push({h:'✅ התשובה: '+endStu,bad:k==='end',fix:'✅ '+L(endOk)});
+    const nm=pick(CM_N), wi=lines.findIndex(x=>x.bad);
+    const it={kind:'choice',cm:1,ins:'🔍 תפסי את הטעות<small>'+nm+' פתרה. באיזה שלב היא טעתה?</small>',
+      expr:MX(w1,a,d)+OP(plus?'+':'−')+right+EQ+'?',
+      choices:lines.map((x,i)=>({l:x.h,v:String(i)})), ans:String(wi),
+      show:lines[wi].h.replace(/^✅ התשובה: /,'✅ '),
+      explain:'הטעות של '+nm+' בשלב הזה. צריך להיות: '+lines[wi].fix+'<br><br>הפתרון הנכון:<br>'+lines.filter(x=>x.h.indexOf('✅')<0).map(x=>x.h.split(':')[0]+': '+x.fix).join('<br>')+'<br>✅ '+L(endOk),
+      onMount(h){ const c2=h.querySelector('.m-ch'); if(c2){ c2.classList.remove('two'); c2.style.gridTemplateColumns='1fr'; c2.querySelectorAll('.m-cb').forEach(b=>{ b.style.textAlign='right'; b.style.direction='rtl'; }); } }};
+    it.okNote='נכון, תפסת! צריך להיות: '+lines[wi].fix;
+    it.t=t; it.spec=spec; it.tp='חשבון · 🔍 תפסי את הטעות';
+    return it;
+  }
+  window.TM_MCM={build:cmBuild};
+  if(typeof mSeq==='function'){
+    const _seq3=mSeq;
+    mSeq=function(o){
+      try{
+        if(o&&o.mode==='practice'&&Array.isArray(o.items)&&o.items.length>=10){
+          const its=o.items, free=[];
+          its.forEach((it,i)=>{ if(i>=2&&it&&!it._rv&&!it.cm&&CM_T[it.t]&&it.spec&&it.spec.p) free.push(i); });
+          for(let j=0;j<2&&free.length;j++){
+            const i=free.splice(Math.floor(Math.random()*free.length),1)[0];
+            const n=cmBuild(its[i].spec); if(n) its[i]=n;
+          }
+        }
+      }catch(e){ console.warn('mcm',e); }
+      return _seq3.apply(this,arguments);
+    };
+  }
 })();

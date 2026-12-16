@@ -56,6 +56,25 @@ const minTxt=ms=>{ const m=Math.round(ms/60000); if(m<1) return ms>0?'פחות �
 const heDate=d=>{ const [y,m,dd]=d.split('-'); return (+dd)+'.'+(+m); };
 
 const now=israel();
+/* 📅 תזכורת "בחינות בלי תאריך" (אושר 15.12.2026, נבנה 16.12 לילה): ראשון 19:00, רק להורים.
+   הרשימה נכתבת מטלפון ההורים ב-meta/noDate (tm-girls.js). אין בחינות בלי תאריך = לא שולחים. ראשון ≠ שבת, אז אין בעיית שבת. */
+if(process.env.MODE==='nodate'){
+  if(!FORCE&&!(now.wd==='Sun'&&(now.hour===19||now.hour===20))){ console.log('not Sunday 19:00 in Israel',now); process.exit(0); }
+  await signIn();
+  const sd=await getDoc('meta/noDateSent');
+  if(!FORCE&&sd&&sd.day===now.day){ console.log('already sent today'); process.exit(0); }
+  const nd=await getDoc('meta/noDate');
+  const list=((nd&&nd.list)||[]).filter(x=>x&&NM[x.pid]);
+  if(!nd||!list.length||Date.now()-(nd.up||0)>14*864e5){ console.log('nothing to send', list.length); if(!FORCE) await putDoc('meta/noDateSent',{day:now.day,n:0}); process.exit(0); }
+  const title='📅 '+(list.length===1?'בחינה אחת מחכה':list.length+' בחינות מחכות')+' לתאריך';
+  const body=list.slice(0,4).map(x=>NM[x.pid]+' — '+(x.n||'')).join(' · ')+(list.length>4?' ועוד '+(list.length-4):'')+'\nלחיצה פותחת את טבלת הבחינות';
+  const subs=(await listCol('push')).filter(s=>s.sub&&s.sub.endpoint&&s.who==='parent');
+  let n=0;
+  for(const s of subs){ try{ await webpush.sendNotification(s.sub,JSON.stringify({title,body,url:APP+'?go=dates',tag:'tm-nodate'})); n++; }catch(e){ console.log('send error',e.statusCode||e.message); } }
+  if(!FORCE) await putDoc('meta/noDateSent',{day:now.day,n});
+  console.log('nodate parents',subs.length,'sent',n);
+  process.exit(0);
+}
 if(!FORCE&&!(now.wd==='Fri'&&(now.hour===13||now.hour===14))){ console.log('not Friday 13:00 in Israel',now); process.exit(0); }
 await signIn();
 const sentDoc=await getDoc('meta/weeklySent');
