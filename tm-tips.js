@@ -195,7 +195,6 @@ window.FC_TIPS = {
   "project":"pro + ject — j ולא g 🗂️",
   "puzzle":"pu + zz + le — שתי z כמו שתי חתיכות פאזל 🧩",
   "quiz":"q תמיד עם u: qu + iz — חידון ❓",
-  "race":"r + ace — e שקטה בסוף, כמו face 🏁",
   "role":"r-o-l-e — e שקטה בסוף, כמו hole 🎭",
   "stage":"st + age (גיל) — על הבמה בכל גיל 🎤",
   "success":"su + cc + ess — cc כפולה ו-ss כפולה: הצלחה כפולה! 🏆",
