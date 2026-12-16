@@ -7290,6 +7290,16 @@ if(!lsGet('rh_seed_aviv_dict_1203')){ if(!DATES['dict-aviv-20261201']){ DATES['d
   if(!('dict-aviv-20261201' in cur)) await dateSet('dict-aviv-20261201','2026-12-03');
   lsSet('rh_seed_aviv_dict_cloud','1');
 }catch(e){} })();
+/* הכתבה באנגלית של אביב — יום חמישי 17.12.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
+if(!lsGet('rh_seed_aviv_dict_1217')){ if(!DATES['dict-aviv-20261216']){ DATES['dict-aviv-20261216']='2026-12-17'; dSetLocal(DATES); } lsSet('rh_seed_aviv_dict_1217','1'); }
+(async function(){ try{
+  if(lsGet('rh_seed_aviv_dict_cloud_1217')) return;
+  for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+  if(!(typeof DB!=='undefined'&&DB)) return;
+  const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
+  if(!('dict-aviv-20261216' in cur)) await dateSet('dict-aviv-20261216','2026-12-17');
+  lsSet('rh_seed_aviv_dict_cloud_1217','1');
+}catch(e){} })();
 /* הכתבה באנגלית של רוני והילי — יום רביעי 16.12.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
 if(!lsGet('rh_seed_rh_dict_1216')){ let ch=0; ['dict-roni-20261211','dict-hili-20261211'].forEach(k=>{ if(!DATES[k]){ DATES[k]='2026-12-16'; ch=1; } }); if(ch) dSetLocal(DATES); lsSet('rh_seed_rh_dict_1216','1'); }
 (async function(){ try{
@@ -12591,7 +12601,7 @@ button:not(:disabled):active{filter:brightness(.93);}
 <script>
 /* 📝 רשימות הכתבה מובנות שנוספו בצ׳אט (id חדש = הכתבה פעילה מחדש, גם אם הקודמת סומנה אפורה) */
 window.TM_DICT_BUILTIN={
-  aviv:{id:'dict-aviv-20261201',at:Date.parse('2026-12-01T21:10:00+02:00'),n:10},  /* Spelling test 10 — הכתבה 3.12 */
+  aviv:{id:'dict-aviv-20261216',at:Date.parse('2026-12-16T20:45:00+02:00'),n:10},  /* Spelling test 11 — הכתבה 17.12 */
   roni:{id:'dict-roni-20261211',at:Date.parse('2026-12-11T11:00:00+02:00'),n:86},  /* Unit 2: 86 מילים — הכתבה 16.12 */
   hili:{id:'dict-hili-20261211',at:Date.parse('2026-12-11T11:00:00+02:00'),n:86},  /* Unit 2: 86 מילים — הכתבה 16.12 */
   ziv:{id:'dict-ziv-20261124',at:Date.parse('2026-11-24T20:45:00+02:00'),n:17}  /* Vocabulary — 17 מילים */
@@ -13346,7 +13356,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612160230';
+  const TM_BUILD='202612162050';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
