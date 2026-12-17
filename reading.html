@@ -109,6 +109,48 @@ p{margin:0 0 8px;line-height:1.6;}
 @media (min-width:760px) and (orientation:landscape), (min-width:900px){
   .split{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
 }
+/* 📖 17.12.2026 לילה (ביקש ההורה): עמוד קריאה כמו בקינדל — הטקסט על רוב המסך, דף נקי, גופן ספר,
+   דפדוף בכפתור או בהחלקה. השאלות רק אחרי שסיימו את כל הקטע; אז הטקסט בשני שליש העליונים והשאלה בשליש התחתון. */
+body.kd-on .stn{display:none;}
+body.kd-on .trail{padding:6px 12px 4px;}
+.kd .bk-top{padding:0 2px 4px;min-height:0;}
+.kd .bk-top .pg{font-size:.85rem;color:var(--soft);font-weight:700;}
+.kd .bk-top .sq{width:38px;height:38px;font-size:1.05rem;border-radius:12px;}
+.kd .bk-top .spd{height:38px;border-radius:12px;font-size:.8rem;}
+.kd .leaf,.split .pane .leaf{background:#FFFCF5;border:0;border-radius:6px;box-shadow:0 1px 2px rgba(60,40,10,.10),0 6px 22px rgba(60,40,10,.07);}
+.kd .leaf{padding:26px 24px 10px;display:flex;flex-direction:column;}
+.kd .txt,.split .pane .txt{font-family:'Frank Ruhl Libre',Georgia,serif;font-weight:500;color:#26221C;text-align:justify;text-justify:inter-word;hyphens:none;word-spacing:.02em;}
+.kd .txt{font-size:1.5rem;line-height:1.85;flex:1;}
+.kd .txt p,.split .pane .txt p{margin:0;line-height:inherit;}
+.kd .txt p+p,.split .pane .txt p+p{text-indent:1.3em;margin-top:.15em;}
+.kd .purpose{font-family:'Heebo',sans-serif;font-size:.9rem;}
+.kfoot{display:flex;align-items:center;gap:10px;padding-top:12px;font-family:'Heebo',sans-serif;font-size:.78rem;color:#9A917F;font-weight:500;}
+.kfoot i{flex:1;height:3px;border-radius:2px;background:#EEE6D4;position:relative;overflow:hidden;}
+.kfoot i b{position:absolute;top:0;bottom:0;right:0;background:#B9AC90;border-radius:2px;}
+.kbar{display:flex;gap:8px;margin-top:8px;align-items:stretch;}
+.kbar button{height:58px;border-radius:16px;font-weight:800;font-size:1.15rem;border:2px solid var(--line);background:#fff;color:var(--acc);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;}
+.kbar .kp,.kbar .kn{flex:1;}
+.kbar .kn{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 #134650;}
+.kbar .kn.ok{background:var(--ok);border-color:var(--ok);box-shadow:0 3px 0 #1E6A40;}
+.kbar .ks{width:64px;flex:none;flex-direction:column;gap:0;font-size:1.2rem;line-height:1.1;border-color:#E9CF9D;background:var(--warn-soft);color:#7A4E0E;}
+.kbar .ks small{font-size:.68rem;font-weight:700;}
+.kbar button[disabled]{opacity:.3;box-shadow:none;}
+.kbar button:active{transform:translateY(2px);}
+/* שאלות: טקסט 2/3 למעלה, שאלה 1/3 למטה */
+.split{grid-template-rows:minmax(0,64%) minmax(0,1fr);gap:6px;}
+.split .pane .leaf{padding:14px 18px;}
+.split .pane .txt{font-size:1.3rem;line-height:1.75;}
+.pane-nav{padding:6px 2px 0;order:2;}
+.pane-nav button{min-width:84px;height:46px;font-size:1rem;border-radius:14px;}
+.pane-nav button.tp0{width:46px;}
+.split .work{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;}
+.split .work h2{font-size:1.05rem;margin:2px 0 4px;}
+.split .work p{margin:0 0 4px;line-height:1.45;font-size:.95rem;}
+.split .work .opts{gap:6px;margin:4px 0;}
+.split .work .chip{padding:8px 11px;font-size:.98rem;}
+.split .work .steps{margin:0 0 4px;}
+.split .work .coach{margin:6px 0;padding:8px 10px;font-size:.93rem;}
+.split .work .go{padding:11px;font-size:1.05rem;margin-top:6px;}
 .steps{display:flex;gap:6px;margin:2px 0 6px;}
 .steps b{flex:1;height:5px;border-radius:4px;background:#E8DFCB;} .steps b.on{background:var(--acc);}
 
@@ -475,6 +517,14 @@ function pageHTML(pi,opt){
     return '<span class="s" data-s="'+id+'">'+ws+'</span>';
   }).join(' ')+'</p>').join('')+'</div>';
 }
+/* גודל אותיות שמתאים לדף בלי גלילה (כמו בקינדל): מקטינים רק כשצריך, ואז נשארים באותו גודל בכל הפרק */
+const FIT={kd:1.5,pane:1.3};
+function fitText(leaf,key,min){
+  const t=leaf&&leaf.querySelector('.txt'); if(!t) return;
+  let f=FIT[key]; t.style.fontSize=f+'rem';
+  while(f>min&&leaf.scrollHeight>leaf.clientHeight+1){ f=Math.round((f-.05)*100)/100; t.style.fontSize=f+'rem'; }
+  FIT[key]=f;
+}
 function sentencesOf(root){ return [...root.querySelectorAll('.s')].map(el=>({el,text:SENT[el.dataset.s]})); }
 function trail(n){
   $('trail').innerHTML=STN.map((x,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"></i>').join('');
@@ -507,9 +557,11 @@ function bindXray(c){
 function openXray(c){ S.audio.xr++; save(); sheet(xrayHTML(c)); bindXray(c); }
 
 /* ===================== מסכים ===================== */
-function go(scr){ stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
+/* אחרי הקריאה: "מה העיקר?" לכל מקטע לפי הסדר (מדלגים על מקטע שכבר נעשה), ואז השאלות */
+function nextSum(from){ for(let k=from+1;k<SEGS.length;k++){ if(!S.sums[k]) return k; } return -1; }
+function go(scr){ if(scr==='sum:-1') scr='quest:0'; document.body.classList.remove('kd-on'); stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
 function render(){
-  const m=$('main'); m.innerHTML='';
+  const m=$('main'); m.innerHTML=''; document.body.classList.remove('kd-on');
   ({home,curious,words,build,read,sum,quest,own,end})[S.scr.split(':')[0]](m);
 }
 
@@ -597,16 +649,19 @@ function build(m){
 /* --- תחנות 2+3: קריאה מדופדפת עם שער עצירה --- */
 function read(m,dir){
   const pi=S.page, seg=PAGES[pi].seg;
-  trail(pi===0?1:2);
+  trail(pi===0?1:2); document.body.classList.add('kd-on');
   const passed=!!S.gates[pi];
-  m.innerHTML='<div class="book">'+
-    '<div class="bk-top"><span class="pg">עמוד '+(pi+1)+' מתוך '+NP+'</span>'+
+  const pct=Math.round((pi+1)/NP*100);
+  m.innerHTML='<div class="book kd">'+
+    '<div class="bk-top"><span class="pg">📖 פרק '+META.n+' · '+esc(META.title)+'</span>'+
       (SS?'<button type="button" class="spd" id="bkSpd">'+RATES[rateI][1]+'</button><button type="button" class="sq" id="bkPlay" aria-label="להקשיב לעמוד">🎧</button>':'')+'</div>'+
     '<div class="leaf'+(dir?' in-'+dir:'')+'" id="leaf">'+
       (pi===0?'<div class="purpose">🎯 <b>המטרה שלך:</b> '+META.purpose+'<br>'+(SS?'🎧 רוצה לשמוע קודם איך קוראים את זה? לחצי על האוזניות למעלה. אחר כך קראי לבד.':'')+'</div>':'')+
-      pageHTML(pi)+'</div>'+
+      pageHTML(pi)+
+      '<div class="kfoot"><span>עמוד '+(pi+1)+' מתוך '+NP+'</span><i><b style="width:'+pct+'%"></b></i><span>'+pct+'%</span></div></div>'+
     '<div id="gateBox"></div></div>';
   const leaf=$('leaf');
+  gateUI(passed); fitText(leaf,'kd',1.15);
   /* נגיעה במילה בזמן קריאה */
   leaf.addEventListener('click',e=>{
     const w=e.target.closest('.w'); if(!w) return;
@@ -626,25 +681,24 @@ function read(m,dir){
   let x0=null;
   leaf.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
   leaf.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null;
-    if(dx>60&&S.gates[pi]) nextPage(); else if(dx<-60&&pi>0) prevPage(); },{passive:true});
-  gateUI(passed);
+    if(Math.abs(dx)<60||leaf.dataset.stuck==='1') return;
+    if(dx>0){ if(!S.gates[pi]) pass('ok'); nextPage(); } else if(pi>0) prevPage(); },{passive:true});
   function gateUI(ok){
     const g=$('gateBox');
-    const last=pi===NP-1, segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
-    const nxT=segEnd?'🎯 מה העיקר? ←':'הבא ←';
-    const prevB='<button type="button" id="nPrev"'+(pi>0?'':' disabled')+'>→ הקודם</button>';
+    const last=pi===NP-1;
+    const nxT=last?'✅ לשאלות ←':'הבא ←';
+    const prevB='<button type="button" class="kp" id="nPrev"'+(pi>0?'':' disabled')+'>→ הקודם</button>';
     if(!ok){
       /* לחיצה על "הבא" = "הכול ברור לי" (שער העצירה נשמר, בלי לחיצה נוספת) */
-      g.innerHTML='<div class="flip">'+prevB+'<button type="button" class="nx ok" id="gYes">✅ ברור · '+nxT+'</button></div>'+
-        '<button type="button" class="stk" id="gStuck">🤔 נתקעתי במשהו</button>';
+      g.innerHTML='<div class="kbar">'+prevB+'<button type="button" class="ks" id="gStuck" aria-label="נתקעתי">🤔<small>נתקעתי</small></button><button type="button" class="kn'+(last?' ok':'')+'" id="gYes">'+nxT+'</button></div>';
       $('gYes').onclick=()=>{ pass('ok'); nextPage(); };
       $('nPrev').onclick=()=>{ if(pi>0) prevPage(); };
       $('gStuck').onclick=()=>{ leaf.dataset.stuck='1'; leaf.classList.add('markmode');
         g.innerHTML=coach('בסדר גמור, ככה קוראים טוב. <b>געי במילה</b> שבה נתקעת (או במילה מתוך המשפט שלא הבנת).','warn')+'<button type="button" class="ghost" id="gCancel" style="width:100%">התבלבלתי — הכול ברור</button>';
         $('gCancel').onclick=()=>{ leaf.dataset.stuck=''; leaf.classList.remove('markmode'); gateUI(false); }; };
     } else {
-      g.innerHTML='<div class="flip">'+prevB+'<button type="button" class="nx" id="nNext">'+nxT+'</button></div>'+
-        (segEnd?'<div class="tip">סיימת מקטע — עכשיו נמצא מה הכי חשוב בו.</div>':'');
+      g.innerHTML='<div class="kbar">'+prevB+'<button type="button" class="kn'+(last?' ok':'')+'" id="nNext">'+nxT+'</button></div>'+
+        (last?'<div class="tip">סיימת לקרוא את כל הקטע 👏 עכשיו השאלות — ואפשר לדפדף אחורה בטקסט.</div>':'');
       $('nNext').onclick=nextPage; $('nPrev').onclick=()=>{ if(pi>0) prevPage(); };
     }
   }
@@ -682,8 +736,7 @@ function read(m,dir){
   }
   function nextPage(){
     stopSay();
-    const segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
-    if(segEnd){ go('sum:'+seg); return; }
+    if(pi===NP-1){ go('sum:'+nextSum(-1)); return; }
     S.page=pi+1; save(); m.innerHTML=''; read(m,'l');
   }
   function prevPage(){ stopSay(); S.page=pi-1; save(); m.innerHTML=''; read(m,'r'); }
@@ -702,7 +755,7 @@ function textPane(host,pages,startIdx,onMark){
     $('tpR').disabled=i===0; $('tpL').disabled=i===pages.length-1; $('tp0').disabled=i===0;
     $('tp0').onclick=()=>{ if(i>0){ i=0; draw(); } };
     $('tpR').onclick=()=>{ if(i>0){ i--; draw(); } }; $('tpL').onclick=()=>{ if(i<pages.length-1){ i++; draw(); } };
-    const lf=$('tpLeaf');
+    const lf=$('tpLeaf'); fitText(lf,'pane',1.0);
     let x0=null; lf.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
     lf.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(dx>60&&i<pages.length-1){ i++; draw(); } else if(dx<-60&&i>0){ i--; draw(); } },{passive:true});
     if(picked){ const e=lf.querySelector('[data-s="'+picked+'"]'); if(e) e.classList.add('mark'); }
@@ -757,7 +810,7 @@ function sum(m){
         if(i===0){
           closed=true; b.classList.add('ok'); S.sums[si]=G.pick[0][0]; S.sumLvl[si]=tries; save();
           $('fb').innerHTML=coach((tries?'מצאת אותו! ':'מדויק, ובפעם הראשונה! ')+'המשפט הזה מספר על כל המקטע, ולא רק על פרט אחד.','ok')+'<button type="button" class="go" id="nx">ממשיכים ←</button>';
-          $('nx').onclick=()=>{ S['sumStep'+si]=1; if(si<2){ S.page=SEGS[si+1].pages[0]; save(true); go('read'); } else { save(true); go('quest:0'); } };
+          $('nx').onclick=()=>{ S['sumStep'+si]=1; save(true); go('sum:'+nextSum(si)); };
         } else {
           tries++; b.classList.add('no');
           if(tries>=2){ TP.go(+G.key.split('-')[0]); TP.hl([G.key]); }
