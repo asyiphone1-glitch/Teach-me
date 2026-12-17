@@ -562,6 +562,8 @@ function nextSum(from){ for(let k=from+1;k<SEGS.length;k++){ if(!S.sums[k]) retu
 function go(scr){ if(scr==='sum:-1') scr='quest:0'; document.body.classList.remove('kd-on'); stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
 function render(){
   const m=$('main'); m.innerHTML=''; document.body.classList.remove('kd-on');
+  /* 18.12.2026 (ביקש ההורה): בזמן הקריאה רק קריאה. מי שנעצרה באמצע בשאלות של הגרסה הקודמת (לפני שסיימה את כל העמודים) — חוזרת לקריאה מהעמוד הבא */
+  if(/^(sum|quest)/.test(S.scr)&&(S.maxPage||0)<NP-1){ S.page=Math.min(NP-1,(S.maxPage||0)+(S.gates[S.maxPage||0]?1:0)); S.scr='read'; S.last='read'; save(); }
   ({home,curious,words,build,read,sum,quest,own,end})[S.scr.split(':')[0]](m);
 }
 
