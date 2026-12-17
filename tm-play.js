@@ -343,7 +343,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     });
   }
   new MutationObserver(()=>{ if(!chT) chT=setTimeout(chScan,300); }).observe(document.body,{childList:true,subtree:true});
-  addEventListener('message',e=>{ const d=e&&e.data; if(d&&d.tm==='kefelDone'&&+d.first>=16) maybeChest(+d.first,20,d.pid||curPid()); });
+  addEventListener('message',e=>{ const d=e&&e.data; if(d&&(d.tm==='kefelDone'||d.tm==='hivurDone')&&+d.first>=16) maybeChest(+d.first,20,d.pid||curPid()); });
 
   /* =========================================================
      🔢 מספר על אייקון האפליקציה — כמה שאלות מחכות לחזרה (רק בטלפון של ילדה)

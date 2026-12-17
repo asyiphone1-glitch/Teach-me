@@ -13404,7 +13404,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612162350';
+  const TM_BUILD='202612171215';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -17169,6 +17169,58 @@ html:has(#kefOv.show),html:has(#kefOv.show) body{overflow:hidden;overscroll-beha
 })();
 </script>
 <style>
+/* ➕➖ חיבור וחיסור לאביב (17.12.2026, ביקש ההורה) */
+#hivOv{position:fixed;inset:0;z-index:70;background:#FBF6EC;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);}
+#hivOv.show{display:flex;}
+html:has(#hivOv.show),html:has(#hivOv.show) body{overflow:hidden;overscroll-behavior:none;}
+#hivOv .dict-bar{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px 14px;border-bottom:1px solid #E7DFCC;background:#FBF6EC;font-family:'Heebo',sans-serif;}
+#hivOv .dict-bar b{flex:1;color:#3A2E22;}
+#hivOv .nv-sq{background:#fff;border:2px solid #E1D6BF;color:#3A2E22;}
+#hivOv iframe{flex:1;width:100%;border:0;display:block;}
+</style>
+<script>
+/* ➕➖ חיבור וחיסור לאביב (17.12.2026, ביקש ההורה): כפתור בתפריט שלה → hivur.html
+   (6 רמות: מ-87+3 / 64−6 / 35+15 ועד 133+39 / 187−64; 20 תרגילים בסבב, ציון, ⭐ לרמה שעברה ב-90+) */
+(function(){
+  const HIV_FOR=['aviv'];
+  const $=id=>document.getElementById(id);
+  const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
+  const SV_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.9 11.3c-.4.3-.1 1 .4 1H4.6v8.2c0 .4.3.7.7.7h4.6v-5.7h4.2v5.7h4.6c.4 0 .7-.3.7-.7v-8.2h2.3c.5 0 .8-.7.4-1Z"/></svg>';
+  function openHiv(){
+    if(typeof PROFILE==='undefined'||!PROFILE) return;
+    let ov=$('hivOv');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='hivOv';
+      ov.innerHTML='<div class="dict-bar"><span class="nv-pair"><button type="button" class="nv-sq" id="hivBack" aria-label="מסך אחד אחורה" title="מסך אחד אחורה">'+SV_B+'</button><button type="button" class="nv-sq" id="hivHome" aria-label="למסך הבית" title="למסך הבית">'+SV_H+'</button></span><b>➕➖ חיבור וחיסור</b></div><iframe id="hivFrame" title="חיבור וחיסור"></iframe>';
+      document.body.appendChild(ov);
+      $('hivBack').onclick=closeHiv; $('hivHome').onclick=closeHiv;
+    }
+    $('hivFrame').src='hivur.html#p='+encodeURIComponent(PROFILE.name)+'&pid='+encodeURIComponent(PROFILE.id);
+    ov.classList.add('show'); document.body.style.overflow='hidden';
+    const hub=$('hub'); if(hub) hub.classList.add('hide');
+    try{ tStart(); }catch(e){}
+  }
+  function closeHiv(){
+    const ov=$('hivOv'); if(!ov) return;
+    $('hivFrame').src='about:blank'; ov.classList.remove('show'); document.body.style.overflow='';
+    showHub();
+  }
+  window.addEventListener('message',ev=>{ const d=ev.data; const fr=$('hivFrame');
+    if(d&&d.tm==='hivurClose'&&fr&&ev.source===fr.contentWindow) closeHiv(); });
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([6,()=>hivBtn()]);
+  function hivBtn(){
+    if(typeof PROFILE==='undefined'||!PROFILE||HIV_FOR.indexOf(PROFILE.id)<0) return;
+    const grid=document.querySelector('#hubBox .hub-grid'); if(!grid||$('hubHiv')) return;
+    const b=document.createElement('button'); b.type='button'; b.className='hub-sbtn'; b.id='hubHiv';
+    b.innerHTML='<span class="ic">➕</span>חיבור וחיסור'; b.onclick=openHiv;
+    grid.appendChild(b);
+    grid.classList.remove('solo');
+  }
+  if(typeof window.showHub==='function'){ const _sh=window.showHub; window.showHub=function(){ const r=_sh.apply(this,arguments); try{ hivBtn(); }catch(e){} setTimeout(()=>{ try{ hivBtn(); }catch(e){} },350); return r; }; }
+  window.TM_HIV={open:openHiv,close:closeHiv};
+})();
+</script>
+<style>
 /* 📖 קריאה לאביב (8.12.2026, ביקש ההורה) */
 #rdOv{position:fixed;inset:0;z-index:70;background:#FBF6EC;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px);}
 #rdOv.show{display:flex;}
@@ -17345,7 +17397,7 @@ html:has(#tmPl.show),html:has(#tmPl.show) body{overflow:hidden;}
       L.forEach(x=>{ const k=x.m+'|'+x.s; const g=G[k]||(G[k]={m:x.m,s:x.s,p:x.p,n:0,t:0,w:new Set()}); g.n+=x.n||1; g.t=Math.max(g.t,x.t||0); if(x.w) g.w.add(x.w); });
       const A=Object.values(G).sort((a,b)=>b.t-a.t);
       if(!A.length){ c.className='tm-hc'; c.innerHTML='<h3>🗃️ תקלות השבוע</h3><div class="e">✅ אין תקלות השבוע</div>'; return; }
-      const where={index:'',dictation:' · בהכתבה',kefel:' · בלוח הכפל'};
+      const where={index:'',dictation:' · בהכתבה',kefel:' · בלוח הכפל',hivur:' · בחיבור וחיסור'};
       c.className='tm-hc bad';
       c.innerHTML='<h3>⚠️ תקלות השבוע ('+A.length+')</h3>'+A.slice(0,8).map(g=>'<div class="e">🐞 <b>'+E([...g.w].map(nm).filter(Boolean).join(', ')||'לא ידוע')+'</b>'+E(where[g.p]||'')+' · '+g.n+(g.n===1?' פעם':' פעמים')+' · '+E(ago(g.t))+'<code>'+E(g.m)+' — '+E(g.s)+'</code></div>').join('')+
         (A.length>8?'<div class="note">ועוד '+(A.length-8)+'…</div>':'')+'<div class="note">אפשר להעתיק את זה ל-Claude, והוא יתקן.</div>';
@@ -17424,7 +17476,7 @@ html:has(#tmPl.show),html:has(#tmPl.show) body{overflow:hidden;}
   }
   new MutationObserver(()=>{ if(!celT) celT=setTimeout(celScan,250); }).observe(document.body,{childList:true,subtree:true});
   /* לוח הכפל של אביב (בתוך חלון נפרד): 16 ומעלה נכונות בפעם הראשונה */
-  addEventListener('message',e=>{ const d=e&&e.data; if(d&&d.tm==='kefelDone'&&+d.first>=16) celebrate(+d.first,20,d.pid||curPid()); });
+  addEventListener('message',e=>{ const d=e&&e.data; if(d&&(d.tm==='kefelDone'||d.tm==='hivurDone')&&+d.first>=16) celebrate(+d.first,20,d.pid||curPid()); });
 
   /* ---------- 5 · 🪐 סדרי את כוכבי הלכת (מיכל) — לבחינה שיש בה את 8 כוכבי הלכת ---------- */
   const PL=[
@@ -17703,7 +17755,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
   }
   function budTick(){
     const pid=curPid();
-    const busy=document.querySelector('#tmSj.show,#tmPl.show,#tmCel,#tmSleep,#kefOv.show,#parentOv.show');
+    const busy=document.querySelector('#tmSj.show,#tmPl.show,#tmCel,#tmSleep,#kefOv.show,#hivOv.show,#parentOv.show');
     const on=!!pid&&!busy&&[...document.querySelectorAll(ANS)].some(vis);
     if(on){ const b=budEl(); if(b) b.classList.add('show'); } else if(bud) bud.classList.remove('show');
   }
