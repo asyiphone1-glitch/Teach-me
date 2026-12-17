@@ -93,7 +93,9 @@ p{margin:0 0 8px;line-height:1.6;}
 .split .pane .txt p{line-height:1.8;}
 .pane-nav{display:flex;align-items:center;gap:6px;padding:0 2px 4px;font-size:.85rem;font-weight:800;color:var(--acc);}
 .pane-nav span{flex:1;}
-.pane-nav button{width:36px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:800;}
+.pane-nav button{width:48px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:1.15rem;color:var(--acc);}
+.pane-nav button.tp0{width:auto;padding:0 10px;font-size:.85rem;}
+.pane-nav button[disabled]{opacity:.3;}
 .work{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;}
 @media (min-width:760px) and (orientation:landscape), (min-width:900px){
   .split{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
@@ -676,12 +678,16 @@ function read(m,dir){
 
 /* ===== תצוגה מפוצלת: חלונית טקסט עם דפדוף משלה ===== */
 function textPane(host,pages,startIdx,onMark){
-  let i=Math.max(0,Math.min(pages.length-1,startIdx||0)); let markOn=false, picked=null;
+  /* 17.12.2026 (ביקש ההורה): מדפדפים בכל הסיפור — אחורה עד ההתחלה וקדימה עד הסוף, לא רק בתוך המקטע */
+  const first=pages[Math.max(0,Math.min(pages.length-1,startIdx||0))];
+  pages=PAGES.map((_,k)=>k);
+  let i=Math.max(0,pages.indexOf(first)); let markOn=false, picked=null;
   const P={};
   function draw(){
-    host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→</button><span>📖 עמוד '+(pages[i]+1)+'</span><button type="button" id="tpL" aria-label="עמוד הבא">←</button></div>'+
+    host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→</button><span>📖 עמוד '+(pages[i]+1)+' מתוך '+pages.length+'</span><button type="button" class="tp0" id="tp0" aria-label="להתחלה">⏮ להתחלה</button><button type="button" id="tpL" aria-label="עמוד הבא">←</button></div>'+
       '<div class="leaf'+(markOn?' markmode':'')+'" id="tpLeaf">'+pageHTML(pages[i])+'</div>';
-    $('tpR').disabled=i===0; $('tpL').disabled=i===pages.length-1;
+    $('tpR').disabled=i===0; $('tpL').disabled=i===pages.length-1; $('tp0').disabled=i===0;
+    $('tp0').onclick=()=>{ if(i>0){ i=0; draw(); } };
     $('tpR').onclick=()=>{ if(i>0){ i--; draw(); } }; $('tpL').onclick=()=>{ if(i<pages.length-1){ i++; draw(); } };
     const lf=$('tpLeaf');
     if(picked){ const e=lf.querySelector('[data-s="'+picked+'"]'); if(e) e.classList.add('mark'); }
