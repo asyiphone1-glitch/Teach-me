@@ -7321,6 +7321,21 @@ if(!lsGet('rh_seed_ziv_bio_1214')){ if(!DATES['up-ziv-bio1']){ DATES['up-ziv-bio
   if(!('up-ziv-bio1' in cur)) await dateSet('up-ziv-bio1','2026-12-14');
   lsSet('rh_seed_ziv_bio_cloud','1');
 }catch(e){} })();
+/* 🗑️ 17.12.2026 (ביקש ההורה): הגיאומטריה של רוני בוטלה ונמחקה — מוחקים גם מה שכבר נשמר בטלפון ובענן */
+(function(){ try{
+  const ID='roni-geom1', EX='up-roni-geom1';
+  try{ const L=JSON.parse(lsGet('tm_up_loc')||'[]')||[]; const N=L.filter(r=>r&&r.id!==ID); if(N.length!==L.length) lsSet('tm_up_loc',JSON.stringify(N)); }catch(e){}
+  if(DATES[EX]){ delete DATES[EX]; dSetLocal(DATES); }
+  if(lsGet('rh_del_roni_geom')) return;
+  (async function(){ try{
+    for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+    if(!(typeof DB!=='undefined'&&DB)) return;
+    try{ const d=await DB.doc('uploads/'+ID).get(); if(d.exists) await DB.doc('uploads/'+ID).delete(); }catch(e){}
+    const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
+    if(cur[EX]) await dateSet(EX,'');
+    lsSet('rh_del_roni_geom','1');
+  }catch(e){} })();
+}catch(e){} })();
 /* 📝 לשון והבעה של זיו — יום שלישי 15.12.2026 */
 if(!lsGet('rh_seed_ziv_lashon_1215')){ if(!DATES['up-ziv-lashon1']){ DATES['up-ziv-lashon1']='2026-12-15'; dSetLocal(DATES); } lsSet('rh_seed_ziv_lashon_1215','1'); }
 (async function(){ try{
@@ -13404,7 +13419,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612172030';
+  const TM_BUILD='202612172045';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
