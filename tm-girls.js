@@ -11,13 +11,15 @@
 (function(){
   function locked(){ try{ return !!localStorage.getItem('tm_lock'); }catch(e){ return false; } }
   if(locked()) return;
-  const COL={aviv:'#3FB28F',roni:'#E8708A',hili:'#EE9440',ziv:'#7F9BE0'};
+  const COL={aviv:'#3FB28F',roni:'#E8708A',hili:'#EE9440',ziv:'#7F9BE0',dad:'#E86A6A'};
   const KS=['aviv','roni','hili','ziv'];
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const short=v=>{ if(!v) return ''; const p=v.split('-'); return (+p[2])+'.'+(+p[1]); };
   let sel=null; try{ sel=localStorage.getItem('tm_gt_sel'); }catch(e){}
 
-  function card(pid){ const g=document.getElementById('gate'); return g&&g.querySelector('.gate-btn[data-p="'+pid+'"]'); }
+  function card(pid){ if(pid==='dad') return document.getElementById('dadRow'); const g=document.getElementById('gate'); return g&&g.querySelector('.gate-btn[data-p="'+pid+'"]'); }
+  /* 17.12.2026 (ביקש ההורה): אבא גם בסרגל הלשוניות — לשונית חמישית, אחרי ארבע הבנות */
+  const TABS=()=>card('dad')?KS.concat('dad'):KS;
   function stats(pid){ try{ return (typeof GSTATS!=='undefined'&&GSTATS[pid])||statsFor(pid,localE(pid)); }catch(e){ return {}; } }
   function exOf(pid,id){ return ((typeof EXAMS==='object'&&EXAMS[pid])||[]).find(x=>x.id===id)||null; }
   function ready(pid,x){ try{ return window.TM_READY&&x?TM_READY.pct(pid,x):null; }catch(e){ return null; } }
@@ -35,18 +37,28 @@
   }
 
   function tabs(){
-    return '<div id="gtTabs" class="gt-tabs" role="tablist" aria-label="הבנות">'+KS.map(p=>{
+    return '<div id="gtTabs" class="gt-tabs" role="tablist" aria-label="מי לומד">'+TABS().map(p=>{
       const c=card(p); if(!c) return '';
-      const img=c.querySelector('.gq-n img'), P=(typeof PROFILES==='object'&&PROFILES[p])||{name:p};
-      const a=alertFor(p), red=a&&a.c==='al-red';
+      const img=c.querySelector(p==='dad'?'.tm-av':'.gq-n img'), P=p==='dad'?{name:'אבא'}:(typeof PROFILES==='object'&&PROFILES[p])||{name:p};
+      const a=p==='dad'?null:alertFor(p), red=a&&a.c==='al-red';
       /* 14.12.2026: הבחירה לא נכנסת ל-HTML — היא מסומנת ב-mark() בלי לבנות את הסרגל מחדש (בנייה מחדש באמצע מגע "בלעה" את הלחיצה) */
       return '<button type="button" role="tab" class="gt-tab" data-gt="'+p+'" aria-selected="false" style="--gc:'+COL[p]+'">'+
         (img?'<img src="'+esc(img.getAttribute('src'))+'" alt="">':'')+'<span>'+esc(P.name)+'</span>'+(red?'<i class="gt-dot" title="צריך לתרגל"></i>':'')+'</button>';
     }).join('')+'</div>';
   }
 
+  function paneDad(c){
+    const col=COL.dad, img=c.querySelector('.tm-av'), ds=c.querySelector('.ds'), dt=c.querySelector('.dt');
+    let h='<div class="gt-head">'+(img?'<img src="'+esc(img.getAttribute('src'))+'" alt="">':'')+
+      '<div class="gt-hd"><div class="gt-nm"><b style="color:'+col+'">אבא</b></div></div></div>';
+    h+='<h3 class="gt-h3">מה אבא לומד</h3><table class="gt-t"><tbody><tr><th scope="row"><button type="button" class="gt-open gt-rn" data-gin="dad">'+esc(ds?ds.textContent:'🔤 אוצר מילים באנגלית')+' <span aria-hidden="true">‹</span></button>'+
+      (dt?'<span class="gt-wn">'+esc(dt.textContent)+'</span>':'')+'</th><td style="width:60px"><button type="button" class="gt-go" data-gin="dad" aria-label="להיכנס לאוצר המילים">←</button></td></tr></tbody></table>';
+    h+='<button type="button" class="gt-enter" data-gin="dad" style="background:'+col+'">להיכנס כמו אבא</button>';
+    return h;
+  }
   function pane(pid){
     const c=card(pid); if(!c) return '';
+    if(pid==='dad') return paneDad(c);
     const P=(typeof PROFILES==='object'&&PROFILES[pid])||{name:pid}, S=stats(pid), col=COL[pid];
     const img=c.querySelector('.gq-n img'), fl=c.querySelector('.gq-n .tm-fl'), ol=c.querySelector('.gq-ol .ol-chip');
     const tdy=[...c.querySelectorAll('.gq-ol .gq-st')].map(e=>e.textContent).find(t=>/באפליקציה היום/.test(t));
@@ -124,7 +136,7 @@
     if(t.dataset.gtg){ const o=c.querySelector('.gq-tg[data-id="'+t.dataset.gtg+'"]'); if(o) o.click(); setTimeout(draw,60); return; }
     if(t.dataset.gdt){ const o=c.querySelector('.gq-dt[data-dt="'+t.dataset.gdt+'"]'); if(o) o.click(); return; }
     if(t.dataset.grd){ const o=c.querySelector('.gq-rd'); if(o) o.click(); return; }
-    if(t.dataset.gin){ c.click(); }
+    if(t.dataset.gin){ c.click(); return; }
     if(t.dataset.gex){ /* לחיצה על שם המקצוע = נכנסים לילדה וישר לבחינה הזאת */
       const id=t.dataset.gex, x=exOf(sel,id);
       try{ setProfile(sel); }catch(er){ c.click(); }
@@ -135,8 +147,8 @@
   const st=document.createElement('style');
   st.textContent=
   '#gate.gt-on .gate-row{display:flex;flex-direction:column;gap:12px;}'+
-  '#gate.gt-on .gate-btn[data-p]{display:none!important;}'+
-  '.gt-tabs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:6px;margin:0 0 12px;border-radius:20px;background:var(--surface-2,#EDF0F7);}'+
+  '#gate.gt-on .gate-btn[data-p],#gate.gt-on #dadRow{display:none!important;}'+
+  '.gt-tabs{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;padding:6px;margin:0 0 12px;border-radius:20px;background:var(--surface-2,#EDF0F7);}'+
   '.gt-tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:76px;padding:7px 2px 6px;border:0;border-radius:14px;background:transparent;color:var(--ink,#1C2233);font-family:Heebo,sans-serif;font-weight:800;font-size:.95rem;cursor:pointer;-webkit-tap-highlight-color:transparent;}'+
   '.gt-tab img{width:44px;height:44px;border-radius:50%;object-fit:cover;}'+
   '.gt-tab.on{background:var(--gc);color:#10141C;box-shadow:0 2px 8px rgba(0,0,0,.18);}'+
