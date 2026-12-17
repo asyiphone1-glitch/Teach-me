@@ -28,10 +28,10 @@
   .hi .big{font-size:3.4rem;line-height:1;}
   .hi h1{font-family:'Fredoka','Heebo',sans-serif;font-size:1.9rem;color:var(--acc);margin:10px 0 4px;}
   .hi p{margin:0;color:var(--soft);font-size:1.05rem;}
-  .modes{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:10px;margin:22px 0 16px;}
-  .mode{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:1rem;color:var(--ink);}
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:10px;margin:22px 0 16px;}
+  .mode{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 2px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:1rem;color:var(--ink);}
   .mode .ic{font-size:1.15rem;line-height:1.1;}
-  .mode small{direction:ltr;font-family:'Fredoka','Heebo',sans-serif;font-weight:600;font-size:.95rem;color:var(--soft);}
+  .mode small{direction:ltr;white-space:nowrap;font-family:'Fredoka','Heebo',sans-serif;font-weight:600;font-size:.85rem;color:var(--soft);}
   .mode.on small{color:var(--acc);}
   .mode .st{font-size:.85rem;min-height:1.1em;line-height:1;}
   .mode.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);}
@@ -137,7 +137,7 @@
   const $=id=>document.getElementById(id);
   const H=new URLSearchParams(location.hash.slice(1));
   const NAME=H.get('p')||'', PID=H.get('pid')||'aviv';
-  const K_MISS='tm_hivur_miss_'+PID, K_HIST='tm_hivur_hist_'+PID, K_LVL='tm_hivur_lvl_'+PID;
+  const K_MISS='tm_hivur_miss_'+PID, K_HIST='tm_hivur_hist_'+PID, K_LVL='tm_hivur_lv2_'+PID;   /* lv2: מ-17.12 ערב יש רמה קלה חדשה (פנימית 0) */
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
   const ls=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
   const jget=(k,d)=>{ try{ return JSON.parse(lg(k))||d; }catch(e){ return d; } };
@@ -151,14 +151,15 @@
   const sndOk=()=>{ tone(660,.12,0); tone(880,.18,.1); };
   const sndBad=()=>{ tone(240,.22,0); };
 
-  /* ---------- 6 רמות ----------
+  /* ---------- 7 רמות (מספר פנימי 0–6, על המסך: רמה 1–7) ----------
+     0: עד 50, דו-ספרתי ± חד-ספרתי, חצי עם מעבר וחצי בלי (15+7, 33+6) — נוסף 17.12 ערב, ביקש ההורה
      1: דו-ספרתי ± חד-ספרתי, עם מעבר עשרת (87+3, 64−6)
      2: דו-ספרתי ± דו-ספרתי בלי מעבר, או שיוצא עגול (35+15, 64−23, 46+30)
      3: דו-ספרתי ± דו-ספרתי עם מעבר, עד 100 (47+28, 82−37)
      4: מעל 100: ± חד-ספרתי או עשרות שלמות (133+7, 152−8, 96+7, 145+30)
      5: תלת-ספרתי ± דו-ספרתי בלי מעבר (123+45, 187−64)
      6: תלת-ספרתי ± דו-ספרתי עם מעבר (133+39, 172−48, 67+48) */
-  const LV=[null,
+  const LV=[{ex:'15 + 7'},
     {ex:'87 + 3'},{ex:'35 + 15'},{ex:'47 + 28'},{ex:'133 + 7'},{ex:'187 − 64'},{ex:'133 + 39'}];
   const rnd=n=>Math.floor(Math.random()*n);
   const ri=(a,b)=>a+rnd(b-a+1);
@@ -167,7 +168,11 @@
   function gen(lv,op){
     for(let g=0;g<400;g++){
       let a,b, hard=Math.random()<0.7;
-      if(lv===1){
+      if(lv===0){
+        b=ri(2,9); const h0=Math.random()<0.5;
+        if(op==='+'){ a=ri(11,44); if(a+b>50) continue; if(h0!==carry(a,b)) continue; }
+        else { a=ri(15,50); if(a-b<10) continue; if(h0!==borrow(a,b)) continue; }
+      } else if(lv===1){
         b=ri(2,9);
         if(op==='+'){ a=ri(21,97); if(a+b>100) continue; if(hard!==carry(a,b)) continue; }
         else { a=ri(21,98); if(a-b<10) continue; if(hard!==borrow(a,b)) continue; }
@@ -251,20 +256,21 @@
   /* ---------- מצב ---------- */
   const hist=()=>jget(K_HIST,[]);
   const bestOf=lv=>{ const L=hist().filter(h=>h.lv===lv); return L.length?Math.max.apply(null,L.map(h=>h.g)):-1; };
-  function firstOpen(){ for(let l=1;l<=6;l++) if(bestOf(l)<PASS) return l; return 6; }
-  let lv=+lg(K_LVL)||firstOpen(), Q=[], i=0, val='', tries=0, res=[], t0=0, busy=false;
-  if(lv<1||lv>6) lv=1;
+  function firstOpen(){ for(let l=0;l<=6;l++) if(bestOf(l)<PASS) return l; return 6; }
+  let lv=lg(K_LVL)!==null?+lg(K_LVL):firstOpen(), Q=[], i=0, val='', tries=0, res=[], t0=0, busy=false;
+  if(!(lv>=0&&lv<=6)) lv=0;
+  const D=l=>l+1;   /* מספר הרמה על המסך */
 
   function paintModes(){
-    $('modes').innerHTML=LV.slice(1).map((L,k)=>{ const l=k+1, b=bestOf(l);
-      return '<button type="button" class="mode'+(l===lv?' on':'')+'" data-l="'+l+'"><span class="ic">רמה '+l+'</span><small>'+L.ex+'</small><span class="st">'+(b>=PASS?'⭐':'')+'</span></button>'; }).join('');
+    $('modes').innerHTML=LV.map((L,l)=>{ const b=bestOf(l);
+      return '<button type="button" class="mode'+(l===lv?' on':'')+'" data-l="'+l+'"><span class="ic">רמה '+D(l)+'</span><small>'+L.ex+'</small><span class="st">'+(b>=PASS?'⭐':'')+'</span></button>'; }).join('');
   }
   function home(){
     paintModes();
     if(NAME) $('hiName').textContent='היי '+NAME+'! בוחרים רמה. 20 תרגילים, ואז ציון 💪';
     const L=hist().filter(h=>h.lv===lv);
     if(L.length){ const best=Math.max.apply(null,L.map(h=>h.g)), last=L[L.length-1];
-      $('best').innerHTML='ברמה '+lv+': ציון אחרון <b>'+last.g+'</b> · הכי גבוה <b>'+best+'</b>'+(best===100?' 🏆':''); }
+      $('best').innerHTML='ברמה '+D(lv)+': ציון אחרון <b>'+last.g+'</b> · הכי גבוה <b>'+best+'</b>'+(best===100?' 🏆':''); }
     else $('best').textContent='';
     const miss=jget(K_MISS,{}), n=Object.keys(miss).filter(k=>miss[k]>0&&(fromKey(k)||{}).lv===lv).length;
     $('missNote').textContent=n?('🎯 '+(n>6?6:n)+' תרגילים שהיו קשים יחזרו בסבב'):'';
@@ -354,10 +360,10 @@
       '<div class="g"><b id="gNum">0</b><span>ציון</span></div></div>'+
       '<h2>'+msg+'</h2>'+
       (g>prevBest&&prevBest>=0?'<div style="color:var(--ok);font-weight:800">🎉 שיא חדש!</div>':'')+
-      (up?'<div class="lvup">⭐ עברת את רמה '+lv+'! אפשר לעלות לרמה '+(lv+1)+'</div>':(g>=PASS&&lv===6?'<div class="lvup">👑 עברת את הרמה הכי גבוהה!</div>':''))+
+      (up?'<div class="lvup">⭐ עברת את רמה '+D(lv)+'! אפשר לעלות לרמה '+D(lv+1)+'</div>':(g>=PASS&&lv===6?'<div class="lvup">👑 עברת את הרמה הכי גבוהה!</div>':''))+
       '<div class="stats"><div>✓ <b>'+first+'</b> מתוך 20 בפעם הראשונה</div><div>⏱️ <b>'+tm+'</b></div></div>'+
       (wrong.length?'<div class="rev"><h3>🎯 כדאי לחזור על:</h3><div class="chips">'+wrong.map(q=>'<span>'+fact(q)+'</span>').join('')+'</div></div>':'<div class="rev"><h3>🙌 כל התרגילים נכונים מהפעם הראשונה!</h3></div>')+
-      '<div class="btns">'+(up?'<button type="button" class="go" id="upBtn">⬆️ לרמה '+(lv+1)+'</button><button type="button" class="ghost" id="again">🔁 עוד סבב ברמה '+lv+'</button>':'<button type="button" class="go" id="again">🔁 עוד סבב</button>')+'<button type="button" class="ghost" id="toHome">סיום</button></div>';
+      '<div class="btns">'+(up?'<button type="button" class="go" id="upBtn">⬆️ לרמה '+D(lv+1)+'</button><button type="button" class="ghost" id="again">🔁 עוד סבב ברמה '+D(lv)+'</button>':'<button type="button" class="go" id="again">🔁 עוד סבב</button>')+'<button type="button" class="ghost" id="toHome">סיום</button></div>';
     show('sEnd');
     requestAnimationFrame(()=>setTimeout(()=>{ const a=$('arc'); if(a) a.style.strokeDashoffset=C*(1-g/100); },60));
     let n=0; const st=Math.max(1,Math.round(g/25)); const iv=setInterval(()=>{ n=Math.min(g,n+st); $('gNum').textContent=n; if(n>=g) clearInterval(iv); },30);
