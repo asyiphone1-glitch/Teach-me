@@ -11621,7 +11621,8 @@ html.tm-locked .nv-kid,html.tm-locked #hubBack,html.tm-locked #switchBtn,html.tm
 .tt-top{display:flex;flex-direction:column;align-items:center;}
 .tt-boss{display:flex;align-items:center;gap:10px;background:#FFF1CC;border:2px solid #E2A72E;border-radius:16px;padding:8px 14px 8px 10px;min-width:230px;}
 .tt-boss.cl{background:#FBE6DC;border-color:#D97757;}
-.tt-boss b{display:block;font-size:1rem;}
+.tt-boss b{display:block;font-size:1rem;color:#2B1D14;}
+#teamOv{z-index:95;}
 .tt-boss small{display:block;font-size:.8rem;color:#5b4a2e;line-height:1.35;}
 .tt-vl{width:3px;height:16px;background:var(--line,#DCCFB4);border-radius:2px;}
 .tt-grp{border:2px solid var(--line,#E1D6BF);border-radius:18px;padding:10px 10px 4px;margin-top:12px;position:relative;}
@@ -11714,18 +11715,24 @@ html.tm-locked .nv-kid,html.tm-locked #hubBack,html.tm-locked #switchBtn,html.tm
       TEAM.map(G=>'<div class="tt-grp"><span class="gh">'+G.g+'</span>'+G.m.map(p=>
         '<div class="tt-m"><span class="tt-av">'+face(p.f)+'</span><span class="w"><b>'+E(p.n)+''+'</b><span class="r">'+E(p.r)+'</span><small>'+E(p.x)+'</small></span></div>').join('')+'</div>').join('');
   }
-  /* 1.11.2026 (לבקשת ההורה): הצוות רק בתחתית מסך "מי לומדת עכשיו?" — לא אצל כל ילדה */
-  function place(){
-    const gate=document.getElementById('gate'); if(!gate) return;
-    const row=gate.querySelector('.gate-row'); if(!row) return;
-    let c=document.getElementById('tmTeam');
-    if(!c){ c=document.createElement('div'); c.id='tmTeam'; c.className='tm-team'; c.innerHTML=html(); }
-    const last=['exCal','gqAlerts','wkStrip','pdCard'].map(id=>document.getElementById(id)).find(el=>el&&gate.contains(el))||row;
-    if(last.nextElementSibling!==c) last.after(c);
+  /* 18.12.2026 (ביקש ההורה): הצוות עבר מתחתית מסך "מי לומדת עכשיו?" לאזור ההורים — כפתור "👥 הצוות" */
+  function open(){
+    let ov=document.getElementById('teamOv');
+    if(!ov){ ov=document.createElement('div'); ov.id='teamOv'; ov.className='ov';
+      ov.innerHTML='<div class="ov-box"><div class="dash-top"><button type="button" id="teamClose">סגירה</button></div><div class="tm-team">'+html()+'</div></div>';
+      document.body.appendChild(ov);
+      ov.querySelector('#teamClose').onclick=()=>ov.classList.remove('show');
+      ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('show'); }); }
+    ov.classList.add('show'); ov.scrollTop=0;
   }
-  window.tmTeamPlace=place;
-  const start=()=>{ const gate=document.getElementById('gate'); if(!gate){ setTimeout(start,500); return; }
-    place(); setTimeout(place,2500); setInterval(()=>{ if(!gate.classList.contains('hide')&&!document.hidden) place(); },3000); };
+  window.tmTeamOpen=open;
+  function add(){
+    const old=document.getElementById('tmTeam'); if(old) old.remove();
+    const top=document.querySelector('#parentBox .dash-top'); if(!top||document.getElementById('dTeam')) return;
+    const b=document.createElement('button'); b.type='button'; b.id='dTeam'; b.textContent='👥 הצוות'; b.onclick=open; top.appendChild(b);
+  }
+  const start=()=>{ const box=document.getElementById('parentBox'); if(!box){ setTimeout(start,500); return; }
+    add(); new MutationObserver(add).observe(box,{childList:true,subtree:true}); };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
@@ -13419,7 +13426,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612180150';
+  const TM_BUILD='202612180210';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
