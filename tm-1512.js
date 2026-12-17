@@ -34,11 +34,13 @@
   const right=()=>{ try{ playCorrectSound(); }catch(e){} }, wrong=()=>{ try{ playWrongSound(); }catch(e){} };
 
   /* החומר של בחינה מהצ׳אט: נושאים + שאלות סגורות */
+  /* 📐 17.12.2026: סרטוט + ∢ABC משמאל לימין */
+  function GB(t){ return window.TM_GEOBIDI?TM_GEOBIDI(E(t),t):E(t); }
   function mat(pid,exId){
     let B=[]; try{ B=(window.TM_UP&&TM_UP.ready)?TM_UP.ready(pid,exId)||[]:[]; }catch(e){ B=[]; }
     const T=[], Q=[];
     B.forEach(r=>((r.mat&&r.mat.topics)||[]).forEach(t=>{ if(!t||!t.t) return; T.push({t:t.t,ex:String(t.ex||''),tip:t.tip||''});
-      (t.q||[]).forEach(q=>{ if(q&&Array.isArray(q.o)&&q.o[q.a]!=null&&q.o.length>=2) Q.push({q:q.q,o:q.o.slice(),c:q.o[q.a],tp:t.t}); }); }));
+      (t.q||[]).forEach(q=>{ if(q&&Array.isArray(q.o)&&q.o[q.a]!=null&&q.o.length>=2) Q.push({q:q.q,o:q.o.slice(),c:q.o[q.a],tp:t.t,pic:q.pic||''}); }); }));
     return {T,Q};
   }
 
@@ -301,7 +303,7 @@ html.sis #wkStrip,html.sis #wkHubBtn{display:none!important;}
     function step(){
       if(S.i>=Q.length) return end();
       const q=Q[S.i];
-      B.innerHTML='<p class="t15-note">שאלה '+(S.i+1)+' מתוך '+Q.length+' · 👨 אבא עונה</p><div class="t15-card"><p class="t15-big">'+E(q.q)+'</p><div class="t15-g">'+q.o.map((o,k)=>'<button type="button" class="t15-b" data-k="'+k+'">'+E(o)+'</button>').join('')+'</div></div>';
+      B.innerHTML='<p class="t15-note">שאלה '+(S.i+1)+' מתוך '+Q.length+' · 👨 אבא עונה</p><div class="t15-card"><p class="t15-big">'+GB(q.q)+'</p>'+(q.pic?'<div class="tm-pic">'+q.pic+'</div>':'')+'<div class="t15-g">'+q.o.map((o,k)=>'<button type="button" class="t15-b" data-k="'+k+'">'+GB(o)+'</button>').join('')+'</div></div>';
       B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>judge(q,q.o[+b.dataset.k],b));
     }
     function judge(q,ans,btn){
