@@ -63,8 +63,8 @@ p{margin:0 0 8px;line-height:1.6;}
 .leaf.in-l{animation:inL .28s ease;} .leaf.in-r{animation:inR .28s ease;}
 @keyframes inL{from{opacity:0;transform:translateX(-30px);}to{opacity:1;transform:none;}}
 @keyframes inR{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:none;}}
-.txt{font-family:'Frank Ruhl Libre','Heebo',serif;font-size:1.32rem;line-height:1.95;}
-.txt p{margin:0 0 .65em;line-height:1.95;}
+.txt{font-family:'Frank Ruhl Libre','Heebo',serif;font-size:1.6rem;line-height:1.9;font-weight:500;}
+.txt p{margin:0 0 .7em;line-height:1.9;}
 .s{border-radius:6px;transition:background .2s;}
 .s.say{background:#FFF6CF;}
 .s.mark{background:#FFE08A;box-shadow:0 0 0 2px #F3C343;}
@@ -83,18 +83,27 @@ p{margin:0 0 8px;line-height:1.6;}
 .gate .stuck{border-color:#E9CF9D;background:var(--warn-soft);color:#7A4E0E;}
 .nav{display:flex;gap:8px;margin-top:8px;}
 .nav .go{margin:0;flex:2;} .nav .ghost{flex:1;}
+/* 17.12.2026 לילה (ביקש ההורה): כפתורי דפדוף גדולים, אותו גודל, תמיד באותו מקום */
+.flip{display:flex;gap:10px;margin-top:10px;}
+.flip button{flex:1;height:64px;border-radius:18px;font-size:1.25rem;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--acc);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;}
+.flip button.nx{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 #134650;}
+.flip button.nx.ok{background:var(--ok);border-color:var(--ok);box-shadow:0 3px 0 #1E6A40;}
+.flip button[disabled]{opacity:.3;box-shadow:none;}
+.flip button:active{transform:translateY(2px);}
+.stk{display:block;width:100%;margin-top:8px;border:2px solid #E9CF9D;background:var(--warn-soft);color:#7A4E0E;border-radius:16px;padding:11px;font-size:1.02rem;font-weight:800;}
 .tip{font-size:.9rem;color:var(--soft);text-align:center;margin-top:6px;min-height:1.2em;}
 
 /* תצוגה מפוצלת: הטקסט תמיד גלוי ליד אזור העבודה */
-.split{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,44%) minmax(0,1fr);gap:8px;}
+.split{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,52%) minmax(0,1fr);gap:8px;}
 .split .pane{min-height:0;display:flex;flex-direction:column;}
 .split .pane .leaf{padding:12px 14px;}
-.split .pane .txt{font-size:1.12rem;line-height:1.8;}
+.split .pane .txt{font-size:1.4rem;line-height:1.8;}
 .split .pane .txt p{line-height:1.8;}
-.pane-nav{display:flex;align-items:center;gap:6px;padding:0 2px 4px;font-size:.85rem;font-weight:800;color:var(--acc);}
-.pane-nav span{flex:1;}
-.pane-nav button{width:48px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:1.15rem;color:var(--acc);}
-.pane-nav button.tp0{width:auto;padding:0 10px;font-size:.85rem;}
+.pane-nav{display:flex;align-items:center;gap:8px;padding:0 2px 6px;font-size:1rem;font-weight:800;color:var(--acc);}
+.pane-nav span{flex:1;text-align:center;font-size:.92rem;line-height:1.2;}
+.pane-nav button{min-width:96px;height:56px;border-radius:16px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1.1rem;color:var(--acc);padding:0 10px;}
+.pane-nav button#tpL{background:var(--acc);border-color:var(--acc);color:#fff;}
+.pane-nav button.tp0{min-width:0;width:56px;padding:0;font-size:1.2rem;}
 .pane-nav button[disabled]{opacity:.3;}
 .work{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px;}
 @media (min-width:760px) and (orientation:landscape), (min-width:900px){
@@ -621,21 +630,25 @@ function read(m,dir){
   gateUI(passed);
   function gateUI(ok){
     const g=$('gateBox');
+    const last=pi===NP-1, segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
+    const nxT=segEnd?'🎯 מה העיקר? ←':'הבא ←';
+    const prevB='<button type="button" id="nPrev"'+(pi>0?'':' disabled')+'>→ הקודם</button>';
     if(!ok){
-      g.innerHTML='<div class="gate"><button type="button" class="yes" id="gYes">✅ הכול ברור לי</button><button type="button" class="stuck" id="gStuck">🤔 נתקעתי במשהו</button></div><div class="tip">'+(pi===0?'בסוף כל עמוד — עוצרים רגע ובודקים את עצמנו.':'')+'</div>';
-      $('gYes').onclick=()=>{ pass('ok'); };
+      /* לחיצה על "הבא" = "הכול ברור לי" (שער העצירה נשמר, בלי לחיצה נוספת) */
+      g.innerHTML='<div class="flip">'+prevB+'<button type="button" class="nx ok" id="gYes">✅ ברור · '+nxT+'</button></div>'+
+        '<button type="button" class="stk" id="gStuck">🤔 נתקעתי במשהו</button>';
+      $('gYes').onclick=()=>{ pass('ok'); nextPage(); };
+      $('nPrev').onclick=()=>{ if(pi>0) prevPage(); };
       $('gStuck').onclick=()=>{ leaf.dataset.stuck='1'; leaf.classList.add('markmode');
         g.innerHTML=coach('בסדר גמור, ככה קוראים טוב. <b>געי במילה</b> שבה נתקעת (או במילה מתוך המשפט שלא הבנת).','warn')+'<button type="button" class="ghost" id="gCancel" style="width:100%">התבלבלתי — הכול ברור</button>';
         $('gCancel').onclick=()=>{ leaf.dataset.stuck=''; leaf.classList.remove('markmode'); gateUI(false); }; };
     } else {
-      const last=pi===NP-1, segEnd=pi===NP-1||PAGES[pi+1].seg!==seg;
-      g.innerHTML='<div class="nav">'+(pi>0?'<button type="button" class="ghost" id="nPrev">→ הקודם</button>':'')+
-        '<button type="button" class="go" id="nNext">'+(segEnd?'🎯 מה העיקר? ←':'הבא ←')+'</button></div>'+
-        '<div class="tip">'+(segEnd?'סיימת מקטע — עכשיו נמצא מה הכי חשוב בו.':'אפשר גם להחליק את הדף')+'</div>';
-      $('nNext').onclick=nextPage; if($('nPrev')) $('nPrev').onclick=prevPage;
+      g.innerHTML='<div class="flip">'+prevB+'<button type="button" class="nx" id="nNext">'+nxT+'</button></div>'+
+        (segEnd?'<div class="tip">סיימת מקטע — עכשיו נמצא מה הכי חשוב בו.</div>':'');
+      $('nNext').onclick=nextPage; $('nPrev').onclick=()=>{ if(pi>0) prevPage(); };
     }
   }
-  function pass(how){ S.gates[pi]=how; S.maxPage=Math.max(S.maxPage,pi); save(true); leaf.dataset.stuck=''; leaf.classList.remove('markmode'); unsheet(); gateUI(true); }
+  function pass(how){ S.gates[pi]=how; S.maxPage=Math.max(S.maxPage,pi); save(true); leaf.dataset.stuck=''; leaf.classList.remove('markmode'); unsheet(); if(how!=='ok') gateUI(true); }
   function stuckWizard(w){
     const c=w.dataset.w, sEl=w.closest('.s'), id=sEl.dataset.s, k=+id.split('-')[1];
     const prev=leaf.querySelector('[data-s="'+pi+'-'+(k-1)+'"]'), nxt=leaf.querySelector('[data-s="'+pi+'-'+(k+1)+'"]');
@@ -684,12 +697,14 @@ function textPane(host,pages,startIdx,onMark){
   let i=Math.max(0,pages.indexOf(first)); let markOn=false, picked=null;
   const P={};
   function draw(){
-    host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→</button><span>📖 עמוד '+(pages[i]+1)+' מתוך '+pages.length+'</span><button type="button" class="tp0" id="tp0" aria-label="להתחלה">⏮ להתחלה</button><button type="button" id="tpL" aria-label="עמוד הבא">←</button></div>'+
+    host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→ הקודם</button><span>עמוד '+(pages[i]+1)+' מתוך '+pages.length+'</span><button type="button" class="tp0" id="tp0" aria-label="להתחלה">⏮</button><button type="button" id="tpL" aria-label="עמוד הבא">הבא ←</button></div>'+
       '<div class="leaf'+(markOn?' markmode':'')+'" id="tpLeaf">'+pageHTML(pages[i])+'</div>';
     $('tpR').disabled=i===0; $('tpL').disabled=i===pages.length-1; $('tp0').disabled=i===0;
     $('tp0').onclick=()=>{ if(i>0){ i=0; draw(); } };
     $('tpR').onclick=()=>{ if(i>0){ i--; draw(); } }; $('tpL').onclick=()=>{ if(i<pages.length-1){ i++; draw(); } };
     const lf=$('tpLeaf');
+    let x0=null; lf.addEventListener('touchstart',e=>{ x0=e.touches[0].clientX; },{passive:true});
+    lf.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0; x0=null; if(dx>60&&i<pages.length-1){ i++; draw(); } else if(dx<-60&&i>0){ i--; draw(); } },{passive:true});
     if(picked){ const e=lf.querySelector('[data-s="'+picked+'"]'); if(e) e.classList.add('mark'); }
     if(P.hint){ P.hint.forEach(h=>{ const e=lf.querySelector('[data-s="'+h+'"]'); if(e) e.classList.add('hint'); }); }
     lf.addEventListener('click',e=>{
