@@ -11679,29 +11679,24 @@ html.tm-locked .nv-kid,html.tm-locked #hubBack,html.tm-locked #switchBtn,html.tm
   const claudeAv='<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#FBE6DC"/><g transform="translate(50 50)" fill="#D97757">'+
     [0,30,60,90,120,150,180,210,240,270,300,330].map((a,i)=>'<rect x="-3.5" y="-34" width="7" height="'+(i%2?22:30)+'" rx="3.5" transform="rotate('+a+')"/>').join('')+'</g><circle cx="50" cy="50" r="9" fill="#D97757"/></svg>';
 
+  /* 18.12.2026 (ביקש ההורה: "תאחד"): אותו צוות כמו בהוראות הפרויקט — עידו, ד״ר נגה, יואב, מאיה (+ שרון, אושרה 13.12) */
   const TEAM=[
-    {g:'🧠 למידה וזיכרון',m:[
-      {n:'פרופ׳ אריאל',r:'פרופסור לשיטות למידה של ילדים',x:'מרצה בכיר בהרווארד ובעוד אוניברסיטאות מובילות בארה״ב. ממליץ איך ללמוד הכי טוב.',neu:1,
-        f:{hs:'bald',hair:'#B9B2A4',beard:'#C9C2B4',glasses:1,shirt:'#7A2E3A',bow:1,acc:'cap',bg:'#F3E7D7'}},
-      {n:'ד״ר נועה',r:'מומחית לשיטות למידה לילדים',x:'דואגת שהחומר יהיה ברור, כיפי ונשאר בראש.',
-        f:{hs:'long',hair:'#5A3A22',glasses:1,shirt:'#2A9D8F',acc:'bulb',bg:'#E3F4F1'}},
-      {n:'מיכל',r:'מומחית לשינון ומעצבת',x:'טריקים לזכור וכרטיסי זיכרון.',
-        f:{hs:'bun',hair:'#B4540C',shirt:'#E0447F',acc:'brush',bg:'#FCE8F0'}}
-    ]},
-    {g:'🎨 עיצוב ופשטות',m:[
-      {n:'רון',r:'מומחה לעיצוב מסכים (UI)',x:'20 שנה באפל — עיצב מסכים לאייפון ולאפליקציות. דואג שכל מסך יהיה יפה וברור.',neu:1,
-        f:{hs:'short',hair:'#8C8C8C',beard:'#9A9A9A',shirt:'#2B2B2B',acc:'phone',bg:'#EDEDED'}},
-      {n:'יואב',r:'שומר על פשטות',x:'מעט כפתורים, מעט הסברים — שיהיה קל להתמצא.',
-        f:{hs:'curly',hair:'#2B1D14',shirt:'#17794D',collar:1,acc:'oneBtn',bg:'#E4F3E8'}}
-    ]},
     {g:'🛠️ פיתוח ואיכות',m:[
-      {n:'עומר',r:'מפתח בכיר',x:'בונה את האפליקציה: מהירות, שמירה וסנכרון.',
-        f:{hs:'side',hair:'#1E1E1E',shirt:'#3F7BE6',acc:'laptop',bg:'#E3ECFA'}},
-      {n:'שירה',r:'מומחית לאיתור באגים ובקרת איכות',x:'בודקת כל מסך וכל כפתור לפני שהוא מגיע לבנות.',neu:1,
-        f:{hs:'long',hair:'#1E1E1E',shirt:'#6B4FBB',acc:'lens',bg:'#EEE8FA'}}
+      {n:'עידו',r:'מפתח בכיר ובודק איכות',x:'שומר שהאפליקציה מהירה, יציבה ובלי באגים, ושהעברית והקול נשמעים טוב.',
+        f:{hs:'side',hair:'#1E1E1E',shirt:'#3F7BE6',acc:'laptop',bg:'#E3ECFA'}}
+    ]},
+    {g:'🧠 למידה וזיכרון',m:[
+      {n:'ד״ר נגה',r:'מומחית לשיטות למידה לילדים',x:'דואגת שהחומר יהיה ברור, כיפי, ולא קשה מדי או קל מדי.',
+        f:{hs:'long',hair:'#5A3A22',glasses:1,shirt:'#2A9D8F',acc:'bulb',bg:'#E3F4F1'}},
+      {n:'יואב',r:'מומחה לזיכרון',x:'דואג שהחומר יישאר בראש גם אחרי שבוע: חזרות, טריקים לזכור ושליפה מהראש.',neu:1,
+        f:{hs:'curly',hair:'#2B1D14',shirt:'#E0447F',acc:'brush',bg:'#FCE8F0'}}
+    ]},
+    {g:'🎨 פשטות ועיצוב',m:[
+      {n:'מאיה',r:'שומרת הפשטות',x:'מעט כפתורים, מעט הסברים, שיהיה קל להתמצא. יש לה זכות וטו על כל דבר שמסבך.',
+        f:{hs:'bun',hair:'#B4540C',shirt:'#17794D',collar:1,acc:'oneBtn',bg:'#E4F3E8'}}
     ]},
     {g:'💼 עסקים וצמיחה',m:[
-      {n:'שרון',r:'יזמית עסקית',x:'הקימה חברות לימוד שהגיעו למיליוני משפחות. בכל ישיבה מביאה רעיון עסקי אחד: מוצר, מחיר, שיווק והשקה.',neu:1,
+      {n:'שרון',r:'יזמית עסקית',x:'בכל ישיבה מביאה רעיון עסקי אחד: מוצר, מחיר, שיווק והשקה.',neu:1,
         f:{hs:'long',hair:'#5A3A22',shirt:'#0F4C81',collar:1,acc:'rocket',bg:'#E6F0FA'}}
     ]}
   ];
@@ -11709,8 +11704,6 @@ html.tm-locked .nv-kid,html.tm-locked #hubBack,html.tm-locked #switchBtn,html.tm
   function html(){
     return '<h3>👥 הצוות שבונה את teach-me</h3><p class="sub">כל רעיון עובר דרך הצוות, וההורים מאשרים</p>'+
       '<div class="tt-top"><div class="tt-boss"><span class="tt-av">'+face({hs:'short',hair:'#2B1D14',shirt:'#F7F7F7',acc:'tie',bg:'#FFF6DE'})+'</span><span><b>אבא ואמא</b><small>הבעלים · מאשרים כל שינוי</small></span></div>'+
-      '<div class="tt-vl"></div><div class="tt-boss"><span class="tt-av">'+face({hs:'side',hair:'#4A4A4A',glasses:1,shirt:'#1F2F4F',acc:'tie',bg:'#FFF6DE'})+'</span><span><b>דניאל <span class="tt-new">חדש</span></b><small>מנכ״ל · אוסף את ההמלצות של כולם ומציג להורים</small></span></div>'+
-      '<div class="tt-vl"></div><div class="tt-boss"><span class="tt-av">'+face({hs:'bun',hair:'#2B1D14',shirt:'#C2410C',acc:'bulb',bg:'#FFF6DE'})+'</span><span><b>תמר <span class="tt-new">חדש</span></b><small>ראש צוות · מחלקת עבודה ובודקת שהמחקר עמוק</small></span></div>'+
       '<div class="tt-vl"></div><div class="tt-boss cl"><span class="tt-av">'+claudeAv+'</span><span><b>Claude</b><small>בונה בפועל · ממלא את כל התפקידים</small></span></div><div class="tt-vl"></div></div>'+
       TEAM.map(G=>'<div class="tt-grp"><span class="gh">'+G.g+'</span>'+G.m.map(p=>
         '<div class="tt-m"><span class="tt-av">'+face(p.f)+'</span><span class="w"><b>'+E(p.n)+''+'</b><span class="r">'+E(p.r)+'</span><small>'+E(p.x)+'</small></span></div>').join('')+'</div>').join('');
@@ -13426,7 +13419,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612180210';
+  const TM_BUILD='202612180735';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
