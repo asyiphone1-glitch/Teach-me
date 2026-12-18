@@ -136,21 +136,25 @@ body.kd-on .trail{padding:6px 12px 4px;}
 .kbar .ks small{font-size:.68rem;font-weight:700;}
 .kbar button[disabled]{opacity:.3;box-shadow:none;}
 .kbar button:active{transform:translateY(2px);}
-/* שאלות: טקסט 2/3 למעלה, שאלה 1/3 למטה */
-.split{grid-template-rows:minmax(0,64%) minmax(0,1fr);gap:6px;}
-.split .pane .leaf{padding:14px 18px;}
-.split .pane .txt{font-size:1.3rem;line-height:1.75;}
+/* 18.12.2026 (ביקש ההורה): בשאלות — מסך מלא לשאלה ולתשובות. כפתור "📖 לקטע הקריאה" = מסך מלא של הטקסט,
+   והשאלה (בלי התשובות) נעוצה למעלה. "✍️ לענות" מחזיר לשאלה. */
+.split{display:flex !important;flex-direction:column;gap:8px;grid-template-rows:none !important;grid-template-columns:none !important;}
+.split .tview,.split .qview{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;}
+.split.mq .tview{display:none;} .split.mt .qview{display:none;}
+.split .pane{flex:1;min-height:0;display:flex;flex-direction:column;}
+.split .pane .leaf{padding:20px 22px 14px;}
+.split .pane .txt{font-size:1.45rem;line-height:1.85;}
+.pin{background:var(--acc-soft);border-radius:14px;padding:9px 12px;font-weight:800;font-size:1.02rem;line-height:1.4;color:#123F48;display:flex;gap:8px;align-items:flex-start;}
+.pin small{display:block;font-weight:600;font-size:.82rem;color:var(--soft);}
+.pin.mk{background:var(--warn-soft);color:#7A4E0E;}
 .pane-nav{padding:6px 2px 0;order:2;}
-.pane-nav button{min-width:84px;height:46px;font-size:1rem;border-radius:14px;}
-.pane-nav button.tp0{width:46px;}
-.split .work{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:8px 12px;}
-.split .work h2{font-size:1.05rem;margin:2px 0 4px;}
-.split .work p{margin:0 0 4px;line-height:1.45;font-size:.95rem;}
-.split .work .opts{gap:6px;margin:4px 0;}
-.split .work .chip{padding:8px 11px;font-size:.98rem;}
-.split .work .steps{margin:0 0 4px;}
-.split .work .coach{margin:6px 0;padding:8px 10px;font-size:.93rem;}
-.split .work .go{padding:11px;font-size:1.05rem;margin-top:6px;}
+.pane-nav button{min-width:84px;height:48px;font-size:1rem;border-radius:14px;}
+.pane-nav button.tp0{width:48px;}
+.split .work{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;}
+.vbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:56px;border-radius:16px;font-size:1.1rem;font-weight:800;border:2px solid var(--line);background:#fff;color:var(--acc);flex:none;}
+.vbtn.pr{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 #134650;}
+.vbtn.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 3px 0 #1E6A40;}
+.seeT{border:1.5px solid var(--acc);background:#fff;color:var(--acc);border-radius:12px;padding:6px 10px;font-weight:800;font-size:.92rem;margin-top:6px;}
 .steps{display:flex;gap:6px;margin:2px 0 6px;}
 .steps b{flex:1;height:5px;border-radius:4px;background:#E8DFCB;} .steps b.on{background:var(--acc);}
 
@@ -518,7 +522,7 @@ function pageHTML(pi,opt){
   }).join(' ')+'</p>').join('')+'</div>';
 }
 /* גודל אותיות שמתאים לדף בלי גלילה (כמו בקינדל): מקטינים רק כשצריך, ואז נשארים באותו גודל בכל הפרק */
-const FIT={kd:1.5,pane:1.3};
+const FIT={kd:1.5,pane:1.45};
 function fitText(leaf,key,min){
   const t=leaf&&leaf.querySelector('.txt'); if(!t) return;
   let f=FIT[key]; t.style.fontSize=f+'rem';
@@ -772,28 +776,43 @@ function textPane(host,pages,startIdx,onMark){
   P.go=pg=>{ const k=pages.indexOf(pg); if(k>=0){ i=k; draw(); } };
   P.hl=ids=>{ P.hint=ids; draw(); };
   P.picked=()=>picked;
+  P.redraw=()=>draw();
   draw(); return P;
 }
-function splitUI(m){ m.innerHTML='<div class="split"><div class="pane" id="pane"></div><div class="work" id="work"></div></div>'; return {pane:$('pane'),work:$('work')}; }
+function splitUI(m){
+  m.innerHTML='<div class="split mq" id="split">'+
+    '<div class="tview"><div class="pin" id="pin"></div><div class="pane" id="pane"></div><button type="button" class="vbtn pr" id="toQ">✍️ לענות על השאלה</button></div>'+
+    '<div class="qview"><div class="work" id="work"></div><button type="button" class="vbtn" id="toT">📖 לחזור לקטע הקריאה</button></div></div>';
+  const ui={pane:$('pane'),work:$('work'),tp:null,pinTxt:'',
+    pin(html){ ui.pinTxt=html; ui.paintPin(); },
+    paintPin(mk){ const p=$('pin'); if(!p) return; p.classList.toggle('mk',!!mk); p.innerHTML=mk?'<span>👆</span><div>'+mk+'</div>':'<span>❓</span><div>'+ui.pinTxt+'</div>'; },
+    show(v){ stopSay(); const sp=$('split'); if(!sp) return; sp.classList.toggle('mq',v==='q'); sp.classList.toggle('mt',v==='t'); if(v==='t'&&ui.tp) ui.tp.redraw(); }
+  };
+  $('toQ').onclick=()=>ui.show('q'); $('toT').onclick=()=>ui.show('t');
+  ui.work.addEventListener('click',e=>{ if(e.target.closest('.seeT')) ui.show('t'); });
+  return ui;
+}
+const seeT='<br><button type="button" class="seeT">📖 לראות בקטע</button>';
 
 /* --- תחנה 4: מה העיקר? (3 צעדים, הכול בבחירה) --- */
 function sum(m){
   trail(3);
   const si=+S.scr.split(':')[1], G=SEGS[si];
-  const ui=splitUI(m); const TP=textPane(ui.pane,G.pages,0);
+  const ui=splitUI(m); const TP=textPane(ui.pane,G.pages,0); ui.tp=TP;
   let step=Math.min(3,S['sumStep'+si]||1);
+  const PINQ=['על מי או על מה המקטע הזה?','איך המקטע בנוי?','איזה משפט מספר מה הכי חשוב במקטע?'];
   draw();
   function head(){ return '<div class="steps">'+[1,2,3].map(n=>'<b class="'+(n<=step?'on':'')+'"></b>').join('')+'</div><h2>🎯 מה העיקר? · '+esc(G.name)+'</h2>'; }
   function draw(){
     S['sumStep'+si]=step; save();
-    const w=ui.work;
+    const w=ui.work; ui.pin('<small>🎯 מה העיקר? · '+esc(G.name)+' · צעד '+step+'</small>'+PINQ[step-1]); ui.show('q');
     if(step===1){
       w.innerHTML=head()+'<p><b>צעד 1:</b> על מי או על מה המקטע הזה?</p><div class="opts">'+mix(G.topic.opts.length).map(i=>'<button type="button" class="chip" data-i="'+i+'">'+esc(G.topic.opts[i])+'</button>').join('')+'</div><div id="fb"></div>';
       let tries=0;
       w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{
         const i=+b.dataset.i;
         if(i===G.topic.ok){ b.classList.add('ok'); $('fb').innerHTML=coach('נכון. '+esc(G.topic.why),'ok')+'<button type="button" class="go" id="nx">לצעד 2 ←</button>'; $('nx').onclick=()=>{ step=2; draw(); }; }
-        else { tries++; b.classList.add('no'); $('fb').innerHTML=coach(tries<2?'כיוון מעניין — זה מופיע, אבל רק לרגע. <b>על מה מדברים ברוב העמודים?</b> דפדפי למעלה ובדקי.':esc(G.topic.why),'warn'); }
+        else { tries++; b.classList.add('no'); $('fb').innerHTML=coach(tries<2?'כיוון מעניין — זה מופיע, אבל רק לרגע. <b>על מה מדברים ברוב העמודים?</b> חזרי לקטע ובדקי.'+seeT:esc(G.topic.why),'warn'); }
       });
     } else if(step===2){
       w.innerHTML=head()+'<p><b>צעד 2:</b> איך המקטע בנוי?</p><div class="opts">'+STRUCTS.map(s=>'<button type="button" class="chip" data-s="'+esc(s[0])+'"><b>'+esc(s[0])+'</b> — <span class="mut">'+esc(s[1])+'</span></button>').join('')+'</div><div id="fb"></div>';
@@ -816,7 +835,7 @@ function sum(m){
         } else {
           tries++; b.classList.add('no');
           if(tries>=2){ TP.go(+G.key.split('-')[0]); TP.hl([G.key]); }
-          $('fb').innerHTML=coach(G.pick[i][1]+(tries>=2?' צבעתי לך בירוק משפט חשוב בטקסט.':''),'warn');
+          $('fb').innerHTML=coach(G.pick[i][1]+(tries>=2?' צבעתי לך בירוק משפט חשוב בקטע.'+seeT:''),'warn');
         }
         $('fb').scrollIntoView({block:'nearest'});
       });
@@ -832,14 +851,17 @@ function quest(m){
   const ui=splitUI(m);
   const st=S.q[qi]||(S.q[qi]={tries:0,first:null,ok:0,lvl:0,a:null,ev:null,txt:''});
   let chosen=null;
-  const TP=textPane(ui.pane,all,Q.evPage!=null?Math.max(0,Q.evPage-2):4,id=>{ st.ev=id; save(); const s=$('send'); if(s) s.disabled=false; const t=$('evTip'); if(t) t.innerHTML='סימנת משפט ✔ אפשר לשלוח.'; });
+  const TP=textPane(ui.pane,all,Q.evPage!=null?Math.max(0,Q.evPage-2):4,id=>{ st.ev=id; save(); const s=$('send'); if(s) s.disabled=false; const t=$('evTip'); if(t) t.innerHTML='סימנת משפט ✔ אפשר לשלוח.';
+    ui.paintPin('✔ סימנת משפט. עכשיו חזרי לשאלה ולחצי "שליחה".'); const b=$('toQ'); b.className='vbtn ok'; b.textContent='✔ חזרה לשאלה'; });
+  ui.tp=TP; ui.pin('<small>שאלה '+(qi+1)+' מתוך 4</small>'+esc(Q.q));
+  const unmark=()=>{ TP.mark(false); ui.paintPin(); const b=$('toQ'); b.className='vbtn pr'; b.textContent='✍️ לענות על השאלה'; };
   const w=ui.work;
   const head='<div class="steps">'+QS.map((x,i)=>'<b class="'+(i<=qi?'on':'')+'"></b>').join('')+'</div><p class="mut" style="margin:0">שאלה '+(qi+1)+' מתוך 4 · '+esc(Q.k)+'</p><h2>'+esc(Q.q)+'</h2>';
   mc();
   function finish(ok){
     if(st.first==null){ st.first=(ok&&st.tries<=1)?1:0; } st.ok=ok?1:0; save(true);
     $('fb').insertAdjacentHTML('beforeend','<button type="button" class="go" id="nx">'+(qi<3?'לשאלה הבאה ←':'כמעט סיימנו ←')+'</button>');
-    $('nx').onclick=()=>{ TP.mark(false); go(qi<3?'quest:'+(qi+1):'own'); };
+    $('nx').onclick=()=>{ unmark(); go(qi<3?'quest:'+(qi+1):'own'); };
   }
   function mc(){
     const needEv=!!Q.ev; let closed=false;
@@ -848,7 +870,8 @@ function quest(m){
     w.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{
       if(closed) return;
       chosen=+b.dataset.i; w.querySelectorAll('.opts .chip').forEach(x=>x.classList.toggle('on',x===b));
-      if(needEv){ TP.mark(true); $('evTip').innerHTML='👆 עכשיו <b>געי בטקסט למעלה במשפט שמוכיח</b> את התשובה שלך (אפשר לדפדף).'; $('send').disabled=!TP.picked(); }
+      if(needEv){ if(!TP.picked()){ TP.mark(true); ui.paintPin('געי בקטע במשפט שמוכיח את התשובה שלך (אפשר לדפדף).'); }
+        $('evTip').innerHTML=TP.picked()?'סימנת משפט ✔ אפשר לשלוח.':'👆 עכשיו מצאי בקטע את <b>המשפט שמוכיח</b> את התשובה שלך.<br><button type="button" class="seeT">📖 למצוא בקטע</button>'; $('send').disabled=!TP.picked(); }
       else $('send').disabled=false;
     });
     $('send').onclick=()=>{
@@ -857,13 +880,13 @@ function quest(m){
       if(okA&&okE){ closed=true; w.querySelector('.opts .chip[data-i="'+chosen+'"]').classList.add('ok'); $('send').style.display='none';
         $('fb').innerHTML=coach((st.tries===1?'מדויק, ובפעם הראשונה! ':'הגעת לזה! ')+(needEv?'וגם מצאת את המשפט שמוכיח — ככה בודקים תשובה. ':'')+esc(Q.why),'ok'); finish(true); return; }
       st.lvl=Math.min(3,st.lvl+1); save();
-      if(okA&&!okE){ $('fb').innerHTML=coach('התשובה נכונה. 👍 אבל המשפט שסימנת לא ממש מוכיח אותה. <b>חפשי משפט שבו רואים את זה במפורש.</b>'+(st.lvl>=2?' צבעתי לך בירוק איפה לחפש.':''),'warn');
+      if(okA&&!okE){ $('fb').innerHTML=coach('התשובה נכונה. 👍 אבל המשפט שסימנת לא ממש מוכיח אותה. <b>חפשי משפט שבו רואים את זה במפורש.</b>'+(st.lvl>=2?' צבעתי לך בירוק איפה לחפש.':'')+seeT,'warn');
         if(st.lvl>=2){ TP.go(Q.evPage); TP.hl(Q.ev.slice(0,1)); } return; }
       if(st.lvl===1){ $('fb').innerHTML=coach('כיוון מעניין, בואי נבדוק. <b>'+esc(Q.h1)+'</b>','warn'); }
-      else if(st.lvl===2){ if(Q.ev){ TP.go(Q.evPage); TP.hl(Q.ev.slice(0,1)); } $('fb').innerHTML=coach(Q.ev?'צבעתי בירוק את המשפט החשוב. קראי אותו — ואז בחרי שוב.':'קראי שוב את המשפט עם המילה במירכאות, ונסי לדמיין את התמונה.','warn'); }
+      else if(st.lvl===2){ if(Q.ev){ TP.go(Q.evPage); TP.hl(Q.ev.slice(0,1)); } $('fb').innerHTML=coach((Q.ev?'צבעתי בירוק את המשפט החשוב. קראי אותו — ואז בחרי שוב.':'קראי שוב את המשפט עם המילה במירכאות, ונסי לדמיין את התמונה.')+seeT,'warn'); }
       else { closed=true; w.querySelectorAll('.opts .chip').forEach(x=>x.classList.toggle('ok',+x.dataset.i===Q.ok)); $('send').style.display='none';
         $('fb').innerHTML=coach('הנה ההסבר: '+esc(Q.why)+'<br><b>קראי את התשובה הנכונה בקול, ותגידי לעצמך למה היא נכונה.</b>'); finish(false); }
-      w.querySelectorAll('.opts .chip').forEach(x=>x.classList.remove('on')); chosen=null; $('send').disabled=true; if(needEv) TP.mark(false);
+      w.querySelectorAll('.opts .chip').forEach(x=>x.classList.remove('on')); chosen=null; $('send').disabled=true; if(needEv) unmark();
     };
   }
 }
