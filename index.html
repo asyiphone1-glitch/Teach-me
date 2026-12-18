@@ -9238,6 +9238,41 @@ window.TM_LOOK={
     }catch(e){ console.warn('wvAuto',e); }
   }
   window.TM_WVAUTO=wvAuto;
+  /* ---------- 🏆 כפתור "סרטון אלופת השבוע" — משישי 12:00 ועד סוף יום ראשון (18.12.2026, ביקש ההורה: "לא מצליח למצוא") ----------
+     הפופ-אפ קופץ פעם אחת. אחרי שסוגרים אותו אפשר לחזור לסרטון מהכפתור: במסך "מי לומדת עכשיו?" (#gqWv) ובמסך של כל ילדה (#wvTile). */
+  function wvWin(){
+    const now=Date.now(), d=new Date(now); let ws=weekStart(now);
+    if(d.getDay()===0) ws=addDays(ws,-7);           /* ביום ראשון — הסרטון של השבוע שנגמר */
+    const from=addDays(ws,5)+WV_H*36e5, to=addDays(ws,8); /* שישי 12:00 עד שני 00:00 */
+    return (now>=from&&now<to)?ws:null;
+  }
+  function wvData(ws){ return (PUB&&PUB.rows&&PUB.ws===ws)?PUB:{ws,rows:standings(ws,relAt(ws)).map(r=>({pid:r.pid,ms:r.ms,n:r.n}))}; }
+  async function wvOpen(){
+    const ws=wvWin(); if(ws==null) return;
+    try{ await pubPull(); await loadEveryone(); }catch(e){}
+    const d=wvData(ws);
+    if(!winTop(d)||!winVid(d,true)){ try{ openCeremony(d,false); }catch(e){} }
+  }
+  window.TM_WVOPEN=wvOpen;
+  function wvBtns(){
+    try{
+      const ws=wvWin(); let ok=ws!=null;
+      if(ok){ try{ ok=!!winTop(wvData(ws)); }catch(e){ ok=false; } }
+      const T='🏆 סרטון אלופת השבוע ▶️';
+      /* מסך "מי לומדת עכשיו?" */
+      const gate=document.getElementById('gate'); let b=document.getElementById('gqWv');
+      if(!ok||!gate){ if(b) b.remove(); }
+      else if(!b){ const row=gate.querySelector('.gate-row'); if(row){ b=document.createElement('button'); b.type='button'; b.id='gqWv'; b.className='gq-shop gq-wv'; b.textContent=T; b.onclick=wvOpen; row.before(b); } }
+      /* המסך של הילדה */
+      const w=document.getElementById('txTiles'); let t=document.getElementById('wvTile');
+      if(!ok||!w){ if(t) t.remove(); }
+      else if(!t||t.parentNode!==w){ if(t) t.remove(); t=document.createElement('button'); t.type='button'; t.id='wvTile'; t.className='gq-shop gq-wv'; t.textContent=T; t.onclick=wvOpen; w.prepend(t); }
+    }catch(e){ console.warn('wvBtns',e); }
+  }
+  (function(){ const s=document.createElement('style'); s.textContent='.gq-wv{border-color:#E0A800!important;background:#FFF6D6!important;text-align:center!important;font-size:1.05rem!important}'; document.head.appendChild(s); })();
+  (window.TM_HUBQ=window.TM_HUBQ||[]).push([5,wvBtns]);
+  setTimeout(wvBtns,3000); setInterval(wvBtns,60000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(wvBtns,1500); });
   setTimeout(wvAuto,5000);
   setInterval(wvAuto,60000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(wvAuto,1500); });
@@ -13419,7 +13454,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"roni-eng2","pid":
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612180810';
+  const TM_BUILD='202612181420';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
