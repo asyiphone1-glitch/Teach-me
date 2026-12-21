@@ -46,6 +46,21 @@ for (const f of ['index.html', 'sw.js', 'tm-err.js', 'firebase-bridge.js', 'dict
   if (!fs.existsSync(f)) { bad++; console.error('❌ חסר קובץ: ' + f); }
 }
 
+// 🎯 שאלות (21.12.2026, ביקש ההורה): 3+ תשובות שונות, ובלי "נכון / לא נכון" כתשובה בשאלה רגילה
+{
+  const w = {};
+  for (const l of fs.readFileSync('index.html', 'utf8').split('\n')) if (l.startsWith('window.TM_UP_BUILTIN=')) vm.runInNewContext(l, { window: w });
+  for (const r of w.TM_UP_BUILTIN || []) r.mat.topics.forEach((t, ti) => (t.q || []).forEach((q, qi) => {
+    n++;
+    const o = q.o || [], c = String(o[q.a] ?? ''), P = [];
+    if (o.length < 3 || !c) P.push('חסרות תשובות');
+    if (new Set(o.map(x => String(x).trim())).size !== o.length) P.push('שתי תשובות זהות');
+    if (o.some(x => /^(נכון|לא נכון)\s*[✓✗.]*$/.test(x)) && !/סלנג/.test(q.q)) P.push('"נכון/לא נכון" בשאלה רגילה');
+    const m = /^מה (?:זה|זו|הם|הן) ([^?"]+)\?$/.exec(q.q); if (m && m[1].trim() === c.trim()) P.push('התשובה היא המילה שבשאלה');
+    if (P.length) { bad++; console.error('❌ שאלה ' + r.id + ' ' + ti + '.' + qi + ' "' + q.q + '": ' + P.join(', ')); }
+  }));
+}
+
 console.log((bad ? '❌' : '✅') + ' תחביר: ' + n + ' בדיקות, ' + bad + ' שגיאות');
 for (const f of MJS) if (fs.existsSync(f)) console.log('   (' + f + ' נבדק בנפרד עם node --check)');
 process.exit(bad ? 1 : 0);
