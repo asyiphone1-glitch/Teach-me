@@ -73,7 +73,7 @@
   function memPut(k,url){ MEM.set(k,url); if(MEM.size>80){ var f=MEM.keys().next().value; try{ URL.revokeObjectURL(MEM.get(f)); }catch(e){} MEM.delete(f); } }
   function getAudio(u,c){
     var text=clean(u.text); if(!text) return Promise.reject(new Error('empty'));
-    var vn=isMale(u.voice)?c.m:c.f, rate=u.rate||1, pitch=u.pitch||1;
+    var vn=(u.tmWho?u.tmWho==='m':isMale(u.voice))?c.m:c.f, /* 22.12.2026: tmWho 'm'/'f' = אברי/הילה, בלי קשר לקריין של הטלפון (tm-2212.js) */ rate=u.rate||1, pitch=u.pitch||1;
     var ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="'+esc(vn)+'"><prosody rate="'+pct(rate,100)+'" pitch="'+pct(pitch,25)+'">'+esc(text)+'</prosody></voice></speak>';
     var key='https://tts.teach-me.local/'+hash(vn+'|'+rate.toFixed(2)+'|'+pitch.toFixed(2)+'|'+text);
     if(MEM.has(key)) return Promise.resolve(MEM.get(key));
@@ -164,7 +164,7 @@
     set:function(c){ setCfg(c); },
     reload:load,
     /* 13.12.2026 (אושר — המורה של Claude): קובץ קול של הילה למשפט אחד, בלי להשמיע (המורה מורידה מראש ומשמיעה בעצמה) */
-    url:function(text){ var c=cfg(); if(!(c&&c.on&&Date.now()>BAD)) return Promise.reject(new Error('voice off')); return getAudio({text:text,rate:1,pitch:1,voice:null},c); },
+    url:function(text,who){ var c=cfg(); if(!(c&&c.on&&Date.now()>BAD)) return Promise.reject(new Error('voice off')); return getAudio({text:text,rate:1,pitch:1,voice:null,tmWho:who},c); },
     /* 13.12.2026: האוזניים של המורה של Claude — זיהוי דיבור בעברית של Azure (אותו מפתח, 5 שעות חינם בחודש).
        מקבל WAV של 16kHz, מחזיר את הטקסט ('' = לא נשמע דיבור). */
     stt:function(wav,via){
