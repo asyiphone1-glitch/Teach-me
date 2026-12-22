@@ -119,7 +119,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
           CB.pid=pid; CB.t=now;
           if(ok){ CB.n++; const m=CB.n>=5?3:CB.n>=3?2:1, d=dhNow(pid)?2:1; bp=m*d-1; }
           else CB.n=0;
-          paintCombo(!!ok&&(CB.n===3||CB.n===5||CB.n===2));
+          if(game!=='v3') paintCombo(!!ok&&(CB.n===3||CB.n===5||CB.n===2));
         }
       }catch(e){}
       if(bp>0) ext=Object.assign({},ext||{},{bp});
@@ -343,7 +343,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     });
   }
   new MutationObserver(()=>{ if(!chT) chT=setTimeout(chScan,300); }).observe(document.body,{childList:true,subtree:true});
-  addEventListener('message',e=>{ const d=e&&e.data; if(d&&(d.tm==='kefelDone'||d.tm==='hivurDone')&&+d.first>=16) maybeChest(+d.first,20,d.pid||curPid()); });
+  addEventListener('message',e=>{ const d=e&&e.data; if(d&&(d.tm==='kefelDone'||d.tm==='hivurDone'||d.tm==='v3Done')&&+d.first>=16) maybeChest(+d.first,20,d.pid||curPid()); });
 
   /* =========================================================
      🔢 מספר על אייקון האפליקציה — כמה שאלות מחכות לחזרה (רק בטלפון של ילדה)
@@ -629,7 +629,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
   const _albumTile=albumTile;
   albumTile=function(){ _albumTile(); try{ zooTile(); }catch(e){} try{ shopTile(); }catch(e){} };
   const _tr2=window.tRec;
-  if(typeof _tr2==='function') window.tRec=function(game,it,ok){ try{ if(game!=='pre') towerAns(!!ok); }catch(e){} return _tr2.apply(this,arguments); };
+  if(typeof _tr2==='function') window.tRec=function(game,it,ok){ try{ if(game!=='pre'&&game!=='v3') towerAns(!!ok); }catch(e){} return _tr2.apply(this,arguments); };
   new MutationObserver(()=>{
     try{ const e2=[...document.querySelectorAll('.tx-end,.m-res')].find(x=>x.offsetParent!==null&&!x.dataset.tmTow); if(e2){ e2.dataset.tmTow='1'; towerEnd(); } }catch(e){} })
     .observe(document.body,{childList:true,subtree:true});

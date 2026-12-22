@@ -22,7 +22,7 @@
     for(var pid in PR){
       var n=PR[pid]&&PR[pid].name; if(!n) continue;
       for(var i=0;i<DKEYS.length;i++) if(k===DKEYS[i]+n) return pid;
-      if(k==='tm_resume_'+pid||k==='tm_res_q_'+pid||k.indexOf('tm_res_m_'+pid+'_')===0||k.indexOf('tm_myst_'+pid+'_')===0) return pid;
+      if(k==='tm_vb_'+pid||k==='tm_resume_'+pid||k==='tm_res_q_'+pid||k.indexOf('tm_res_m_'+pid+'_')===0||k.indexOf('tm_myst_'+pid+'_')===0) return pid;
     }
     return null;
   }

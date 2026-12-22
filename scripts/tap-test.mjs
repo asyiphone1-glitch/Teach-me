@@ -254,7 +254,7 @@ try {
   await ctx.close();
 
   // 7. הכתבה ולוח הכפל
-  for (const [f, init] of [['dictation.html', null], ['kefel.html', null], ['hivur.html', null]]) {
+  for (const [f, init] of [['dictation.html', null], ['kefel.html', null], ['hivur.html', null], ['verbs.html', null]]) {
     const { ctx: c2, page: p2 } = await newPage(f, init);
     await p2.goto(BASE + f); await p2.waitForTimeout(1500);
     await monkey(p2, f, TAPS, null);
