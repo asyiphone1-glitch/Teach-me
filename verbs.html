@@ -44,6 +44,27 @@
   .fb small{display:block;font-weight:500;color:var(--soft);font-size:.98rem;}
   .fb.ok{color:var(--ok);} .fb.hint{color:var(--warn);} .fb.bad{color:var(--bad);} .fb .en{font-size:1.2rem;}
   .big{font:700 2.6rem 'Fredoka','Heebo',sans-serif;color:var(--acc);text-align:center;margin:10px 0 0;}
+
+  /* 🃏 כרטיסיות מ-V1 ל-V3 (22.12.2026, ביקש ההורה) — אותם כללים כמו בכרטיסיות של ההכתבה */
+  .pk{display:flex;align-items:center;gap:12px;width:100%;min-height:84px;text-align:right;margin-top:12px;padding:14px;border-radius:18px;background:var(--card);border:2px solid var(--line);}
+  .pk .i{font-size:2rem;line-height:1;} .pk b{display:block;font-size:1.15rem;} .pk small{display:block;color:var(--soft);font-size:.98rem;margin-top:2px;} .pk:disabled{opacity:.5;}
+  #sC.on{display:flex;flex-direction:column;height:calc(100dvh - 28px - env(safe-area-inset-bottom,0px));overflow:hidden;}
+  .sm{border:2px solid var(--line);background:var(--card);border-radius:99px;font-size:.95rem;font-weight:700;padding:7px 13px;min-height:38px;white-space:nowrap;}
+  .sm.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);} .sm.k{color:var(--ok);}
+  .st{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-weight:700;font-size:.95rem;color:var(--soft);margin:8px 0;} .st .k{color:var(--ok);} .st .u{color:var(--bad);} .st .s{color:var(--warn);}
+  .says{display:flex;justify-content:center;gap:8px;margin-bottom:10px;}
+  .scene{perspective:1100px;flex:1;min-height:210px;max-height:400px;}
+  .fc{position:relative;height:100%;touch-action:none;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1);} .fc.flip{transform:rotateY(180deg);} .fc.drag{transition:none;}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;background:var(--card);border:3px solid #FBD3B0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:14px;text-align:center;}
+  .front{padding-bottom:84px;} .back{transform:rotateY(180deg);border-color:#C6E6E1;} .back.ok{border-color:#86D19A;}
+  .face .q{color:var(--soft);font-weight:700;} .face .w{font-size:2.9rem;line-height:1.1;} .back .w{color:var(--acc);font-size:2.7rem;} .back .tip{display:none;margin:6px 0 0;font-size:.98rem;} .back .tip.show{display:block;}
+  .fc.flip .front{pointer-events:none;} .fc:not(.flip) .back{pointer-events:none;}
+  .fc-corner{position:absolute;bottom:10px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:2px;font-size:1rem;font-weight:800;}
+  .fc-corner svg{display:block;width:64px;height:48px;overflow:visible;} .fc-c-yes{right:12px;color:var(--ok);} .fc-c-no{left:12px;color:var(--bad);} .fc-c-no svg{transform:scaleX(-1);}
+  .cm{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--ok);text-align:center;margin-top:8px;} .cm.s{color:var(--warn);}
+  #cNext{visibility:hidden;} #cNext.on{visibility:visible;}
+  h2{font-size:1.1rem;margin:16px 0 8px;}
+  @media (prefers-reduced-motion:reduce){.fc{transition:none;}}
 </style>
 </head>
 <body>
@@ -73,6 +94,26 @@
     <div class="fb" id="fb" aria-live="polite"></div>
   </section>
   <section class="scr" id="sEnd"></section>
+  <section class="scr" id="sPick">
+    <h1>כרטיסיות: מ-V1 ל-V3</h1>
+    <p class="sub">רואים V1, אומרים את V3 בלב, והופכים.</p>
+    <div id="pk"></div>
+  </section>
+  <section class="scr" id="sC">
+    <div class="top"><span class="cnt" id="cC"></span><div class="bar"><i id="cB"></i></div><button type="button" class="sm" id="cStop">סיום</button></div>
+    <div class="st" id="cS"></div>
+    <div class="says"><button type="button" class="sm" data-s="pre"></button><button type="button" class="sm" data-s="post"></button></div>
+    <div class="scene"><div class="fc" id="fc">
+      <div class="face front"><div class="q">מה ה-V3?</div><div class="en w" id="cA"></div><div class="he" id="cH"></div>
+            <button type="button" class="fc-corner fc-c-yes" id="cY" aria-label="יודעת"><svg viewBox="0 0 84 66" aria-hidden="true"><defs><linearGradient id="fcGy" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7FD8A0"/><stop offset="1" stop-color="#1F9D55"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="sh" stroke="#15703C" stroke-width="9" d="M12 60C12 38 28 23 62 21M52 11l12 10-12 10" transform="translate(0 3)"/><path stroke="url(#fcGy)" stroke-width="9" d="M12 60C12 38 28 23 62 21M52 11l12 10-12 10"/><path stroke="#fff" stroke-opacity=".45" stroke-width="2.5" d="M14 52C16 37 28 27 50 24"/></g></svg><span>יודעת</span></button>
+            <button type="button" class="fc-corner fc-c-no" id="cN" aria-label="לא יודעת"><svg viewBox="0 0 84 66" aria-hidden="true"><defs><linearGradient id="fcGn" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF9C8F"/><stop offset="1" stop-color="#D63A33"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="sh" stroke="#9E2620" stroke-width="9" d="M12 60C12 38 28 23 62 21M52 11l12 10-12 10" transform="translate(0 3)"/><path stroke="url(#fcGn)" stroke-width="9" d="M12 60C12 38 28 23 62 21M52 11l12 10-12 10"/><path stroke="#fff" stroke-opacity=".45" stroke-width="2.5" d="M14 52C16 37 28 27 50 24"/></g></svg><span>לא יודעת</span></button>
+      </div>
+      <div class="face back" id="cBk"><div class="en w" id="cV"></div><button type="button" class="say" id="cSay" aria-label="להשמיע">🔊</button><div class="en" id="cCh"></div><div class="he" id="cH2"></div><div class="tip" id="cT"></div></div>
+    </div></div>
+    <div class="cm" id="cM"></div>
+    <button type="button" class="go" id="cNext">לפועל הבא ←</button>
+  </section>
+  <section class="scr" id="sCE"></section>
 </div>
 <script>
 (function(){
@@ -185,8 +226,81 @@
     show('sEnd'); $('eA').onclick=()=>start(R.fi); $('eH').onclick=home;
     up({tm:'v3Done',pid:PID,first:R.first,n:R.n});
   }
+  /* ---------- 🃏 כרטיסיות ----------
+     S.c[פועל] = 'k' יודעת · 's' 🐢 ידעה אחרי יותר מ-6 שניות · 'u' עוד לא. סבב 'map' = כל פועל פעם אחת, בלי חזרות.
+     "לא יודעת" חוזר אחרי 3 כרטיסים: ב-'weak' עד שיודעת, ב-'all' עד 3 פעמים. נרשם רק כשעוברים הלאה, אחרי התיקונים שלה. */
+  S.c=S.c||{}; S.p=S.p||{pre:0,post:1};
+  const SLOW=6000; let C=null, cT=0, x0=null, y0=0, dx=0;
+  const cs=w=>S.c[w.a], un=()=>ALL.filter(w=>cs(w)==='u'||cs(w)==='s'), nw=()=>ALL.filter(w=>!cs(w));
+  function pick(){
+    clearTimeout(cT); C=null; const n=nw().length, u=un().length;
+    const B=(m,i,t,s,off)=>'<button type="button" class="pk" data-m="'+m+'"'+(off?' disabled':'')+'><span class="i">'+i+'</span><span><b>'+t+'</b><small>'+s+'</small></span></button>';
+    $('pk').innerHTML=B('map','🗺️','פעם ראשונה: מה אני יודעת?',n?'נשארו '+n+' פעלים, כל אחד פעם אחת':'עברת על כל הפעלים',!n)+
+      B('weak','🎯','רק מה שעוד לא יודעת',u?u+' פעלים, חוזרים עד שיודעת':'אין כרגע פעלים כאלה',!u)+
+      B('all','🃏','כל הפעלים','חזרה על כל '+ALL.length);
+    show('sPick');
+  }
+  $('pk').onclick=e=>{ const b=e.target.closest('.pk'); if(b&&!b.disabled) cStart(b.dataset.m); };
+  function cStart(m){ const L=shuf(m==='map'?nw():m==='weak'?un():ALL); C={m,L:L.map(w=>({w,rep:0})),i:0,n:L.length,d:0,rc:{},st:{},busy:false}; show('sC'); cShow(); }
+  function says(){ document.querySelectorAll('.says .sm').forEach(b=>{ const k=b.dataset.s,on=!!S.p[k]; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); b.textContent=(on?'🔊':'🔇')+(k==='pre'?' לפני ההפיכה':' אחרי ההפיכה'); }); }
+  document.querySelector('.says').onclick=e=>{ const b=e.target.closest('.sm'); if(!b) return; const k=b.dataset.s; S.p[k]=S.p[k]?0:1; save(); says(); if(!S.p[k]) try{ speechSynthesis.cancel(); }catch(z){} };
+  function stat(){ let k=0,u=0,s=0; for(const a in C.st) C.st[a]==='k'?k++:C.st[a]==='s'?s++:u++;
+    $('cS').innerHTML='<span class="k">✓ יודעת '+k+'</span><span class="u">✗ עוד לא '+u+'</span>'+(s?'<span class="s">🐢 לא שולטת '+s+'</span>':''); }
+  const sayV1=w=>say(w.a==='read'?'reed':w.a);
+  function cShow(){
+    const it=C.L[C.i], w=it.w, f=$('fc'), first=!f.classList.contains('flip'); C.busy=false; C.r=null; if(!it.rep) C.d++;
+    f.classList.remove('flip'); f.style.transform=''; $('cM').className='cm'; $('cM').textContent=''; $('cNext').classList.remove('on');
+    $('cC').textContent=it.rep?'🔁 עוד פעם':C.d+' מתוך '+C.n; $('cB').style.width=(100*C.i/C.L.length)+'%'; stat(); says();
+    $('cA').textContent=w.a; $('cH').textContent=w.he;
+    /* הצד האחורי מתחלף רק אחרי שהכרטיס הסתובב, כדי לא לגלות את התשובה */
+    const put=()=>{ if(!C||C.L[C.i]!==it) return; $('cBk').classList.remove('ok'); $('cV').textContent=v3(w); $('cCh').textContent=[w.a,w.b,v3(w)].join(' – '); $('cH2').textContent=w.he; $('cT').textContent='🧠 '+(w.a==='win'?'חריג: כותבים o, אבל שומעים u.':FAM[w.f].ic+' '+FAM[w.f].rule); $('cT').classList.remove('show'); };
+    if(first) put(); else setTimeout(put,260);
+    C.at=Date.now()+(first?0:260); if(S.p.pre) setTimeout(()=>{ if(C&&C.L[C.i]===it&&!C.busy) sayV1(w); },first?100:400);
+  }
+  function rep(it){ const w=it.w; if(C.m==='map') return; C.rc[w.a]=(C.rc[w.a]||0)+1; if(C.m!=='weak'&&C.rc[w.a]>3) return; C.L.splice(Math.min(C.i+4,C.L.length),0,{w,rep:1}); }
+  function unrep(w){ const j=C.L.findIndex((x,j)=>j>C.i&&x.rep&&x.w===w); if(j>0) C.L.splice(j,1); }
+  /* r: 'k' / 's' / 'u' */
+  function set(r){ const it=C.L[C.i], w=it.w; C.r=r; if(!it.rep) C.st[w.a]=r; if(!it.rep||C.m==='weak') S.c[w.a]=r; save(); stat(); }
+  function cAns(yes){
+    if(!C||C.busy) return; C.busy=true; const it=C.L[C.i], w=it.w, slow=yes&&Date.now()-C.at>SLOW;
+    if(!$('cV').textContent||$('cV').textContent!==v3(w)) $('cV').textContent=v3(w);
+    $('fc').style.transform=''; $('fc').classList.add('flip'); set(!yes?'u':slow?'s':'k');
+    if(S.p.post) setTimeout(()=>{ if(C&&C.L[C.i]===it) sayV3(w); },350);
+    if(yes&&!slow){ sndOk(); $('cBk').classList.add('ok'); $('cM').innerHTML='✓ יופי! <button type="button" class="sm" id="cOops">↩ טעיתי, לא ידעתי</button>'; $('cOops').onclick=oops; cT=setTimeout(cNext,3000); return; }
+    rep(it);
+    if(slow){ $('cM').className='cm s'; $('cM').textContent='🐢 ידעת, אבל לקח זמן. עוד נחזור עליו 🙂'; cT=setTimeout(cNext,3000); return; }
+    miss();
+  }
+  function miss(){ $('cBk').classList.remove('ok'); $('cT').classList.add('show'); $('cM').innerHTML='<button type="button" class="sm k" id="cAct">✓ דווקא ידעתי</button>'; $('cAct').onclick=actually; $('cNext').classList.add('on'); }
+  function oops(){ clearTimeout(cT); set('u'); rep(C.L[C.i]); miss(); }
+  function actually(){ unrep(C.L[C.i].w); set('k'); sndOk(); $('cBk').classList.add('ok'); $('cNext').classList.remove('on'); $('cM').textContent='✓ מעולה! ידעת'; cT=setTimeout(cNext,900); }
+  function report(){ const it=C.L[C.i]; if(it&&!it.rep&&C.r&&!it.sent){ it.sent=1; up({tm:'v3Card',pid:PID,f:it.w.f,i:it.w.i,ok:C.r!=='u'}); } }
+  function cNext(){ clearTimeout(cT); if(!C) return; report(); if(C.i<C.L.length-1){ C.i++; cShow(); } else cEnd(); }
+  $('cNext').onclick=cNext; $('cY').onclick=()=>cAns(true); $('cN').onclick=()=>cAns(false);
+  $('cSay').onclick=()=>{ if(C) sayV3(C.L[C.i].w); };
+  $('cStop').onclick=()=>{ clearTimeout(cT); if(C.busy) report(); Object.keys(C.st).length?cEnd():pick(); };
+  const fc=$('fc');
+  fc.addEventListener('touchstart',e=>{ if(!C||C.busy) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; dx=0; fc.classList.add('drag'); },{passive:true});
+  fc.addEventListener('touchmove',e=>{ if(x0==null) return; dx=e.touches[0].clientX-x0; fc.style.transform='translateX('+dx+'px) rotate('+dx/25+'deg)'; },{passive:true});
+  const drop=()=>{ if(x0==null) return; x0=null; fc.classList.remove('drag'); fc.style.transform=''; if(Math.abs(dx)>70) cAns(dx>0); dx=0; };
+  fc.addEventListener('touchend',drop); fc.addEventListener('touchcancel',()=>{ dx=0; drop(); });
+  let hid=0; document.addEventListener('visibilitychange',()=>{ if(document.hidden) hid=Date.now(); else if(hid&&C){ C.at+=Date.now()-hid; hid=0; } });
+  function cEnd(){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const st=C.st, m=C.m, T=(r,t)=>{ const L=ALL.filter(w=>st[w.a]===r); return L.length?'<h2>'+t+' ('+L.length+')</h2><table>'+L.map(w=>'<tr><td class="en v3"><span>'+v3(w)+'</span></td><td class="en">'+w.a+'</td><td>'+w.he+'</td></tr>').join('')+'</table>':''; };
+    const n=Object.keys(st).length, k=Object.values(st).filter(x=>x==='k').length, u=un().length, left=nw().length;
+    C=null;
+    $('sCE').innerHTML='<div class="big">'+k+' מתוך '+n+'</div><p class="sub">'+(k===n?'ידעת את כולם! 🏆':'ככה בדיוק לומדים: עכשיו ברור על מה לחזור 💪')+'</p>'+
+      (u?'<button type="button" class="go" id="eW">🎯 ללמוד את מה שעוד לא ידעתי ('+u+')</button>':'')+
+      (m==='map'&&left?'<button type="button" class="ghost" id="eM">🗺️ להמשיך, נשארו '+left+'</button>':'')+'<button type="button" class="ghost" id="eP">לבחור כרטיסיות אחרות</button>'+
+      T('u','✗ עוד לא יודעת')+T('s','🐢 עוד לא שולטת')+T('k','✓ יודעת');
+    show('sCE'); if(u) $('eW').onclick=()=>cStart('weak'); if($('eM')) $('eM').onclick=()=>cStart('map'); $('eP').onclick=pick;
+    up({tm:'v3CardEnd',pid:PID,k,n});
+  }
+  window.__VC={cur:()=>C&&C.L[C.i].w,len:()=>C&&C.L.length};
+
   window.__VB={ALL,FAM,cur:()=>Q[i]&&Q[i].w,len:()=>Q.length};
-  home();
+  H.get('m')==='cards'?pick():home();
 })();
 </script>
 </body>
