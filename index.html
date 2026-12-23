@@ -7346,15 +7346,41 @@ if(!lsGet('rh_seed_ziv_lashon_1215')){ if(!DATES['up-ziv-lashon1']){ DATES['up-z
   if(!('up-ziv-lashon1' in cur)) await dateSet('up-ziv-lashon1','2026-12-15');
   lsSet('rh_seed_ziv_lashon_cloud','1');
 }catch(e){} })();
-/* 🔬 מדעים של אביב — יום שלישי 22.12.2026 */
-if(!lsGet('rh_seed_aviv_sci_1222')){ if(!DATES['up-aviv-sci1']){ DATES['up-aviv-sci1']='2026-12-22'; dSetLocal(DATES); } lsSet('rh_seed_aviv_sci_1222','1'); }
+/* 🔬 מדעים של אביב — יום חמישי 24.12.2026 (נדחתה מ-22.12) */
+if(!lsGet('rh_seed_aviv_sci_1222')){ if(!DATES['up-aviv-sci1']){ DATES['up-aviv-sci1']='2026-12-24'; dSetLocal(DATES); } lsSet('rh_seed_aviv_sci_1222','1'); }
 (async function(){ try{
   if(lsGet('rh_seed_aviv_sci_cloud')) return;
   for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
   if(!(typeof DB!=='undefined'&&DB)) return;
   const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
-  if(!('up-aviv-sci1' in cur)) await dateSet('up-aviv-sci1','2026-12-22');
+  if(!('up-aviv-sci1' in cur)) await dateSet('up-aviv-sci1','2026-12-24');
   lsSet('rh_seed_aviv_sci_cloud','1');
+}catch(e){} })();
+/* ↩️ 23.12.2026 (ביקש ההורה): המבחן נדחה ל-24.12 — הבחינה חוזרת לפעילות.
+   לא setArch(id,0): זה גובר לתמיד, והבחינה לא הייתה עוברת לארכיון אחרי המבחן. לכן מוחקים את הסימונים. */
+(function(){ try{
+  const EX='up-aviv-sci1', NEW='2026-12-24', F='rh_back_aviv_sci_1224';
+  if(lsGet(F)) return;
+  if(DATES[EX]!==NEW){ DATES[EX]=NEW; dSetLocal(DATES); }
+  if(Date.now()>Date.parse('2026-12-24T14:00:00+02:00')){ lsSet(F,'1'); return; }
+  (async function(){ try{
+    for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+    if(!(typeof DB!=='undefined'&&DB)) return;
+    const m=DB.doc('meta/backAvivSci'), ms=await m.get();
+    if(!ms.exists){ /* הטלפון הראשון מנקה בענן — פעם אחת לכולם */
+      const ar=DB.doc('meta/archived'), as=await ar.get(), arch=Object.assign({},(as.exists&&(as.data()||{}).arch)||{});
+      if(EX in arch){ delete arch[EX]; await ar.set({arch,up:Date.now()}); }
+      const er=DB.doc('meta/ended'), es=await er.get(), ended=Object.assign({},(es.exists&&(es.data()||{}).ended)||{});
+      if(ended[EX]){ ended[EX]=0; await er.set({ended,up:Date.now()}); }
+      if(await dateSet(EX,NEW)!=='ok') return;
+      await m.set({up:Date.now()});
+    }
+    const a=archGet(); if(EX in a){ delete a[EX]; lsSet('rh_archived',JSON.stringify(a)); }
+    lsSet(F,'1');
+    await datesPull();
+    try{ renderGate(); }catch(e){}
+    try{ if(PROFILE&&!document.getElementById('hub').classList.contains('hide')) showHub(); }catch(e){}
+  }catch(e){} })();
 }catch(e){} })();
 async function datesPull(){
   if(!DB) return false;
@@ -13510,7 +13536,7 @@ window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat([{"id":"ziv-v3","pid":"zi
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612222300';
+  const TM_BUILD='202612231640';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
