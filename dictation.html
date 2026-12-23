@@ -1883,6 +1883,18 @@ const WORDS_AVIV_T11 = [  /* Spelling test 11 — הכתבה 17.12.2026 */
   { en:"plate",       he:"צלחת",         icon:"🍽️" },
   { en:"tomorrow",    he:"מחר",          icon:"📅" }
 ];
+const WORDS_AVIV_T12 = [  /* הכתבה 24.12.2026 (במחברת: Spelling Test 11) */
+  { en:"adult",     he:"מבוגר",  icon:"🧑" },
+  { en:"get",       he:"לקבל",   icon:"🎁" },
+  { en:"road",      he:"כביש",   icon:"🛣️" },
+  { en:"think",     he:"לחשוב",  icon:"🤔" },
+  { en:"ago",       he:"לפני",   icon:"⏪" },
+  { en:"build",     he:"לבנות",  icon:"🧱" },
+  { en:"right",     he:"נכון",   icon:"✅" },
+  { en:"something", he:"משהו",   icon:"📦" },
+  { en:"true",      he:"אמת",    icon:"💯" },
+  { en:"way",       he:"דרך",    icon:"🧭" }
+];
 const WORDS_RONI_HILI_3 = [  /* Vocabulary TEAMWORK Unit 2 — 87 מילים: 22 שמות תואר (מהמחברת) + 32 שמות עצם, 17 פעלים, 16 ביטויים (מהדפים, 11.12) — הכתבה ביום רביעי 16.12.2026 */
   { en:"angry",        he:"כועס",          icon:"😠" },
   { en:"double",       he:"כפול",          icon:"✌️" },
@@ -1972,7 +1984,7 @@ const WORDS_RONI_HILI_3 = [  /* Vocabulary TEAMWORK Unit 2 — 87 מילים: 22
   { en:"yours", he:"שלך / שלכם / שלכן", icon:"🫵" }
 ];
 const PROFILES = {
-  'אביב': { current: WORDS_AVIV_T11, archive: WORDS_AVIV_T10.concat(WORDS_AVIV_UNIT1, ARCHIVE_WORDS_AVIV, CURRENT_WORDS, WORDS_AVIV_NEW, WORDS_AVIV_NEWEST).filter((w,i,a)=>!WORDS_AVIV_T11.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
+  'אביב': { current: WORDS_AVIV_T12, archive: WORDS_AVIV_T11.concat(WORDS_AVIV_T10, WORDS_AVIV_UNIT1, ARCHIVE_WORDS_AVIV, CURRENT_WORDS, WORDS_AVIV_NEW, WORDS_AVIV_NEWEST).filter((w,i,a)=>!WORDS_AVIV_T12.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   'רוני': { current: WORDS_RONI_HILI_3, archive: WORDS_RONI_HILI_2.concat(WORDS_RONI_ELI).filter((w,i,a)=>!WORDS_RONI_HILI_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   'הילי': { current: WORDS_RONI_HILI_3, archive: WORDS_RONI_HILI_2.concat(WORDS_RONI_ELI).filter((w,i,a)=>!WORDS_RONI_HILI_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
   'זיו':  { current: WORDS_ZIV_3, archive: WORDS_ZIV_2.concat(WORDS_ZIV).filter((w,i,a)=>!WORDS_ZIV_3.some(c=>c.en===w.en)&&a.findIndex(x=>x.en===w.en)===i) },
