@@ -119,7 +119,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
           CB.pid=pid; CB.t=now;
           if(ok){ CB.n++; const m=CB.n>=5?3:CB.n>=3?2:1, d=dhNow(pid)?2:1; bp=m*d-1; }
           else CB.n=0;
-          if(!/^v3c?$/.test(game)) paintCombo(!!ok&&(CB.n===3||CB.n===5||CB.n===2));
+          if(!/^(v3c?|esc|swp|hom)$/.test(game)) paintCombo(!!ok&&(CB.n===3||CB.n===5||CB.n===2));
         }
       }catch(e){}
       if(bp>0) ext=Object.assign({},ext||{},{bp});
@@ -629,7 +629,7 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
   const _albumTile=albumTile;
   albumTile=function(){ _albumTile(); try{ zooTile(); }catch(e){} try{ shopTile(); }catch(e){} };
   const _tr2=window.tRec;
-  if(typeof _tr2==='function') window.tRec=function(game,it,ok){ try{ if(game!=='pre'&&!/^v3c?$/.test(game)) towerAns(!!ok); }catch(e){} return _tr2.apply(this,arguments); };
+  if(typeof _tr2==='function') window.tRec=function(game,it,ok){ try{ if(game!=='pre'&&!/^(v3c?|esc|swp|hom)$/.test(game)) towerAns(!!ok); }catch(e){} return _tr2.apply(this,arguments); };
   new MutationObserver(()=>{
     try{ const e2=[...document.querySelectorAll('.tx-end,.m-res')].find(x=>x.offsetParent!==null&&!x.dataset.tmTow); if(e2){ e2.dataset.tmTow='1'; towerEnd(); } }catch(e){} })
     .observe(document.body,{childList:true,subtree:true});
@@ -684,6 +684,9 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
 #tmFeel .r button{font-size:2.6rem;width:84px;height:84px;border-radius:22px;border:2px solid #E3DED3;background:#FFFBF3;cursor:pointer;line-height:1;}
 #tmFeel .r button:active{transform:scale(.94);}
 #tmFeel .x{margin-top:14px;background:none;border:none;color:#8a7a66;font:inherit;font-size:.95rem;cursor:pointer;min-height:40px;}
+#tmFeel .w{display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:14px;border:2px solid #E3DED3;background:#FFFBF3;color:#3A2E22;font:700 1.02rem Heebo,sans-serif;cursor:pointer;}
+#tmFeel .w.s{background:#1F55B8;border-color:#1F55B8;color:#fff;}
+#tmFeel input{width:100%;box-sizing:border-box;margin:12px 0 0;padding:12px;border-radius:14px;border:2px solid #E3DED3;font:500 1rem Heebo,sans-serif;color:#3A2E22;background:#fff;}
 #tmFeel .t{font-size:1.15rem;font-weight:800;margin:10px 0 4px;}
 .tm-feelL{margin-top:4px;font-size:.82rem;font-weight:700;line-height:1.35;}`;
   document.head.appendChild(css);
@@ -701,8 +704,15 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     document.body.appendChild(o);
     const close=()=>{ try{ o.remove(); }catch(e){} };
     o.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; answer(pid,ex,f);
+      if(!ex.subj) return thanks(f);
+      /* ⏳ 25.12.2026 (אושר): הודעה לעצמי. מופיעה בבחינה הבאה באותו מקצוע (tm-2512b.js) */
+      const W=['התחלתי כמה ימים לפני','תרגלתי הרבה שאלות','מישהו בחן אותי בעל-פה','ישנתי טוב'];
+      o.querySelector('.b').innerHTML='<h3>מה הכי עזר לך?</h3><p>נזכיר לך לפני המבחן הבא במקצוע הזה</p>'+W.map(t=>'<button type="button" class="w">'+t+'</button>').join('')+'<input type="text" maxlength="100" placeholder="או במילים שלך" aria-label="מה עזר לך"><button type="button" class="w s">לשמור</button><button type="button" class="x">לדלג</button>';
+      const keep=t=>{ t=String(t||'').replace(/\s+/g,' ').trim(); if(t.length<2) return; const z=FEEL[pid][ex.id]; z.m=t; z.s=ex.subj; save(); push(pid); thanks(f); };
+      o.querySelectorAll('.w:not(.s)').forEach(b=>b.onclick=()=>keep(b.textContent)); o.querySelector('.s').onclick=()=>keep(o.querySelector('input').value); o.querySelector('.x').onclick=()=>thanks(f); });
+    const thanks=f=>{
       const msg=f==='😀'?'יופי! 🎉 כל הלימוד השתלם.':(f==='😐'?'תודה שסיפרת 💛 עשית את המקסימום.':'זה בסדר 💛 הכי חשוב שלמדת. בפעם הבאה נתכונן יחד.');
-      o.querySelector('.b').innerHTML='<div style="font-size:3rem">'+f+'</div><div class="t">'+msg+'</div>'; setTimeout(close,1800); });
+      o.querySelector('.b').innerHTML='<div style="font-size:3rem">'+f+'</div><div class="t">'+msg+'</div>'; setTimeout(close,1800); };
     o.querySelector('.x').onclick=()=>{ answer(pid,ex,'-'); close(); };
   }
   setTimeout(ask,4000); setInterval(ask,30000);

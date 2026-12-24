@@ -11028,7 +11028,7 @@ const AV_WEEKS=[
       if(curPid&&curPid!==pid){ await DB.doc('presence/'+curPid).set(Object.assign({pid:curPid,on:false,at:Date.now(),act:lastAct,since:since,dev:devId()},hw())); }
       if(pid){
         if(curPid!==pid) since=Date.now();
-        await DB.doc('presence/'+pid).set(Object.assign({pid,on:true,at:Date.now(),act:lastAct,since:since,dev:devId()},hw()));
+        await DB.doc('presence/'+pid).set(Object.assign({pid,on:true,at:Date.now(),act:lastAct,since:since,dev:devId(),lk:window.TM_LOCK===pid?1:0},hw()));
       }
       curPid=pid;
     }catch(e){}
@@ -12247,7 +12247,7 @@ button:not(:disabled):active{filter:brightness(.93);}
   }
 
   /* ======================= 🗺️ מפת השליטה שלי (אריאל + רון) ======================= */
-  const NOMAP={explain:1,open:1,pre:1,song:1,book:1,v3c:1};   /* book = 🎲 משחקי החוברת (27.11) — לא נכנס למוכנות */
+  const NOMAP={explain:1,open:1,pre:1,song:1,book:1,v3c:1,swp:1,hom:1};   /* book = 🎲 משחקי החוברת (27.11) — לא נכנס למוכנות */
   const DAYS_TP='תורה · שבעת ימי הבריאה';
   const normTp=tp=>/^תורה · יום /.test(tp||'')?DAYS_TP:(tp||'');
   function bUnits(ex){ try{ const sk=(typeof BU_SKIP==='object'&&BU_SKIP[ex.id])||[]; return (typeof BU_ALL!=='undefined'?BU_ALL:[]).filter(u=>!sk.includes(u.id)); }catch(e){ return []; } }
@@ -13538,7 +13538,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612250130';
+  const TM_BUILD='202612250230';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -18406,6 +18406,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-2212.js"></script>
 <script src="tm-2412.js"></script>
 <script src="tm-2512.js"></script>
+<script src="tm-2512b.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){

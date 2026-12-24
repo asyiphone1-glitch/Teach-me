@@ -112,35 +112,46 @@
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&L.on){ hush(); const g=$('lsGo'); if(g) g.textContent='▶️ להמשיך'; } });
 
   /* ======================= 2. 🎥 NotebookLM ======================= */
+  const NT={};   /* 25.12.2026 (אושר): סרטון של דקה לכל נושא — בחינה → {מספר נושא: כתובת}. באותו מסמך nlm/<בחינה>, שדה t */
   const NL={};   /* הקישורים שכבר נטענו: בחינה → כתובת ('' = אין) */
   const okUrl=u=>/^https:\/\/[^\s"'<>]+$/i.test(u);
-  function nlLoad(x){ if(NL[x]!==undefined) return; const d=db(); if(!d) return; NL[x]=''; d.doc('nlm/'+x).get().then(s=>{ const v=s&&s.exists&&s.data(); if(v&&okUrl(v.url||'')){ NL[x]=v.url; learnBtns(); } },()=>{ delete NL[x]; }); }
+  function nlLoad(x){ if(NL[x]!==undefined) return; const d=db(); if(!d) return; NL[x]=''; d.doc('nlm/'+x).get().then(s=>{ const v=s&&s.exists&&s.data(); if(v){ NL[x]=okUrl(v.url||'')?v.url:''; NT[x]=v.t||{}; learnBtns(); } },()=>{ delete NL[x]; }); }
   function prompt(p,D){ const age={aviv:12,roni:12,hili:12,ziv:14}[p]||12;
     return 'סרטון לילדה בת '+age+', לפני מבחן: '+D.title+'. הכול בעברית פשוטה, בגובה העיניים, כמו אחות גדולה ומצחיקה שמסבירה. הומור קל על הדוגמאות בלבד. בחומר של תורה, נביא, משנה והלכה לא צוחקים על הדמויות ועל הדברים הקדושים. לעבור לפי סדר הנושאים במקור. בסוף כל נושא: "מה לזכור למבחן" במשפט אחד, בגדול על המסך. להשתמש בטריקים שבמקור. לסיים בחידון של 5 שאלות, עם הפסקה לפני כל תשובה. לא להוסיף מידע שלא מופיע במקור. אורך: 2 עד 4 דקות.'; }
+  function prompt1(p,D){ const age={aviv:12,roni:12,hili:12,ziv:14}[p]||12;
+    return 'סרטון קצר של דקה, לאורך (כמו בטלפון), לילדה בת '+age+'. רק על הנושא: '+bare(D.T[0].t)+'. הכול בעברית פשוטה, בגובה העיניים. רעיון אחד בלבד: מתחילים בשאלה מסקרנת, מסבירים עם דוגמה אחת, ומסיימים ב"מה לזכור" במשפט אחד בגדול על המסך. בחומר של תורה, נביא, משנה והלכה לא צוחקים על הדמויות ועל הדברים הקדושים. לא להוסיף מידע שלא מופיע במקור.'; }
   function matText(D){ return D.title+'\n'+'='.repeat(30)+'\n\n'+D.T.map((t,i)=>(i+1)+'. '+bare(t.t)+'\n'+bare(t.ex)+(t.tip?'\nטריק לזכור: '+t.tip:'')+'\nשאלות ותשובות:\n'+(t.q||[]).slice(0,6).filter(q=>q&&q.o).map(q=>'- '+bare(q.q)+' תשובה: '+bare(q.o[q.a])).join('\n')).join('\n\n')+'\n'; }
   async function copy(t){ try{ await navigator.clipboard.writeText(t); return true; }catch(e){ try{ const a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); const r=document.execCommand('copy'); a.remove(); return r; }catch(z){ return false; } } }
-  function openNL(p,ex){
-    const T=topics(p,ex.id), B0=recsOf(p,ex.id)[0]; if(!T.length) return; const D={T,title:bare((B0&&B0.mat.title)||ex.title||'הבחינה')};
-    const P=pane('nl24','🎥 סרטון על החומר'); const url=NL[ex.id];
-    P.m.innerHTML=(url?'<a class="v24-c" style="display:block;text-align:center;font-weight:800;text-decoration:none;color:inherit" href="'+E(url)+'" target="_blank" rel="noopener">▶️ לצפות בסרטון</a>':'')+
-      '<div class="v24-c"><b>1.</b> מעתיקים את ההוראות לסרטון<button type="button" class="op" id="nlC">📋 להעתיק</button></div>'+
-      '<div class="v24-c"><b>2.</b> שולחים את החומר ל-NotebookLM<button type="button" class="op" id="nlS">📤 לשלוח את החומר</button></div>'+
-      '<div class="v24-c"><b>3.</b> ב-NotebookLM בוחרים סרטון (Video Overview), מדביקים את ההוראות ובוחרים עברית<br><a href="https://notebooklm.google.com/" target="_blank" rel="noopener">לפתוח את NotebookLM</a></div>'+
-      '<div class="v24-c"><b>4.</b> הסרטון מוכן? מדביקים כאן את הקישור שלו<input type="url" id="nlU" dir="ltr" inputmode="url" placeholder="https://" value="'+E(url||'')+'"><button type="button" class="op" id="nlV">💾 לשמור</button><small id="nlM" aria-live="polite"></small></div>';
-    $('nlC').onclick=async e=>{ e.target.textContent=await copy(prompt(p,D))?'✅ הועתק':'😕 לא הצליח, נסו שוב'; };
+  /* ti = מספר הנושא לסרטון של דקה, או -1 = סרטון על כל הבחינה */
+  function openNL(p,ex,ti){
+    const A=topics(p,ex.id), B0=recsOf(p,ex.id)[0]; if(!A.length) return; if(ti==null) ti=0; const one=ti>=0, title=bare((B0&&B0.mat.title)||ex.title||'הבחינה');
+    const D={T:one?[A[ti]]:A,title:one?title+' - '+bare(A[ti].t):title}, V=NT[ex.id]||{}, url=one?V[ti]||'':NL[ex.id];
+    const P=pane('nl24','🎥 סרטון על החומר');
+    const link=(u,t)=>'<a class="v24-c" style="display:block;font-weight:800;text-decoration:none;color:inherit" href="'+E(u)+'" target="_blank" rel="noopener">▶️ '+E(t)+'</a>';
+    const have=(NL[ex.id]?link(NL[ex.id],'כל הבחינה'):'')+A.map((t,i)=>okUrl(V[i]||'')?link(V[i],bare(t.t)):'').join('');
+    P.m.innerHTML=have+(have?'<p class="mut" style="margin:14px 0 8px">להכין עוד סרטון:</p>':'')+
+      '<div class="v24-c"><b>1.</b> על מה הסרטון?<select id="nlT" aria-label="על מה הסרטון" style="width:100%;min-height:50px;margin-top:8px;border:2px solid var(--line,#E1D6BF);border-radius:12px;background:var(--surface,#fff);color:inherit;font:600 1.02rem Heebo,sans-serif;padding:8px">'+A.map((t,i)=>'<option value="'+i+'"'+(i===ti?' selected':'')+'>דקה על: '+E(bare(t.t))+(V[i]?' ✓':'')+'</option>').join('')+'<option value="-1"'+(one?'':' selected')+'>כל הבחינה (2 עד 4 דקות)</option></select></div>'+
+      '<div class="v24-c"><b>2.</b> מעתיקים את ההוראות לסרטון<button type="button" class="op" id="nlC">📋 להעתיק</button></div>'+
+      '<div class="v24-c"><b>3.</b> שולחים את החומר ל-NotebookLM<button type="button" class="op" id="nlS">📤 לשלוח את החומר</button></div>'+
+      '<div class="v24-c"><b>4.</b> שם בוחרים סרטון (Video Overview)'+(one?', סוג <bdi dir="ltr">Short</bdi>':'')+', מדביקים את ההוראות ובוחרים עברית<br><a href="https://notebooklm.google.com/" target="_blank" rel="noopener">לפתוח את NotebookLM</a><br><small>השם החדש שלו: Gemini Notebook</small></div>'+
+      '<div class="v24-c"><b>5.</b> הסרטון מוכן? מדביקים כאן את הקישור שלו<input type="url" id="nlU" dir="ltr" inputmode="url" placeholder="https://" value="'+E(url||'')+'"><button type="button" class="op" id="nlV">💾 לשמור</button><small id="nlM" aria-live="polite"></small></div>';
+    $('nlT').onchange=e=>openNL(p,ex,+e.target.value);
+    $('nlC').onclick=async e=>{ e.target.textContent=await copy(one?prompt1(p,D):prompt(p,D))?'✅ הועתק':'😕 לא הצליח, נסו שוב'; };
     $('nlS').onclick=async e=>{ const n=('חומר לסרטון - '+D.title).replace(/[\\/:*?"<>|׳״']/g,' ').replace(/\s+/g,' ').slice(0,70).trim()+'.txt', f=new File([matText(D)],n,{type:'text/plain'});
       try{ if(navigator.canShare&&navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:D.title}); return; } }catch(z){ if(z&&z.name==='AbortError') return; }
       const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=n; document.body.appendChild(a); a.click(); a.remove(); e.target.textContent='✅ הקובץ ירד'; };
     $('nlV').onclick=()=>{ const u=$('nlU').value.trim(), m=$('nlM'), d=db(); if(u&&!okUrl(u)){ m.textContent='הקישור צריך להתחיל ב-https://'; return; } if(!d){ m.textContent='אין אינטרנט. נסו שוב'; return; }
-      d.doc('nlm/'+ex.id).set({url:u,pid:p,at:Date.now()}).then(()=>{ NL[ex.id]=u; learnBtns(); m.textContent=u?'✅ נשמר. הסרטון מופיע עכשיו ב"ללמוד"':'✅ הקישור נמחק'; },()=>{ m.textContent='לא נשמר. נסו שוב'; }); };
+      /* קוראים קודם מהענן, כדי לא למחוק סרטון ששמרו מטלפון אחר */
+      d.doc('nlm/'+ex.id).get().then(s=>{ const v=(s&&s.exists&&s.data())||{}, t=Object.assign({},v.t||{}); let all=okUrl(v.url||'')?v.url:''; if(one){ if(u) t[ti]=u; else delete t[ti]; } else all=u;
+        return d.doc('nlm/'+ex.id).set({url:all,t,pid:p,at:Date.now()}).then(()=>{ NL[ex.id]=all; NT[ex.id]=t; learnBtns(); if(m.isConnected) m.textContent=u?'✅ נשמר. הסרטון מופיע עכשיו ב"ללמוד"':'✅ הקישור נמחק'; }); }).catch(()=>{ m.textContent='לא נשמר. נסו שוב'; }); };
   }
   /* שני הכפתורים בטאב "ללמוד" */
   function learnBtns(){
     const all=$('upAll'), p=prof(), x=exam(); let w=$('lrn24'); const card=all&&all.closest('.tx-card');
     if(!card||!p||!x||!topics(p.id,x.id).length){ if(w) w.remove(); return; }
-    nlLoad(x.id); const has=!!NL[x.id], k=x.id+(has?'1':'0'); if(w&&w.isConnected&&w.dataset.x===k) return; if(w) w.remove();
+    nlLoad(x.id); const has=!!NL[x.id]||Object.values(NT[x.id]||{}).some(okUrl), k=x.id+(has?'1':'0'); if(w&&w.isConnected&&w.dataset.x===k) return; if(w) w.remove();
     w=document.createElement('div'); w.id='lrn24'; w.dataset.x=k; w.style.margin='0 0 12px';
-    w.innerHTML='<button type="button" class="mm-btn"><span class="mm-ic">🎬</span><span><b>שיעור קצר</b><small>רואים, שומעים ועונים</small></span></button><button type="button" class="mm-btn"><span class="mm-ic">🎥</span><span><b>'+(has?'סרטון על החומר':'להכין סרטון')+'</b><small>'+(has?'מוכן לצפייה':'עם NotebookLM')+'</small></span></button>';
+    w.innerHTML='<button type="button" class="mm-btn"><span class="mm-ic">🎬</span><span><b>שיעור קצר</b><small>רואים, שומעים ועונים</small></span></button><button type="button" class="mm-btn"><span class="mm-ic">🎥</span><span><b>'+(has?'סרטון על החומר':'להכין סרטון')+'</b><small>'+(has?'מוכן לצפייה':'דקה לכל נושא')+'</small></span></button>';
     w.children[0].onclick=()=>openLesson(p.id,x.id); w.children[1].onclick=()=>openNL(p.id,x); card.after(w);
   }
   (window.TM_UPQ=window.TM_UPQ||[]).push(learnBtns); setInterval(learnBtns,900);

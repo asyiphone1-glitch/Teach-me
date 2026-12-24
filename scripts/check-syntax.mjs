@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const HTML = ['index.html', 'dictation.html', 'kefel.html', 'hivur.html', 'verbs.html', 'reading.html', 'import.html'];
-const JS = ['sw.js', 'firebase-bridge.js', 't3d.js', 'tm-err.js', 'tm-voice.js', 'tm-tips.js', 'tm-tutor.js', 'tm-play.js', 'tm-book.js', 'tm-errs.js', 'tm-tabs.js', 'tm-side.js', 'tm-0512.js', 'tm-sync.js', 'tm-girls.js', 'tm-prize.js', 'tm-1512.js', 'tm-2212.js', 'tm-2412.js', 'tm-2512.js', 'tm-math2.js', 'mat/aviv.js', 'mat/roni.js', 'mat/hili.js', 'mat/ziv.js'];
+const JS = ['sw.js', 'firebase-bridge.js', 't3d.js', 'tm-err.js', 'tm-voice.js', 'tm-tips.js', 'tm-tutor.js', 'tm-play.js', 'tm-book.js', 'tm-errs.js', 'tm-tabs.js', 'tm-side.js', 'tm-0512.js', 'tm-sync.js', 'tm-girls.js', 'tm-prize.js', 'tm-1512.js', 'tm-2212.js', 'tm-2412.js', 'tm-2512.js', 'tm-2512b.js', 'tm-math2.js', 'mat/aviv.js', 'mat/roni.js', 'mat/hili.js', 'mat/ziv.js'];
 const MJS = ['scripts/remind.mjs'];
 let bad = 0, n = 0;
 
