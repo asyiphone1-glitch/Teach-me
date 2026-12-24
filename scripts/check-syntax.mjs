@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const HTML = ['index.html', 'dictation.html', 'kefel.html', 'hivur.html', 'verbs.html', 'reading.html', 'import.html'];
-const JS = ['sw.js', 'firebase-bridge.js', 't3d.js', 'tm-err.js', 'tm-voice.js', 'tm-tips.js', 'tm-tutor.js', 'tm-play.js', 'tm-book.js', 'tm-errs.js', 'tm-tabs.js', 'tm-side.js', 'tm-0512.js', 'tm-sync.js', 'tm-girls.js', 'tm-prize.js', 'tm-1512.js', 'tm-2212.js', 'tm-2412.js', 'tm-math2.js', 'mat/aviv.js', 'mat/roni.js', 'mat/hili.js', 'mat/ziv.js'];
+const JS = ['sw.js', 'firebase-bridge.js', 't3d.js', 'tm-err.js', 'tm-voice.js', 'tm-tips.js', 'tm-tutor.js', 'tm-play.js', 'tm-book.js', 'tm-errs.js', 'tm-tabs.js', 'tm-side.js', 'tm-0512.js', 'tm-sync.js', 'tm-girls.js', 'tm-prize.js', 'tm-1512.js', 'tm-2212.js', 'tm-2412.js', 'tm-2512.js', 'tm-math2.js', 'mat/aviv.js', 'mat/roni.js', 'mat/hili.js', 'mat/ziv.js'];
 const MJS = ['scripts/remind.mjs'];
 let bad = 0, n = 0;
 
@@ -60,6 +60,25 @@ for (const f of ['index.html', 'sw.js', 'tm-err.js', 'firebase-bridge.js', 'dict
     const m = /^מה (?:זה|זו|הם|הן) ([^?"]+)\?$/.exec(q.q); if (m && m[1].trim() === c.trim()) P.push('התשובה היא המילה שבשאלה');
     if (P.length) { bad++; console.error('❌ שאלה ' + r.id + ' ' + ti + '.' + qi + ' "' + q.q + '": ' + P.join(', ')); }
   }));
+}
+
+// 🛡️ שומר תשובות (25.12.2026, אושר בישיבת צוות): חומר חדש שבו התשובה הנכונה היא הארוכה ביותר ביותר מ-35% מהשאלות — לא עולה.
+// LONG_OLD = בחינות שכבר עברו ונכתבו לפני הכלל. לא מוסיפים לכאן חומר חדש. בחינה ישנה שחוזרת: מתקנים אותה ומוחקים מהרשימה.
+{
+  const MAX = 0.35, MIN_Q = 10, LONG_OLD = ['aviv-torah1', 'aviv-sci1', 'roni-torah1', 'roni-sci1', 'hili-torah1', 'hili-sci1', 'hili-heb1', 'ziv-torah1'];
+  const w = {}, len = x => String(x).replace(/\*\*/g, '').trim().length;
+  for (const p of ['aviv', 'roni', 'hili', 'ziv']) for (const l of fs.readFileSync('mat/' + p + '.js', 'utf8').split('\n')) if (l.startsWith('window.TM_UP_BUILTIN=')) vm.runInNewContext(l, { window: w });
+  for (const r of w.TM_UP_BUILTIN || []) {
+    if (LONG_OLD.includes(r.id)) continue;
+    n++;
+    const long = [], all = r.mat.topics.flatMap(t => t.q || []).filter(q => q.o && q.o[q.a] != null);
+    for (const q of all) if (q.o.every((x, i) => i === q.a || len(x) < len(q.o[q.a]))) long.push(q.q);
+    if (all.length >= MIN_Q && long.length / all.length > MAX) {
+      bad++;
+      console.error('❌ ' + r.id + ': התשובה הנכונה היא הארוכה ביותר ב-' + long.length + ' מתוך ' + all.length + ' שאלות (' + Math.round(100 * long.length / all.length) + '%, מותר עד 35%). להאריך מסיחים או לקצר את הנכונה:');
+      long.slice(0, 12).forEach(q => console.error('   · ' + q));
+    }
+  }
 }
 
 console.log((bad ? '❌' : '✅') + ' תחביר: ' + n + ' בדיקות, ' + bad + ' שגיאות');

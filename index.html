@@ -13252,7 +13252,9 @@ window.TM_DICT_BUILTIN={
     if(!one) try{ items=SM().markCm(items); }catch(e){}
     if(!one) try{ items=SM().markPs(items,pid,exId); }catch(e){}
     const title=one?'✏️ '+one.t.t:'✏️ '+(sn||'תרגול');
+    window.TM_USE&&TM_USE.hit('up');
     SM().run({title,items,game:'up_q',back,onEnd:res=>{
+      window.TM_USE&&TM_USE.hit('up',1);
       const box=shell(title,back);
       box.insertAdjacentHTML('beforeend','<div class="tx-card tx-end"><div class="e">'+(res.ok>=res.n*.8?'🏆':res.ok>=res.n*.5?'⭐':'💪')+'</div><h3>'+res.ok+' מתוך '+res.n+' נכון!</h3><p>'+(res.ok>=res.n*.8?'אלופה! את יודעת את זה 🌟':res.ok>=res.n*.5?'יפה! עוד סבב — ותדעי הכול':'טוב שתרגלת! הטעויות יחזרו מחר 🔁')+'</p>'+
         '<button type="button" class="tx-next" id="upAgain">🔄 עוד סבב</button><button type="button" class="tx-next sec" id="upBackM">📖 חזרה לחומר</button></div>');
@@ -13536,7 +13538,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612242330';
+  const TM_BUILD='202612250130';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -17327,7 +17329,7 @@ html:has(#kefOv.show),html:has(#kefOv.show) body{overflow:hidden;overscroll-beha
   const $=id=>document.getElementById(id);
   const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   const SV_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.9 11.3c-.4.3-.1 1 .4 1H4.6v8.2c0 .4.3.7.7.7h4.6v-5.7h4.2v5.7h4.6c.4 0 .7-.3.7-.7v-8.2h2.3c.5 0 .8-.7.4-1Z"/></svg>';
-  function openKef(){
+  function openKef(){ window.TM_USE&&TM_USE.hit('kf');
     if(typeof PROFILE==='undefined'||!PROFILE) return;
     let ov=$('kefOv');
     if(!ov){
@@ -17379,7 +17381,7 @@ html:has(#hivOv.show),html:has(#hivOv.show) body{overflow:hidden;overscroll-beha
   const $=id=>document.getElementById(id);
   const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   const SV_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.9 11.3c-.4.3-.1 1 .4 1H4.6v8.2c0 .4.3.7.7.7h4.6v-5.7h4.2v5.7h4.6c.4 0 .7-.3.7-.7v-8.2h2.3c.5 0 .8-.7.4-1Z"/></svg>';
-  function openHiv(){
+  function openHiv(){ window.TM_USE&&TM_USE.hit('hv');
     if(typeof PROFILE==='undefined'||!PROFILE) return;
     let ov=$('hivOv');
     if(!ov){
@@ -17429,7 +17431,7 @@ html:has(#vbOv.show) #tmFlag{display:none !important;}   /* כיסה את "↩ �
   const EX='up-ziv-v3', RID='ziv-v3', $=id=>document.getElementById(id);
   const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   let OF='';
-  function open(m){
+  function open(m){ window.TM_USE&&TM_USE.hit('v3');
     let ov=$('vbOv');
     if(!ov){ ov=document.createElement('div'); ov.id='vbOv';
       ov.innerHTML='<div class="dict-bar"><button type="button" class="nv-sq" id="vbBack" aria-label="מסך אחד אחורה" title="מסך אחד אחורה">'+SV_B+'</button><b>✍️ מ-V1 ל-V3</b></div><iframe id="vbFrame" title="פעלים V3"></iframe>';
@@ -17483,7 +17485,7 @@ html:has(#rdOv.show),html:has(#rdOv.show) body{overflow:hidden;overscroll-behavi
   const $=id=>document.getElementById(id);
   const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   const SV_H='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8 1.9 11.3c-.4.3-.1 1 .4 1H4.6v8.2c0 .4.3.7.7.7h4.6v-5.7h4.2v5.7h4.6c.4 0 .7-.3.7-.7v-8.2h2.3c.5 0 .8-.7.4-1Z"/></svg>';
-  function openRd(){
+  function openRd(){ window.TM_USE&&TM_USE.hit('rd');
     if(typeof PROFILE==='undefined'||!PROFILE) return;
     let ov=$('rdOv');
     if(!ov){
@@ -18403,6 +18405,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-1512.js"></script>
 <script src="tm-2212.js"></script>
 <script src="tm-2412.js"></script>
+<script src="tm-2512.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){

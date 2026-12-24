@@ -81,12 +81,12 @@
       P.f.innerHTML='<button type="button" class="go" id="lsGo">⏸ לעצור</button><button type="button" class="sec" id="lsTop">כל הנושאים</button>';
       const box=$('lsL'), go=$('lsGo'); $('lsTop').onclick=list;
       const paint=()=>{ go.textContent=L.on?'⏸ לעצור':i>=R.length?'🔁 שוב':'▶️ להמשיך'; };
-      go.onclick=()=>{ if(L.on){ hush(); paint(); return; } if(go.dataset.q) return; if(i>=R.length){ i=0; asked={}; box.innerHTML=''; } L.on=true; L.tok++; paint(); step(); };
+      go.onclick=()=>{ if(L.on){ hush(); paint(); return; } if(go.dataset.q) return; if(i>=R.length){ i=0; asked={}; box.innerHTML=''; window.TM_USE&&TM_USE.hit('ls'); } L.on=true; L.tok++; paint(); step(); };
       function row(k){ let r=box.querySelector('[data-r="'+k+'"]'); if(r) return r; const z=R[k], em=(z.t.match(/^[^\u05D0-\u05EAA-Za-z0-9"״(]+/)||[''])[0].trim();
         r=document.createElement('div'); r.className='v24-c ls-r'+(z.tip?' tip':''); r.dataset.r=k; r.innerHTML='<span class="i">'+E(z.tip?'🧠':(em.match(EMO)||[]).join('')||icon(z.t)||'•')+'</span><span>'+E(em&&!z.tip?z.t.slice(z.t.indexOf(em)+em.length).trim():z.t)+'</span>'; box.appendChild(r); return r; }
       function step(){
         if(!L.on||!box.isConnected) return;
-        if(i>=R.length){ L.on=false; mark(t.t); paint(); return end(); }
+        if(i>=R.length){ L.on=false; mark(t.t); window.TM_USE&&TM_USE.hit('ls',1); paint(); return end(); }
         box.querySelectorAll('.now').forEach(z=>z.classList.remove('now')); const r=row(i), tok=L.tok; r.classList.add('now'); try{ r.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){}
         say((R[i].tip?'טריק לזכור. ':'')+R[i].t,()=>setTimeout(()=>{ if(!L.on||tok!==L.tok) return; const s=stops[i]; if(s&&!asked[i]){ asked[i]=1; return ask(s); } i++; step(); },450));
       }
@@ -104,6 +104,7 @@
       }
       function end(){ const c=document.createElement('div'); c.className='v24-c'; c.innerHTML='<b>🎉 סיימת את השיעור!</b><br><small>עכשיו תגידי בקול, במילים שלך, מה למדת.</small>'+(T[ti+1]?'<button type="button" class="op">לנושא הבא: '+E(bare(T[ti+1].t))+' ←</button>':''); box.appendChild(c); const b=c.querySelector('.op'); if(b) b.onclick=()=>play(ti+1); try{ c.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} }
       try{ tStart(); }catch(e){}
+      window.TM_USE&&TM_USE.hit('ls');
       hush(); L.on=true; paint(); step();
     }
     list();

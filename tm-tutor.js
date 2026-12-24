@@ -546,6 +546,7 @@
     try{ d.doc('tutor/'+id).set(rec).catch(function(){}); }catch(e){}
     /* 🧠 סיכום קצר לשיעור הבא (רק אם היא באמת דיברה) */
     if(L.filter(function(l){ return l.w==='k'; }).length<2) return;
+    window.TM_USE&&TM_USE.hit('tu',1);
     var tr=L.map(function(l){ return (l.w==='k'?(KN[s.p]||'הילדה'):'המורה')+': '+l.s; }).join('\n').slice(-12000);
     var ask='זה תמליל של שיעור פרטי עם '+(KN[s.p]||'')+' על "'+s.m.title+'". כתבי 2–3 משפטים קצרים בעברית, בשביל המורה בשיעור הבא: על מה עבדו, מה היא כבר יודעת, ומה עוד קשה לה. בלי פתיח ובלי רשימות.\n\n'+tr;
     function put(t){ t=String(t||'').trim().slice(0,600); if(t){ rec.sum=t; d.doc('tutor/'+id).set(rec).catch(function(){}); } }

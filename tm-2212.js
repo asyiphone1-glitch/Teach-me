@@ -230,7 +230,7 @@
   function halt(){ P.on=false; P.tok++; try{ speechSynthesis.cancel(); }catch(z){} btn(); }
   function line(){
     const box=$('tkL'); if(!P.on||!box) return; const l=P.T.L[P.i];
-    if(!l){ P.on=false; P.tok++; btn(); return; }
+    if(!l){ P.on=false; P.tok++; btn(); P.cnt=0; window.TM_USE&&TM_USE.hit('tk',1); return; }
     if(l.quiz) return quiz(l.quiz);
     const tok=++P.tok; box.querySelectorAll('.now').forEach(z=>z.classList.remove('now'));
     let b=box.querySelector('[data-i="'+P.i+'"]'); if(!b){ b=bub(l,P.i); box.appendChild(b); } b.classList.add('now'); show(b);
@@ -254,10 +254,10 @@
   function openTalk(x){
     const T=TALK[x]; if(!T) return; try{ speechSynthesis.cancel(); }catch(z){}
     let o=$('tkTalk'); if(!o){ o=document.createElement('div'); o.id='tkTalk'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','שיחה על המבחן'); document.body.appendChild(o); }
-    P.T=T; P.i=0; P.on=false; P.quiz=false; P.tok++;
+    P.T=T; P.i=0; P.cnt=0; P.on=false; P.quiz=false; P.tok++;
     o.innerHTML='<div class="tk-b"><button type="button" id="tkX" aria-label="סגירה">✕</button><span>🎧 '+E(T.title)+'</span></div><div class="tk-l2" id="tkL"></div><div class="tk-f"><button type="button" class="t15-b pri" id="tkGo"></button></div>';
     $('tkX').onclick=close;
-    $('tkGo').onclick=()=>{ if(P.on) return halt(); if(P.i>=T.L.length){ P.i=0; $('tkL').innerHTML=''; } P.on=true; btn(); line(); };
+    $('tkGo').onclick=()=>{ if(P.on) return halt(); if(P.i>=T.L.length){ P.i=0; $('tkL').innerHTML=''; } if(!P.cnt){ P.cnt=1; window.TM_USE&&TM_USE.hit('tk'); } P.on=true; btn(); line(); };
     btn(); o.classList.add('show'); warm(0);
   }
   document.addEventListener('visibilitychange',()=>{ if(document.hidden&&P.on) halt(); });
