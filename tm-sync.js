@@ -22,7 +22,7 @@
     for(var pid in PR){
       var n=PR[pid]&&PR[pid].name; if(!n) continue;
       for(var i=0;i<DKEYS.length;i++) if(k===DKEYS[i]+n) return pid;
-      if(k==='tm_vb_'+pid||k==='tm_resume_'+pid||k==='tm_res_q_'+pid||k.indexOf('tm_res_m_'+pid+'_')===0||k.indexOf('tm_myst_'+pid+'_')===0) return pid;
+      if(k==='tm_kefel_hist_'+pid||k==='tm_kefel_miss_'+pid||k==='tm_kefel_know_'+pid||k==='tm_kefel_race_'+pid||k==='tm_hivur_hist_'+pid||k==='tm_hivur_miss_'+pid||k==='tm_vb_'+pid||k==='tm_resume_'+pid||k==='tm_res_q_'+pid||k.indexOf('tm_res_m_'+pid+'_')===0||k.indexOf('tm_myst_'+pid+'_')===0) return pid;
     }
     return null;
   }

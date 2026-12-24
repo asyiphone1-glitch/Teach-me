@@ -66,13 +66,31 @@
   }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;'); }
   function clean(s){ return String(s||'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ').replace(/\s+/g,' ').trim(); }
+  /* 🗣️ 24.12.2026 (אושר): לפני הקראה — שברים, תאריכים, שעות וסימני חשבון הופכים למילים, ומילים שהקול מתבלבל בהן מקבלות ניקוד.
+     על המסך לא משתנה כלום. מילה חדשה שנשמעת לא נכון — להוסיף ל-NIK (רק מילה שיש לה קריאה אחת בחומר). */
+  var DEN={2:['חצי','חצאים'],3:['שליש','שלישים'],4:['רבע','רבעים'],5:['חמישית','חמישיות'],6:['שישית','שישיות'],7:['שביעית','שביעיות'],8:['שמינית','שמיניות'],9:['תשיעית','תשיעיות'],10:['עשירית','עשיריות']};
+  var ONE=['אפס','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר','אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה'], TEN=['','','עשרים','שלושים','ארבעים','חמישים','שישים','שבעים','שמונים','תשעים'];
+  var MAS=['','אחד','שני','שלושה','ארבעה','חמישה','שישה','שבעה','שמונה','תשעה'], MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+  function num(n){ n=+n; if(n<20) return ONE[n]; if(n<100) return TEN[n/10|0]+(n%10?' ו'+ONE[n%10]:''); return String(n); }
+  function frac(a,b){ a=+a; b=+b; var d=DEN[b]; if(!a||!b) return a+' חלקי '+b; if(d&&a<b) return a===1?d[0]:(b===3||b===4?(a===2?'שני':MAS[a]):(a===2?'שתי':ONE[a]))+' '+d[1]; return num(a)+' חלקי '+num(b); }
+  var NIK={'מכנה':'מְכַנֶּה','המכנה':'הַמְּכַנֶּה','מונה':'מוֹנֶה','המונה':'הַמּוֹנֶה','סגסוגת':'סַגְסֹגֶת','סגסוגות':'סַגְסוֹגוֹת','עפרת':'עַפְרַת','בדיל':'בְּדִיל','הבדיל':'הַבְּדִיל','נשוא':'נָשׂוּא','הנשוא':'הַנָּשׂוּא','המאסף':'הַמְאַסֵּף','מאסף':'מְאַסֵּף','צבה':'צַבָּה','הצבה':'הַצַּבָּה','צבונים':'צַבּוֹנִים','הצבונים':'הַצַּבּוֹנִים','צבון':'צַבּוֹן','הצבון':'הַצַּבּוֹן','מצפן':'מַצְפֵּן','המצפן':'הַמַּצְפֵּן','עכן':'עָכָן'};
+  function sayable(t){
+    try{
+      t=t.replace(/(^|[^\d.\/])(\d{1,2})\.(\d{1,2})\.(20\d\d)(?![\d.])/g,function(m,p,d,o,y){ return +d>=1&&+d<=31&&MON[o-1]?p+num(d).replace(/אחת$/,'אחד').replace(/^אחת$/,'אחד')+' ב'+MON[o-1]+' '+y:m; });
+      t=t.replace(/(^|[^\d\/])(\d{1,3})\s+(\d{1,2})\/(\d{1,3})(?![\d\/])/g,function(m,p,w,a,b){ return p+num(w)+' ו'+frac(a,b); });
+      t=t.replace(/(^|[^\d\/])(\d{1,2})\/(\d{1,3})(?![\d\/])/g,function(m,p,a,b){ return p+frac(a,b); });
+      t=t.replace(/(\d)\s*[×✕]\s*(?=\d)/g,'$1 כפול ').replace(/(\d)\s*÷\s*(?=\d)/g,'$1 לחלק ל-').replace(/(\d)\s*\+\s*(?=\d)/g,'$1 ועוד ').replace(/(\d)\s+[-−–]\s+(?=\d)/g,'$1 פחות ').replace(/\s=\s/g,' שווה ').replace(/(\d)\s*%/g,'$1 אחוז');
+      t=t.replace(/\s*[←→]\s*/g,', ').replace(/(^|\s)ה׳(?=[\s.,:;!?)]|$)/g,'$1השם').replace(/\s*·\s*/g,', ');
+      return t.replace(/[\u05D0-\u05EA]+(?![\u0591-\u05C7\u05D0-\u05EA״׳"'])/g,function(w,i,all){ return NIK.hasOwnProperty(w)&&!/[\u0591-\u05C7\u05D0-\u05EA״׳]/.test(all.charAt(i-1))?NIK[w]:w; });
+    }catch(e){ return t; }
+  }
   function pct(x,k){ var n=Math.round((x-1)*k); n=Math.max(-40,Math.min(60,n)); return (n>=0?'+':'')+n+'%'; }
   function hash(s){ var h=5381,i; for(i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))|0; return (h>>>0).toString(36)+'-'+s.length; }
 
   var MEM=new Map(), CN='tm-tts';
   function memPut(k,url){ MEM.set(k,url); if(MEM.size>80){ var f=MEM.keys().next().value; try{ URL.revokeObjectURL(MEM.get(f)); }catch(e){} MEM.delete(f); } }
   function getAudio(u,c){
-    var text=clean(u.text); if(!text) return Promise.reject(new Error('empty'));
+    var text=sayable(clean(u.text)); if(!text) return Promise.reject(new Error('empty'));
     var vn=(u.tmWho?u.tmWho==='m':isMale(u.voice))?c.m:c.f, /* 22.12.2026: tmWho 'm'/'f' = אברי/הילה, בלי קשר לקריין של הטלפון (tm-2212.js) */ rate=u.rate||1, pitch=u.pitch||1;
     var ssml='<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="he-IL"><voice name="'+esc(vn)+'"><prosody rate="'+pct(rate,100)+'" pitch="'+pct(pitch,25)+'">'+esc(text)+'</prosody></voice></speak>';
     var key='https://tts.teach-me.local/'+hash(vn+'|'+rate.toFixed(2)+'|'+pitch.toFixed(2)+'|'+text);
@@ -162,7 +180,7 @@
     ok:function(){ return Date.now()>BAD; },
     live:live,
     set:function(c){ setCfg(c); },
-    reload:load,
+    reload:load, sayable:sayable,
     /* 13.12.2026 (אושר — המורה של Claude): קובץ קול של הילה למשפט אחד, בלי להשמיע (המורה מורידה מראש ומשמיעה בעצמה) */
     url:function(text,who){ var c=cfg(); if(!(c&&c.on&&Date.now()>BAD)) return Promise.reject(new Error('voice off')); return getAudio({text:text,rate:1,pitch:1,voice:null,tmWho:who},c); },
     /* 13.12.2026: האוזניים של המורה של Claude — זיהוי דיבור בעברית של Azure (אותו מפתח, 5 שעות חינם בחודש).

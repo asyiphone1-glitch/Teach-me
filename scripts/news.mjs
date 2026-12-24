@@ -48,7 +48,8 @@ async function listCol(path){
 }
 function builtin(){
   const out=[]; let src='';
-  try{ src=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'); }catch(e){ return out; }
+  /* 24.12.2026: החומר עבר מ-index.html לקובץ לכל ילדה */
+  for(const p of ['aviv','roni','hili','ziv']) try{ src+=fs.readFileSync(new URL('../mat/'+p+'.js',import.meta.url),'utf8')+'\n'; }catch(e){}
   const pre='window.TM_UP_BUILTIN=(window.TM_UP_BUILTIN||[]).concat(';
   for(const line of src.split('\n')){
     const i=line.indexOf(pre); if(i<0) continue;

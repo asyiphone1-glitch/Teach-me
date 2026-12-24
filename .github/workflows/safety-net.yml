@@ -24,6 +24,7 @@ jobs:
       - name: 🔤 תחביר
         run: |
           node scripts/check-syntax.mjs
+          node scripts/mat-ver.mjs --check
           node --check scripts/remind.mjs
           node --check scripts/news.mjs
       - name: התקנת דפדפן

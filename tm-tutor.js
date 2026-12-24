@@ -172,7 +172,7 @@
 
   /* ---------- קול: מיקרופון 16kHz (WAV) החוצה, קול המורה פנימה ---------- */
   var WORKLET="class P extends AudioWorkletProcessor{constructor(o){super();this.t=o.processorOptions.t;this.r=sampleRate;}process(i){var x=i[0];if(x&&x[0]&&x[0].length){var d=x[0],n=Math.round(d.length*this.t/this.r),q=d.length/n,o=new Int16Array(n);for(var k=0;k<n;k++){var s=Math.max(-1,Math.min(1,d[Math.floor(k*q)]));o[k]=s<0?s*32768:s*32767;}this.port.postMessage(o);}return true;}}registerProcessor('tm-mic',P);";
-  var RATE=16000, SPEAK_RMS=900, END_SIL=900, MAX_TALK=25000, WAIT_TALK=12000;
+  var RATE=16000, SPEAK_RMS=900, END_SIL=800, MAX_TALK=25000, WAIT_TALK=12000;
   function b64(u8){ var s='',i,C=0x8000; for(i=0;i<u8.length;i+=C) s+=String.fromCharCode.apply(null,u8.subarray(i,i+C)); return btoa(s); }
   function wav(chunks){
     var n=0; chunks.forEach(function(c){ n+=c.length; });
@@ -193,7 +193,11 @@
   }
   function onMic(c){
     if(!S||S.closed||S.mode!=='listen') return;
-    var now=Date.now(), loud=rms(c)>SPEAK_RMS;
+    /* 24.12.2026: סף לפי הרעש בחדר. קודם היה סף קבוע (900): מיקרופון חלש = "לא עונה לי", חדר רועש = חיכתה 25 שניות */
+    var now=Date.now(), R=rms(c), nf=S.noise==null?Math.min(R,250):S.noise;
+    nf=R<nf?nf*0.8+R*0.2:nf+(R-nf)*(S.heard?0.002:0.01); S.noise=nf;
+    S.peak=S.heard?Math.max(S.peak||0,R):0;
+    var loud=R>Math.max(280,Math.min(2600,nf*3),S.peak*0.15);
     if(!S.heard){
       S.pre.push(c); if(S.pre.length>8) S.pre.shift();
       if(loud){ S.heard=true; S.lastLoud=now; S.talkT0=now; S.chunks=S.pre.slice(); state('listen','שומעת… 👂'); }
