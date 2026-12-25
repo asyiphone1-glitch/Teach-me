@@ -86,7 +86,7 @@
     if(el.id==='tmTutorBtn'||el.querySelector('#tmTutorBtn')) return 'teacher';
     if(el.id==='upAll'||el.id==='upDuel') return 'practice';
     /* 9.12: כפתור כוכבי הלכת לבד (בלי קבוצה) — יש לו class של mm-btn, אז בודקים אותו לפני "ללמוד" */
-    if(el.matches('[data-tmpl]')||(el.querySelector('[data-tmpl]')&&el.querySelectorAll('button').length===1)) return 'practice';
+    if(el.matches('[data-tmpl],[data-tl]')||(el.querySelector('[data-tmpl]')&&el.querySelectorAll('button').length===1)) return 'practice';
     if(el.querySelector('.up-tp,.mm-btn,.sk-btn')||el.matches('.mm-btn,.sk-btn,#upPh,#upMore')) return 'learn';
     const t=(el.textContent||'').replace(/\s+/g,' ');
     if(T_LEARN.test(t)) return 'learn';
@@ -99,7 +99,7 @@
     const t=(b.textContent||'').replace(/\s+/g,' ');
     if(T_LEARN.test(t)) return 'learn';
     if(T_EXAM.test(t)) return 'exam';
-    if(T_PRAC.test(t)||b.matches('[data-tmpl]')) return 'practice';
+    if(T_PRAC.test(t)||b.matches('[data-tmpl],[data-tl]')) return 'practice';
     return 'learn';
   }
   const setK=(el,k)=>{ if(el.dataset.sd!==k) el.dataset.sd=k; };

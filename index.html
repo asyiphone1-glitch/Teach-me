@@ -9685,8 +9685,10 @@ window.TM_LOOK={
       if(!pick.length) pick=sc.slice(0,2);
       pick.sort((a,b)=>a.i-b.i);
       let ex=pick.map(x=>x.l).join('\n'); if(ex.length>320) ex=ex.slice(0,317).replace(/\s+\S*$/,'')+'…';
-      if(!why&&!ex&&!tip) return '';
+      const full=String(M.full||'').trim();   /* ✍️ תשובה מלאה כמו שכותבים במבחן (היסטוריה, 25.12) */
+      if(!why&&!ex&&!tip&&!full) return '';
       return '<div class="tm-more" dir="auto">'+
+        (full?'<p><b>✍️ ככה כותבים במבחן:</b> '+fx(full)+'</p>':'')+
         (why?'<p><b>💡 למה?</b> '+fx(why)+'</p>':'')+
         (ex?'<p><b>📖 עוד קצת:</b> '+fx(ex).replace(/\n/g,'<br>')+'</p>':'')+
         (tip?'<p class="tp"><b>🧠 לזכור:</b> '+fx(tip)+'</p>':'')+'</div>';
@@ -13359,7 +13361,7 @@ window.TM_DICT_BUILTIN={
       const m=/^up:(.+):(\d+):([qf])(\d+)$/.exec(String(key||'')); if(!m) return null;
       const r=RECS.get(m[1]); const t=r&&r.mat&&(r.mat.topics||[])[+m[2]]; if(!t) return null;
       const it=(m[3]==='q'?t.q:t.tf)||[]; const x=it[+m[4]]||{};
-      return {why:String(x.why||'').trim(),ex:String(t.ex||'').trim(),tip:String(t.tip||'').trim()};
+      return {why:String(x.why||'').trim(),ex:String(t.ex||'').trim(),tip:String(t.tip||'').trim(),full:String(x.full||'').trim()};
     }catch(e){ return null; }
   }
   /* 21.12.2026: השאלה המקורית לפי המפתח — עם התשובות המקוריות שלה (לחזרות) */
@@ -13538,7 +13540,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612250230';
+  const TM_BUILD='202612250900';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -18407,6 +18409,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-2412.js"></script>
 <script src="tm-2512.js"></script>
 <script src="tm-2512b.js"></script>
+<script src="tm-hist.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){
