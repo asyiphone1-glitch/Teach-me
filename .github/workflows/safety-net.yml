@@ -27,6 +27,7 @@ jobs:
           node scripts/mat-ver.mjs --check
           node --check scripts/remind.mjs
           node --check scripts/news.mjs
+          node --check scripts/phones.mjs
       - name: התקנת דפדפן
         run: |
           npm install --no-save playwright@1.49.1

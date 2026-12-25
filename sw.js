@@ -2,7 +2,7 @@
 /* teach-me — תמיד הגרסה החדשה (14.11.2026, אושר).
    קבצי האפליקציה (html/js): קודם מהרשת — כך כל חומר חדש מגיע מיד. אם אין אינטרנט, או שהרשת איטית מ-4 שניות —
    מהזיכרון של הטלפון (והגרסה החדשה ממשיכה לרדת ברקע). תמונות, אייקונים וגופנים: מהזיכרון, ומתעדכנים ברקע. */
-const C='tm-v139', CM='tm-mat';
+const C='tm-v140', CM='tm-mat';
 const CORE=['./','index.html','tm-err.js','firebase-bridge.js','tm-voice.js','tm-tips.js','tm-tutor.js','tm-play.js','tm-book.js','tm-errs.js','tm-tabs.js','tm-side.js','tm-0512.js','tm-sync.js','tm-girls.js','tm-prize.js','tm-1512.js','tm-2212.js','tm-2412.js','tm-2512.js','tm-2512b.js','tm-hist.js','tm-math2.js','manifest.webmanifest','icon-192.png','dictation.html','kefel.html','hivur.html','verbs.html','reading.html','t3d.js','lib/three-r128.min.js'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(CORE).catch(()=>{})),matAll()])); });
 /* 📚 24.12.2026 (אושר): חומר הלימוד בקובץ לכל ילדה — mat/<ילדה>.js?v=<גרסה>. יורד רק כשה-v השתנה, ונשאר בזיכרון בין עדכונים */

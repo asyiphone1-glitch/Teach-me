@@ -117,12 +117,13 @@
       top.appendChild(el('div','font-size:1.15rem;font-weight:700','📱 טלפונים'));
       var x=el('button','border:none;background:#EEF1F7;border-radius:10px;padding:6px 12px;font:inherit','סגור'); x.type='button'; x.onclick=function(){ box.remove(); box=null; };
       top.appendChild(x); inner.appendChild(top);
+      inner.appendChild(el('div','font-size:.85rem;color:#7A849A;margin-bottom:8px','מי שלא נכנס 30 יום יורד מהרשימה לבד'));
       if(list.some(function(it){ return it.d.ok!==true; })) inner.appendChild(el('div','background:#FFF4E6;color:#8A4B08;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:.88rem','לאשר ✅ רק אם הקוד הגדול זהה לקוד שמופיע על המסך של הטלפון שביד. לא מכירים? ❌'));
-      list.slice().sort(function(a,b){ return (a.d.ok===true)-(b.d.ok===true)||(b.d.at||0)-(a.d.at||0); }).forEach(function(it){
+      list.slice().sort(function(a,b){ return (a.d.ok===true)-(b.d.ok===true)||(b.d.seen||b.d.at||0)-(a.d.seen||a.d.at||0); }).forEach(function(it){
         var me=it.id===(firebase.auth().currentUser||{}).uid;
         var row=el('div','display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #E6E9F0');
         var t=el('div','flex:1;min-width:0'); t.appendChild(el('div','font-weight:600',name(it.d)+(me?' (הטלפון הזה)':'')));
-        t.appendChild(el('div','font-size:.8rem;color:#7A849A',(it.d.ok===true?'מאושר':'⏳ מחכה')+' · '+when(it.d.at)+' · '+it.id.slice(0,5)));
+        t.appendChild(el('div','font-size:.8rem;color:#7A849A',(it.d.ok===true?'מאושר':'⏳ מחכה')+' · '+it.id.slice(0,5)+' · '+(me?'פתוח עכשיו':it.d.seen?'נכנס לאחרונה '+when(it.d.seen):'נרשם '+when(it.d.at))));
         row.appendChild(t);
         if(it.d.ok!==true) row.appendChild(el('div',CODE_CSS+';font-size:1.35rem;background:#EEF1F7;border-radius:8px;padding:4px 8px',code(it.id)));
         if(it.d.ok!==true){ var a=el('button','border:none;background:#2F9E44;color:#fff;border-radius:10px;padding:7px 12px;font:inherit;font-weight:700','✅ אשר'); a.type='button'; a.onclick=function(){ act(it.id,true); }; row.appendChild(a); }

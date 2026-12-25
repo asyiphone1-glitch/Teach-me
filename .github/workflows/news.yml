@@ -29,6 +29,12 @@ jobs:
         env:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+      - name: 📱 טלפונים שלא נכנסו 30 יום
+        if: always()
+        continue-on-error: true
+        run: node scripts/phones.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
       - name: Save server sign-in
         # עותק מוצפן של החיבור הקבוע של השרת, בענף נפרד (tm-state) כדי לא להפריע ל-dev/main
         if: always()
