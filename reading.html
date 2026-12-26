@@ -230,6 +230,13 @@ body.kd-on .trail{padding:6px 12px 4px;}
 .tab .split.two .qbox.rc{display:block;} /* החלק לא נכנס כולו לעמוד אחד — גם תזכורת ליד השאלה */
 .qbox{background:#FFFCF5;border:1.5px solid var(--line);border-inline-start:5px solid #D9C48F;border-radius:14px;padding:10px 14px;margin:6px 0 10px;}
 .qbox small{display:block;font-weight:700;color:var(--soft);font-size:.82rem;margin-bottom:4px;}
+.stn{display:flex;align-items:center;gap:10px;}
+.mnu{flex:none;height:38px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:.95rem;color:var(--acc);padding:0 12px;}
+#sheet .sbtns small{display:block;font-weight:500;font-size:.85rem;color:var(--soft);margin-top:2px;}
+.sbtns button.main{background:var(--acc-soft);border-color:var(--acc);}
+.sbtns button.sure{background:var(--warn-soft);border-color:#E9CF9D;}
+/* בטאבלט, ליד השאלות: רק החלק שעליו שואלים. נכנס כולו לדף אחד = בלי כפתורי דפדוף */
+.pane-nav.one{display:none;}
 .qbox .txt{font-size:1.2rem;line-height:1.65;} .qbox .txt p{margin:0 0 .25em;line-height:inherit;}
 </style>
 </head>
@@ -796,8 +803,29 @@ function pagesHTML(list){ return '<div class="txt">'+list.map(p=>pageHTML(p).rep
 function sentencesOf(root){ return [...root.querySelectorAll('.s')].map(el=>({el,text:SENT[el.dataset.s]})); }
 function trail(n){
   $('trail').innerHTML=STN.map((x,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"></i>').join('');
-  $('stn').textContent=n>=0?('תחנה '+(n+1)+' מתוך 6 · '+STN[n]):'';
+  $('stn').innerHTML=n>=0?MNU+'<span>תחנה '+(n+1)+' מתוך 6 · '+STN[n]+'</span>':'';
+  bindMenu($('stn'));
 }
+/* ☰ 26.12.2026 (ביקש ההורה): תפריט — לחזור לתחילת הקריאה מכל מקום. נפתח גם כשנכנסים לפרק שכבר התחילו */
+const MNU='<button type="button" class="mnu" aria-label="תפריט">☰ תפריט</button>';
+function bindMenu(root){ const b=root.querySelector('.mnu'); if(b) b.onclick=()=>openMenu(false); }
+function openMenu(fromHome){
+  stopSay();
+  const fin=S.done>0;
+  sheet('<h3>📖 פרק '+META.n+' · '+esc(META.title)+'</h3><div class="sbtns">'+
+    (fromHome&&!fin?'<button type="button" class="main" id="mnGo">▶️ להמשיך מאיפה שעצרתי</button>':'')+
+    '<button type="button" id="mnRead">📖 לקרוא מההתחלה<small>'+(fin?'עמוד ראשון, ואחרי הקריאה השאלות':'עמוד ראשון. התשובות שלך נשמרות')+'</small></button>'+
+    '<button type="button" id="mnAll">🔄 להתחיל את כל הפרק מחדש<small>'+(fin?'מהחימום':'מהחימום. התשובות בפרק הזה יימחקו')+'</small></button>'+
+    (fromHome?'':'<button type="button" id="mnHome">📚 לכל הפרקים</button>')+'</div>');
+  if($('mnGo')) $('mnGo').onclick=()=>go(S.last);
+  if($('mnHome')) $('mnHome').onclick=()=>go('home');
+  $('mnRead').onclick=()=>{ if(fin) restart(); S.page=0; go('read'); };
+  $('mnAll').onclick=e=>{ const b=e.currentTarget;
+    if(!fin&&!b.dataset.s){ b.dataset.s='1'; b.className='sure'; b.innerHTML='🔄 בטוחה? לחצי שוב כדי להתחיל מחדש<small>התשובות בפרק הזה יימחקו</small>'; return; }
+    restart(); go('curious'); };
+}
+/* runs = כמה פעמים כבר סיימה את הפרק. נשמר, כדי שהפרק הבא לא יינעל שוב */
+function restart(){ const n=(S.runs||0)+(S.done>0?1:0); S=fresh(); S.runs=n; }
 function coach(txt,kind){ return '<div class="coach'+(kind?' '+kind:'')+'"><span class="av">🐢</span><div>'+txt+'</div></div>'; }
 function sheet(html){ $('sheetIn').innerHTML=html; $('sheet').classList.add('on'); $('veil').classList.add('on'); }
 function unsheet(){ $('sheet').classList.remove('on'); $('veil').classList.remove('on'); }
@@ -827,7 +855,9 @@ function openXray(c){ S.audio.xr++; save(); sheet(xrayHTML(c)); bindXray(c); }
 /* ===================== מסכים ===================== */
 /* אחרי הקריאה: "מה העיקר?" לכל מקטע לפי הסדר (מדלגים על מקטע שכבר נעשה), ואז השאלות */
 function nextSum(from){ for(let k=from+1;k<SEGS.length;k++){ if(!S.sums[k]) return k; } return -1; }
-function go(scr){ if(scr==='sum:-1') scr='quest:0'; document.body.classList.remove('kd-on'); stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
+/* אחרי קריאה חוזרת ממשיכים מהשאלה הראשונה שעוד לא נענתה */
+function nextQ(){ for(let k=0;k<QS.length;k++){ if(!S.q[k]||S.q[k].first==null) return 'quest:'+k; } return 'own'; }
+function go(scr){ if(scr==='sum:-1') scr=nextQ(); document.body.classList.remove('kd-on'); stopSay(); unsheet(); S.scr=scr; if(scr!=='home') S.last=scr; save(); render(); }
 function render(){
   layout(); curTP=null;
   const m=$('main'); m.innerHTML=''; document.body.classList.remove('kd-on');
@@ -839,7 +869,7 @@ function render(){
 /* --- פתיחה --- */
 function home(m){
   trail(-1);
-  const st=u=>{ const o=UNIT===u?S:stOf(u); return {fin:o.done>0,started:!(o.done>0)&&!!o.last}; };
+  const st=u=>{ const o=UNIT===u?S:stOf(u); return {fin:o.done>0,open:o.done>0||o.runs>0,started:!(o.done>0)&&!!o.last}; };
   const s1=st('hb1'), s2=st('hb2'), s3=st('hb3'), s4=st('hb4'), open2=Date.now()>=OPEN2;
   const epB=(u,n,t,x)=>'<button type="button" class="ep'+(x.fin?' done':'')+'" id="ep'+n+'"><span class="n">'+(x.fin?'✓':n)+'</span><div><b>פרק '+n+': '+t+'</b><small>'+(x.fin?'קראת! אפשר לקרוא שוב':x.started?'להמשיך מאיפה שעצרת':'כ־30 דקות · 6 תחנות')+'</small></div><span>←</span></button>';
   m.innerHTML='<div class="scroll"><div class="cover"><div class="big">🐢🌊</div><h1>הדרך הביתה</h1>'+
@@ -848,13 +878,11 @@ function home(m){
       epB('hb1',1,META1.title,s1)+
       (open2?epB('hb2',2,'המצפן הסודי',s2):'<div class="ep lock"><span class="n">2</span><div><b>פרק 2: המצפן הסודי</b><small>🔒 נפתח ב-17.12 ב-14:00</small></div></div>')+
       /* 24.12.2026: פרק 3 נפתח אחרי שסיימה את פרק 2, ופרק 4 אחרי פרק 3 */
-      [['hb3',3,'כולן בנות?',s2.fin||s3.fin||s3.started],['hb4',4,'אחד מאלף',s3.fin||s4.fin||s4.started]].map(x=>x[3]?epB(x[0],x[1],x[2],x[1]===3?s3:s4):'<div class="ep lock"><span class="n">'+x[1]+'</span><div><b>פרק '+x[1]+': '+x[2]+'</b><small>🔒 נפתח כשמסיימים את פרק '+(x[1]-1)+'</small></div></div>').join('')+
+      [['hb3',3,'כולן בנות?',s2.open||s3.open||s3.started],['hb4',4,'אחד מאלף',s3.open||s4.open||s4.started]].map(x=>x[3]?epB(x[0],x[1],x[2],x[1]===3?s3:s4):'<div class="ep lock"><span class="n">'+x[1]+'</span><div><b>פרק '+x[1]+': '+x[2]+'</b><small>🔒 נפתח כשמסיימים את פרק '+(x[1]-1)+'</small></div></div>').join('')+
     '</div></div>';
   const openU=u=>{
     if(UNIT!==u){ useUnit(u); S=load(); }
-    const fin=S.done>0, started=!fin&&!!S.last;
-    if(fin){ const r=S.runs||1; S=fresh(); S.runs=r+1; go('curious'); return; }
-    go(started?S.last:'curious');
+    if(S.done>0||(S.last&&S.last!=='curious')) openMenu(true); else go('curious');
   };
   $('ep1').onclick=()=>openU('hb1');
   if($('ep2')) $('ep2').onclick=()=>openU('hb2');
@@ -924,11 +952,11 @@ function build(m){
 function read(m,dir){
   trail(S.page===0?1:2); document.body.classList.add('kd-on');
   m.innerHTML='<div class="book kd">'+
-    '<div class="bk-top"><span class="pg">📖 פרק '+META.n+' · '+esc(META.title)+'</span>'+
+    '<div class="bk-top">'+MNU+'<span class="pg">📖 פרק '+META.n+' · '+esc(META.title)+'</span>'+
       (SS?'<button type="button" class="spd" id="bkSpd">'+RATES[rateI][1]+'</button><button type="button" class="sq" id="bkPlay" aria-label="להקשיב לעמוד">🎧</button>':'')+'</div>'+
     '<div class="leaf'+(dir?' in-'+dir:'')+'" id="leaf"></div>'+
     '<div id="gateBox"><div class="kbar"><button type="button" class="kp">&nbsp;</button></div></div></div>';
-  const leaf=$('leaf');
+  const leaf=$('leaf'); bindMenu(m);
   const foot=(n,t)=>{ const pct=Math.round(n/t*100); return '<div class="kfoot"><span>עמוד '+n+' מתוך '+t+'</span><i><b style="width:'+pct+'%"></b></i><span>'+pct+'%</span></div>'; };
   const leafH=(pp,n,t)=>(pp[0]===0?'<div class="purpose">🎯 <b>המטרה שלך:</b> '+META.purpose+'<br>'+(SS?'🎧 רוצה לשמוע קודם איך קוראים את זה? לחצי על האוזניות למעלה. אחר כך קראי לבד.':'')+'</div>':'')+pagesHTML(pp)+foot(n,t);
   /* בטאבלט כמה עמודים קצרים יחד; בטלפון עמוד אחד, כמו קודם */
@@ -973,7 +1001,7 @@ function read(m,dir){
         $('gCancel').onclick=()=>{ leaf.dataset.stuck=''; leaf.classList.remove('markmode'); gateUI(false); }; };
     } else {
       g.innerHTML='<div class="kbar">'+prevB+'<button type="button" class="kn'+(last?' ok':'')+'" id="nNext">'+nxT+'</button></div>'+
-        (last?'<div class="tip">סיימת לקרוא את כל הקטע 👏 עכשיו השאלות — ואפשר לדפדף אחורה בטקסט.</div>':'');
+        (last?'<div class="tip">סיימת לקרוא את כל הקטע 👏 עכשיו השאלות.</div>':'');
       $('nNext').onclick=nextPage; $('nPrev').onclick=()=>{ if(pi>0) prevPage(); };
     }
   }
@@ -1018,20 +1046,22 @@ function read(m,dir){
 }
 
 /* ===== תצוגה מפוצלת: חלונית טקסט עם דפדוף משלה ===== */
-function textPane(host,pages,startIdx,onMark){
+function textPane(host,pages,startIdx,onMark,rel){
   /* 17.12.2026 (ביקש ההורה): מדפדפים בכל הסיפור — אחורה עד ההתחלה וקדימה עד הסוף, לא רק בתוך המקטע */
   const first=pages[Math.max(0,Math.min(pages.length-1,startIdx||0))];
-  const own=pages; let U=PAGES.map((_,k)=>[k]), f=0, at=first, i=first; const idx=p=>Math.max(0,U.findIndex(x=>x.indexOf(p)>=0)); let markOn=false, picked=null;
+  /* 26.12.2026 (ביקש ההורה): בטאבלט, ליד השאלה מופיע רק החלק שעליו שואלים. לכל הסיפור חוזרים מהתפריט. בטלפון — כל הסיפור */
+  const own=rel||pages; let U=PAGES.map((_,k)=>[k]), f=0, at=first, i=first; const idx=p=>Math.max(0,U.findIndex(x=>x.indexOf(p)>=0)); let markOn=false, picked=null;
   const P={};
   const step=k=>{ if(k<0||k>=U.length) return; at=U[k][0]; draw(); };
   function draw(){
     host.innerHTML='<div class="pane-nav"><button type="button" id="tpR" aria-label="עמוד קודם">→ הקודם</button><span id="tpN"></span><button type="button" class="tp0" id="tp0" aria-label="להתחלה">⏮</button><button type="button" id="tpL" aria-label="עמוד הבא">הבא ←</button></div>'+
       '<div class="leaf" id="tpLeaf"></div>';
     const lf=$('tpLeaf');
-    if(TAB&&lf.clientHeight){ const o=unitsOf('pane',lf,pagesHTML,1.5,1.25); U=o.u; f=o.f; } else U=PAGES.map((_,k)=>[k]);
+    if(TAB&&lf.clientHeight){ const o=unitsOf('pane',lf,pagesHTML,1.5,1.25); U=o.u.filter(x=>x.some(p=>own.indexOf(p)>=0)); f=o.f; } else U=PAGES.map((_,k)=>[k]);
     const sp=$('split'); if(sp) sp.classList.toggle('two',U.filter(x=>x.some(p=>own.indexOf(p)>=0)).length>1);
     i=idx(at); lf.className='leaf'+(markOn?' markmode':''); lf.innerHTML=pagesHTML(U[i]);
-    $('tpN').textContent='עמוד '+(i+1)+' מתוך '+U.length;
+    host.querySelector('.pane-nav').classList.toggle('one',U.length<2);
+    $('tpN').textContent=(TAB?'דף ':'עמוד ')+(i+1)+' מתוך '+U.length;
     $('tpR').disabled=i===0; $('tpL').disabled=i===U.length-1; $('tp0').disabled=i===0;
     $('tp0').onclick=()=>step(0); $('tpR').onclick=()=>step(i-1); $('tpL').onclick=()=>step(i+1);
     if(TAB) lf.querySelector('.txt').style.fontSize=f+'rem'; else fitText(lf,'pane',1.0);
@@ -1132,7 +1162,7 @@ function quest(m){
   const st=S.q[qi]||(S.q[qi]={tries:0,first:null,ok:0,lvl:0,a:null,ev:null,txt:''});
   let chosen=null;
   const TP=textPane(ui.pane,all,Q.evPage,id=>{ st.ev=id; save(); const s=$('send'); if(s) s.disabled=false; const t=$('evTip'); if(t) t.innerHTML='סימנת משפט ✔ אפשר לשלוח.'; boxMark(id);
-    ui.paintPin('✔ סימנת משפט. עכשיו חזרי לשאלה ולחצי "שליחה".'); const b=$('toQ'); b.className='vbtn ok'; b.textContent='✔ חזרה לשאלה'; });
+    ui.paintPin('✔ סימנת משפט. עכשיו חזרי לשאלה ולחצי "שליחה".'); const b=$('toQ'); b.className='vbtn ok'; b.textContent='✔ חזרה לשאלה'; },(SEGS.find(g=>g.pages.indexOf(Q.evPage)>=0)||{}).pages);
   ui.tp=TP; ui.pin('<small>שאלה '+(qi+1)+' מתוך 4</small>'+esc(Q.q));
   /* .qbox = הקטע הקצר בתוך השאלה (טלפון). נגיעה במשפט שם = סימון ההוכחה, בלי לעבור מסך */
   const box=()=>ui.work.querySelector('.qbox');
