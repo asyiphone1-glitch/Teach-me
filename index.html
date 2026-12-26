@@ -8482,7 +8482,8 @@ window.TM_LOOK={
   /* 16.12.2026 (אושר ע״י ההורה): סרטון הזוכה מ-Gemini — סרט הפתיחה המלא + הניצחון שלה (vid/winner-<ילדה>.mp4, ~19.5 שנ׳).
      16.12 ערב (ביקש ההורה): יש סרטון לכל ארבע הבנות. שבוע בלי זוכה = הטקס הקודם (תלת־ממד).
      auto = פופ-אפ של שישי בצהריים: בלי ניגון אוטומטי (אייפון חוסם קול בלי נגיעה) — כפתור ▶️ גדול. */
-  const WVID={ziv:1,roni:1,aviv:1,hili:1};
+  /* 26.12.2026 (ההורה שלח סרטונים חדשים): סרט שלם אחד לכל ילדה, 10 שנ׳. מחליפים קובץ = להעלות את WVER, אחרת הטלפון מראה את הישן. */
+  const WVID={ziv:1,roni:1,aviv:1,hili:1}, WVER=2;
   function winTop(d){
     const L=(d&&d.rows||[]).filter(r=>PROFILES[r.pid]&&r.pid!=='dad'&&(r.n||0)>0).slice().sort((a,b)=>(b.n||0)-(a.n||0)||(b.ms||0)-(a.ms||0));
     return L[0]||null;
@@ -8494,7 +8495,7 @@ window.TM_LOOK={
     o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;font-family:Heebo,sans-serif;color:#fff';
     const nm=esc(PROFILES[w.pid].name), n=w.n||0;
     o.innerHTML='<div style="font-size:22px;font-weight:800;text-align:center">🏆 אלופת השבוע: '+nm+'!</div>'+
-      '<video id="wvV" src="vid/winner-'+w.pid+'.mp4" poster="vid/winner-'+w.pid+'.jpg" playsinline controls '+(auto?'':'autoplay ')+'preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
+      '<video id="wvV" src="vid/winner-'+w.pid+'.mp4?v='+WVER+'" poster="vid/winner-'+w.pid+'.jpg?v='+WVER+'" playsinline controls '+(auto?'':'autoplay ')+'preload="auto" style="width:100%;max-width:900px;max-height:70vh;border-radius:14px;background:#000"></video>'+
       (auto?'<button type="button" id="wvPlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font:800 22px Heebo,sans-serif;padding:18px 30px;border-radius:999px;border:0;background:#FFD54A;color:#222;box-shadow:0 8px 30px rgba(0,0,0,.5)">▶️ לצפות בסרטון</button>':'')+
       '<div style="font-size:16px;color:#FFE08A;font-weight:700;text-align:center">✏️ '+n+' שאלות השבוע · '+wkRange(d.ws)+'</div>'+
       wvGoalLine(d,w)+
@@ -13604,7 +13605,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612262200';
+  const TM_BUILD='202612262300';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
