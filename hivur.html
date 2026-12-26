@@ -58,6 +58,8 @@
   .ans.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);}
   .ans.bad{border-color:var(--bad);background:var(--bad-soft);color:var(--bad);animation:shk .35s;}
   @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  .stps:empty{display:none;}.stps{display:flex;flex-direction:column;gap:6px;margin:0 0 14px;}
+  .stp{display:flex;align-items:center;gap:10px;direction:ltr;background:#FFF3C4;color:#3b2f00;border-radius:12px;padding:6px 14px;font:700 1.25rem 'Fredoka','Heebo',sans-serif;}.tgt{direction:ltr;text-align:center;font:700 1.9rem 'Fredoka','Heebo',sans-serif;color:var(--ink);}.stp b{width:26px;height:26px;border-radius:50%;background:#3b2f00;color:#FFF3C4;font-size:.95rem;display:flex;align-items:center;justify-content:center;flex:none;}
   .fb{min-height:3.6em;margin-top:12px;text-align:center;font-size:1.08rem;font-weight:700;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;}
   .fb .why{direction:ltr;unicode-bidi:isolate;display:inline-block;}
   .fb.ok{color:var(--ok);} .fb.hint{color:var(--warn);} .fb.bad{color:var(--bad);}
@@ -114,6 +116,7 @@
   <section class="scr" id="sQ">
     <div class="top"><span class="cnt" id="cnt">1 / 20</span><div class="dots" id="dots"></div></div>
     <div class="qwrap">
+      <div class="stps" id="stps"></div>
       <div class="eq" id="eq"></div>
       <div class="fb" id="fb"></div>
     </div>
@@ -280,20 +283,47 @@
   $('modes').addEventListener('click',e=>{ const b=e.target.closest('.mode'); if(!b) return; lv=+b.dataset.l; ls(K_LVL,lv); home(); });
   $('goBtn').onclick=start;
 
+  /* 🪜 דוגמה שנעלמת (ישיבת צוות 26.12.2026, אושר ע״י ההורה): ברמה שעוד אין בה ⭐, הסבב נפתח בתרגיל פתור,
+     אחריו תרגיל שחסר בו הצעד האחרון (fd=1), אחריו תרגיל שחסרים בו שני הצעדים (fd=2), ומשם לבד. */
+  const parse=s=>{ const m=s.match(/^(\d+) ([+−]) (\d+)$/); return {a:+m[1],op:m[2]==='+'?'+':'-',b:+m[3]}; };
+  let demo=null, half=0;
+  function fade(){
+    demo=null; Q.forEach(q=>{ delete q.fd; }); if(bestOf(lv)>=PASS) return;
+    const ix=Q.map((q,k)=>k).filter(k=>steps(Q[k])).slice(0,2); if(ix.length<2) return;
+    const two=ix.map(k=>Q[k]); Q=two.concat(Q.filter((q,k)=>ix.indexOf(k)<0)); two[0].fd=1; two[1].fd=2;
+    for(let g=0;g<200;g++){ const q=gen(lv,two[0].op); if(steps(q)&&keyOf(q)!==keyOf(two[0])&&keyOf(q)!==keyOf(two[1])){ demo=q; break; } }
+  }
+  const stp=(n,t)=>'<div class="stp"><b>'+n+'</b><span>'+t+'</span></div>';
+  function showDemo(){
+    const q=demo, S=steps(q); demo=null; busy=true;
+    $('cnt').textContent='דוגמה'; $('eq').innerHTML=eqHtml(q,answer(q),'ok'); $('fb').className='fb'; $('fb').innerHTML='';
+    $('stps').innerHTML=stp(1,S[0][0]+' = '+S[0][1])+stp(2,S[1][0]+' = '+S[1][1]);
+    $('pad').style.display='none'; $('nextBtn').textContent='עכשיו את ←'; $('nextBtn').classList.add('on');
+    $('nextBtn').onclick=()=>{ $('nextBtn').textContent='הבא ←'; $('nextBtn').onclick=next; ask(); };
+  }
+  /* הצעדים מעל המקלדת: מה שכבר ידוע כתוב, ומה שחסר = ? */
+  function drawSteps(){
+    const q=Q[i], S=q&&q.fd?steps(q):null; if(!S){ $('stps').innerHTML=''; return; }
+    const first=q.fd===1||half===1;
+    $('stps').innerHTML=(first?'':'<div class="tgt">'+f(q.a,q.op,q.b)+' = ?</div>')+stp(1,S[0][0]+' = '+(first?S[0][1]:'?'))+stp(2,first?S[1][0]+' = ?':'?');
+  }
+  /* התרגיל שעונים עליו עכשיו: בחסרים שני צעדים קודם פותרים את הצעד הראשון */
+  const curQ=()=>{ const q=Q[i]; return q.fd===2&&!half?parse(steps(q)[0][0]):q; };
+
   function start(){
-    Q=build(lv); i=0; res=[]; t0=Date.now();
+    Q=build(lv); fade(); i=0; res=[]; t0=Date.now();
     $('dots').innerHTML=Array(N).fill('<i></i>').join('');
-    show('sQ'); ask();
+    show('sQ'); if(demo) showDemo(); else ask();
   }
   function ask(){
-    val=''; tries=0; busy=false;
+    val=''; tries=0; busy=false; half=0;
     $('cnt').textContent=(i+1)+' / '+N;
     [...$('dots').children].forEach((d,k)=>{ d.classList.toggle('now',k===i); });
     $('fb').className='fb'; $('fb').innerHTML='';
     $('nextBtn').classList.remove('on'); $('pad').style.display='';
     draw();
   }
-  function draw(cls){ $('eq').innerHTML=eqHtml(Q[i],val,cls); $('chk').disabled=!val; }
+  function draw(cls){ drawSteps(); $('eq').innerHTML=eqHtml(curQ(),val,cls); $('chk').disabled=!val; }
 
   function key(k){
     if(busy) return;
@@ -312,7 +342,16 @@
   });
 
   function check(){
-    const q=Q[i], ok=(+val===answer(q)); tries++;
+    const q=Q[i];
+    if(q.fd===2&&!half){   /* הצעד הראשון: טעות כאן נספרת כניסיון, ואחרי שתיים הצעד נכתב */
+      const p=curQ(), good=+val===answer(p); draw(good?'ok':'bad');
+      if(good||tries){ busy=true; if(good) sndOk(); else sndBad(); if(!good) tries=1;
+        $('fb').className='fb '+(good?'ok':'hint'); $('fb').innerHTML=good?'יופי! עכשיו הצעד השני':'הצעד הראשון: '+lt(fact(p));
+        setTimeout(()=>{ half=1; val=''; busy=false; $('fb').className='fb'; if(good) $('fb').innerHTML=''; draw(); },good?900:1600); return; }
+      sndBad(); tries=1; $('fb').className='fb hint'; $('fb').innerHTML='כמעט! נסי שוב';
+      setTimeout(()=>{ val=''; draw(); },650); return;
+    }
+    const ok=(+val===answer(q)); tries++;
     if(ok){
       busy=true; sndOk(); draw('ok');
       res[i]={q,pts:tries===1?5:3,first:tries===1};
@@ -378,7 +417,7 @@
     for(let k=0;k<40;k++){ const p=document.createElement('i'); p.style.left=rnd(100)+'%'; p.style.background=cols[k%5]; p.style.animationDelay=(Math.random()*.8)+'s'; c.appendChild(p); }
     document.body.appendChild(c); setTimeout(()=>c.remove(),3500);
   }
-  window.__HV={gen,steps,answer,build};
+  window.__HV={gen,steps,answer,build,cur:()=>curQ(),st:()=>({i,half,fd:Q[i]&&Q[i].fd,n:Q.length})};
   home();
 })();
 </script>

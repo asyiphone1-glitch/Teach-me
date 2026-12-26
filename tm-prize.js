@@ -32,6 +32,9 @@
   /* התור של השבוע: לפי מספר השבוע, ואם בעלת התור לא עברה את היעד — הבאה בתור שעברה */
   function turnOf(ws,passed){ if(!passed.length) return null; const k=Math.round((ws-START)/(7*864e5));
     for(let i=0;i<KIDS.length;i++){ const p=KIDS[((k+i)%KIDS.length+KIDS.length)%KIDS.length]; if(passed.indexOf(p)>=0) return p; } return null; }
+  /* 🎯 26.12.2026 (אושר ע״י ההורה): מהשבוע של 27.12 היעד סופר עובדות שונות שידעה בניסיון ראשון (r.f), לא כל תשובה (r.n).
+     אותה שאלה = פעם אחת בשבוע. נשמר במסמך נפרד (goalf_), כדי שטלפון עם גרסה ישנה לא ידרוס. התחרות והסרטון נשארו לפי n. */
+  const F_FROM=new Date(2026,11,27).getTime(), isF=ws=>ws>=F_FROM, cntR=(ws,r)=>r?((isF(ws)?r.f:r.n)||0):0;
   const MIN_Q=10;                                /* כמו בתחרות: מקום רק למי שענתה על 10 שאלות לפחות */
   const DEF={
     fam:[{e:'🍦',n:'גלידה משפחתית'},{e:'🍕',n:'בוחרת ארוחת שישי'},{e:'🎳',n:'בוחרת פעילות למוצ״ש'},{e:'🎬',n:'ערב סרט בבית'}],
@@ -48,14 +51,14 @@
   const slotIdx=d=>{ const s=d.slots||slots(d.ws); let i=-1; s.forEach((t,k)=>{ if(Date.now()>=t) i=k; }); return i; };
 
   /* ---------- ענן ---------- */
-  const PZ={menu:null,goals:{},docs:{},ready:false};
+  const PZ={menu:null,goals:{},gf:{},docs:{},ready:false};
   try{ const x=JSON.parse(lg('tm_pz')||'null'); if(x) Object.assign(PZ,x,{ready:false}); }catch(e){}
-  const save=()=>ls('tm_pz',JSON.stringify({menu:PZ.menu,goals:PZ.goals,docs:PZ.docs}));
+  const save=()=>ls('tm_pz',JSON.stringify({menu:PZ.menu,goals:PZ.goals,gf:PZ.gf,docs:PZ.docs}));
   async function put(path,o){ const D=dbx(); if(!D) return false; try{ await D.doc(path).set(o); return true; }catch(e){ return false; } }
   (function sub(n){ const D=dbx(); if(!D){ if(n<120) setTimeout(()=>sub(n+1),1000); return; }
     try{ D.collection('prize').onSnapshot(s=>{ try{
       (s.docs||[]).map(d=>d.data&&d.data()).filter(Boolean).forEach(o=>{
-        if(o.kind==='menu') PZ.menu=o; else if(o.kind==='goal'&&o.wk) PZ.goals[o.wk]=o.g||{}; else if(o.kind==='pz'&&o.id) PZ.docs[o.id]=o; });
+        if(o.kind==='menu') PZ.menu=o; else if(o.kind==='goal'&&o.wk) PZ.goals[o.wk]=o.g||{}; else if(o.kind==='goalf'&&o.wk) PZ.gf[o.wk]=o.g||{}; else if(o.kind==='pz'&&o.id) PZ.docs[o.id]=o; });
       PZ.ready=true; save(); refresh(); }catch(e){} },()=>{}); }catch(e){} })(0);
   const menu=g=>{ const L=PZ.menu&&Array.isArray(PZ.menu[g])&&PZ.menu[g].length?PZ.menu[g]:DEF[g]; return L.filter(x=>x&&x.n); };
   async function setDoc(d){ PZ.docs[d.id]=d; save(); refresh(); return put('prize/'+d.id,d); }
@@ -64,15 +67,15 @@
   const st=(ws,cut)=>{ try{ return (window.TM_WK&&TM_WK.st)?TM_WK.st(ws,cut):[]; }catch(e){ return []; } };
   function calcGoals(ws){
     const g={};
-    KIDS.forEach(pid=>{ let s=0; for(let k=1;k<=4;k++){ const w=wsOf(ws-k*7*864e5+36e5); const r=st(w).find(x=>x.pid===pid); s+=r?(r.n||0):0; }
-      g[pid]=Math.max(20,Math.round(s/4*1.2/5)*5); });
+    KIDS.forEach(pid=>{ let s=0; for(let k=1;k<=4;k++){ const w=wsOf(ws-k*7*864e5+36e5); const r=st(w).find(x=>x.pid===pid); s+=isF(ws)?(r?r.f||0:0):(r?r.n||0:0); }
+      g[pid]=Math.max(isF(ws)?15:20,Math.round(s/4*1.2/5)*5); });
     return g;
   }
   function goalsOf(ws){
-    const wk=dk(ws); if(PZ.goals[wk]) return PZ.goals[wk];
+    const wk=dk(ws), F=isF(ws), S=F?PZ.gf:PZ.goals; if(S[wk]) return S[wk];
     if(ws<START||!PZ.ready) return null;
-    const g=calcGoals(ws); PZ.goals[wk]=g; save();
-    put('prize/goal_'+wk,{kind:'goal',wk,ws,g,at:Date.now()});
+    const g=calcGoals(ws); S[wk]=g; save();
+    put('prize/'+(F?'goalf_':'goal_')+wk,{kind:F?'goalf':'goal',wk,ws,g,at:Date.now()});
     return g;
   }
 
@@ -88,7 +91,7 @@
     ls('tm_pz_mk_'+wk,'1');
     const G=goalsOf(ws)||calcGoals(ws), R=st(ws), S=slots(ws);
     if(sisOn()){
-      const nOf=pid=>{ const r=R.find(x=>x.pid===pid); return r?(r.n||0):0; };
+      const nOf=pid=>cntR(ws,R.find(x=>x.pid===pid));
       const passed=KIDS.filter(pid=>nOf(pid)>0&&nOf(pid)>=(G[pid]||1e9)), t=turnOf(ws,passed);
       passed.forEach(pid=>setDoc({kind:'pz',id:pid+'_'+wk,pid,ws,wk,place:0,pass:true,turn:pid===t,goal:G[pid]||0,n:nOf(pid),grp:pid===t?'fam':'per',slots:S,st:'wait',ch:null,at:Date.now()}));
       return;
@@ -140,8 +143,8 @@
     const pid=P&&KIDS.indexOf(P.id)>=0?P.id:null, ws=wsOf(Date.now()), G=pid&&w?goalsOf(ws):null;
     if(!G||!G[pid]){ if(el) el.remove(); return; }
     if(!el||el.parentNode!==w){ if(el) el.remove(); el=document.createElement('div'); el.id='pzGoal'; el.className='tp-chip pz-goal'; w.appendChild(el); }
-    const r=st(ws).find(x=>x.pid===pid), n=r?(r.n||0):0, g=G[pid], pct=Math.min(100,Math.round(n/g*100)), over=Date.now()>=relAt(ws);
-    const sub=n>=g?'✅ עברת את היעד! '+(over?'השובר מחכה ב"אוצרות" 🎟️':'בשישי ב-11:00 בוחרים פרס 🎟️'):over?'השבוע נגמר. בשבוע הבא יש יעד חדש 💪':'עוד '+(g-n)+' שאלות — ומגיע לך פרס 🎟️';
+    const r=st(ws).find(x=>x.pid===pid), n=cntR(ws,r), g=G[pid], pct=Math.min(100,Math.round(n/g*100)), over=Date.now()>=relAt(ws);
+    const sub=n>=g?'✅ עברת את היעד! '+(over?'השובר מחכה ב"אוצרות" 🎟️':'בשישי ב-11:00 בוחרים פרס 🎟️'):over?'השבוע נגמר. בשבוע הבא יש יעד חדש 💪':isF(ws)?'עוד '+(g-n)+' דברים חדשים שתדעי — ומגיע לך פרס 🎟️ כל שאלה נספרת פעם אחת':'עוד '+(g-n)+' שאלות — ומגיע לך פרס 🎟️';
     const h='<span class="i">🎯</span><span>היעד שלי השבוע · '+n+' מתוך '+g+'<span class="pz-bar"><i style="width:'+pct+'%"></i></span><small>'+sub+'</small></span>';
     if(el._h!==h){ el._h=h; el.innerHTML=h; }
   }
@@ -174,7 +177,7 @@
     const rows=g=>menu(g).map(x=>'<div class="sh-row"><input class="e" maxlength="4" value="'+E(x.e)+'" aria-label="סמל"><input class="n" maxlength="30" value="'+E(x.n)+'" aria-label="שם"><button type="button" data-del aria-label="מחיקה">🗑️</button></div>').join('');
     B.innerHTML='<h2>🎁 פרסי השבוע</h2>'+
       (asks.length?'<div class="rp-sec">🎟️ רוצות לממש</div>'+asks.map(d=>'<div class="sh-it"><span class="e">'+E(d.ch&&d.ch.e)+'</span><span class="b">'+E(NM[d.pid])+': '+E(d.ch&&d.ch.n)+'<small>'+why(d)+'</small></span><button type="button" data-used="'+E(d.id)+'">✅ מימשנו</button></div>').join(''):'')+
-      '<div class="rp-sec">🎯 היעד של השבוע</div>'+KIDS.map(pid=>{ const r=R.find(x=>x.pid===pid), n=r?(r.n||0):0, g=G[pid];
+      '<div class="rp-sec">🎯 היעד של השבוע</div>'+(isF(ws)?'<p class="rp-note">סופר שאלות שונות שידעה בניסיון ראשון. כל שאלה פעם אחת בשבוע.</p>':'')+KIDS.map(pid=>{ const r=R.find(x=>x.pid===pid), n=cntR(ws,r), g=G[pid];
         return '<p class="rp-note">'+E(NM[pid])+': '+n+(g?' מתוך '+g+(n>=g?' ✅':''):'')+'</p>'; }).join('')+
       (open.length?'<div class="rp-sec">שוברים פתוחים</div>'+open.map(d=>'<p class="rp-note">'+E(NM[d.pid])+' · '+why(d)+' · '+(d.st==='wait'?'עוד לא בחרה':E(d.ch.e+' '+d.ch.n))+'</p>').join(''):'')+
       '<div class="rp-sec">👨‍👩‍👧‍👧 פרס משפחתי ('+(sisOn()?'בתורות, למי שעברה את היעד':'מקום 1')+')</div><div id="pzF">'+rows('fam')+'</div><div class="ov-row"><button type="button" data-add="pzF">➕ פרס</button></div>'+
@@ -233,5 +236,5 @@
     new MutationObserver(()=>{ if(!wT) wT=setTimeout(()=>{ wT=0; try{ goalCard(); vchCard(); }catch(e){} },160); }).observe(hb,{childList:true,subtree:true}); })();
   setInterval(()=>{ try{ makeWeek(); }catch(e){} try{ refresh(); }catch(e){} try{ popCheck(); }catch(e){} },20000);
   setTimeout(()=>{ try{ gateBar(); }catch(e){} },2500);
-  window.TM_PZ={used:id=>{ const d=PZ.docs[id]; return d&&d.st!=='used'?setDoc(Object.assign({},d,{st:'used',atU:Date.now()})):Promise.resolve(false); },openPar,openPick,goals:goalsOf,docs:()=>PZ.docs,makeWeek,sisOn,turnOf,wsOf,START};
+  window.TM_PZ={used:id=>{ const d=PZ.docs[id]; return d&&d.st!=='used'?setDoc(Object.assign({},d,{st:'used',atU:Date.now()})):Promise.resolve(false); },openPar,openPick,goals:goalsOf,cnt:(ws,pid)=>cntR(ws,st(ws).find(x=>x.pid===pid)),isF,docs:()=>PZ.docs,makeWeek,sisOn,turnOf,wsOf,START};
 })();

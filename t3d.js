@@ -532,7 +532,7 @@
         const L=R.filter(r=>chOf(r)&&r.pid!=='dad'), XS=[-2.4,-.8,.8,2.4];
         let k=0;
         for(const r of L){
-          const ch=chOf(r), g=GO[r.pid]||0, pass=g>0&&(r.n||0)>=g, x=XS[k%4]; k++;
+          const ch=chOf(r), g=GO[r.pid]||0, pass=g>0&&((window.TM_PZ&&TM_PZ.cnt)?TM_PZ.cnt(D.ws,r.pid):(r.n||0))>=g, x=XS[k%4]; k++;
           music('tense',pass?.7:.4); camWide(1.3); beam(0,true,x,1.3);
           setPos(ch,x<0?-5.4:5.4,0,1.3); show(ch); ch.yawBase=x<0?.3:-.3;
           await walkTo(ch,x,1.3,1.6); ok();

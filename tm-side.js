@@ -202,7 +202,7 @@
       if($('upAll')) (window.TM_UPQ||[]).forEach(f=>{ try{ f(); }catch(e){} });
       const P=prof(); const c=(P&&P.id!=='dad')?find():null;
       if(!c){ if(CUR||document.body.classList.contains('sdOn')) off(); return; }
-      if(c.up) tagUp(c.host); else tagTiles(c.host,c.tiles);
+      if(c.up){ tagUp(c.host); try{ window.TM_2612&&TM_2612.learn(); }catch(e){} } else tagTiles(c.host,c.tiles);
       if(!c.host.classList.contains('sd-host')) c.host.classList.add('sd-host');
       CUR=c; apply(c);
       bottom();

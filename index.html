@@ -8130,7 +8130,8 @@ window.TM_LOOK={
       const L=card.querySelector('.lab[data-k="'+pid+'"]');
       L.style.transform='translate('+lx+'px,'+(GROUND+20)+'px)';
       L.querySelector('.t1').textContent='✏️ '+(S[pid].n===1?'שאלה אחת':S[pid].n+' שאלות');
-      L.querySelector('.t2').textContent=SIS&&G[pid]?'🎯 '+Math.min(S[pid].n,G[pid])+'/'+G[pid]+(S[pid].n>=G[pid]?' ✅':''):'⏱ '+minTxt(S[pid].ms);
+      const gn=SIS&&G[pid]?TM_PZ.cnt(TM_WK.ws(Date.now()),pid):0;
+      L.querySelector('.t2').textContent=SIS&&G[pid]?'🎯 '+Math.min(gn,G[pid])+'/'+G[pid]+(gn>=G[pid]?' ✅':''):'⏱ '+minTxt(S[pid].ms);
     });
     /* דמות 5 מאחורי הבמות (מסתתרת ומציצה), כל השאר לפני — מזיזים רק כשצריך, כדי שהתנועה לא תקפוץ */
     try{ const sv=card.querySelector('.pd-svg'), b0=sv.querySelector('.blk'), nums=sv.querySelectorAll('.num'), bN=nums[nums.length-1];
@@ -8314,9 +8315,10 @@ window.TM_LOOK={
     let we=addDays(ws,7); if(cut&&cut<we) we=cut;
     /* 6.11.2026 (לבקשת ההורה): אבא לא משתתף בתחרות השבועית — רק הבנות (טבלה, פרסים וטקס) */
     return gIdx(KIDS.map(pid=>{
-      let ms=0,n=0; const days=new Set();
-      eOf(pid).forEach(e=>{ if(e.t<ws||e.t>=we||e.idle) return; ms+=Math.min(e.ms||0,90000); n++; days.add(dayKey(e.t)); });
-      return {pid,ms,n,days:days.size};
+      let ms=0,n=0; const days=new Set(), kn=new Set();
+      eOf(pid).forEach(e=>{ if(e.t<ws||e.t>=we||e.idle) return; ms+=Math.min(e.ms||0,90000); n++; days.add(dayKey(e.t)); if(e.ok&&e.g!=='explain') kn.add(e.rid||e.id); });
+      /* f (26.12.2026, אושר): כמה עובדות שונות ידעה השבוע — ליעד האישי בלבד. n נשאר לתחרות ולסרטון */
+      return {pid,ms,n,f:kn.size,days:days.size};
     }).sort((a,b)=>b.n-a.n||b.ms-a.ms));
   }
   window.TM_WK={row:pid=>standings(weekStart(Date.now())).find(r=>r.pid===pid),st:standings,ws:weekStart,all:eOf};   /* st/ws — 24.11: שיא אישי ⬆️ */
@@ -8516,7 +8518,7 @@ window.TM_LOOK={
     try{
       if(!window.TM_PZ||d.ws<TM_PZ.START) return '';
       const G=TM_PZ.goals(d.ws); if(!G) return '';
-      const nm=((d.rows||[]).filter(r=>r.pid!==w.pid&&r.pid!=='dad'&&PROFILES[r.pid]&&(r.n||0)>0&&G[r.pid]&&(r.n||0)>=G[r.pid])).map(r=>esc(PROFILES[r.pid].name));
+      const nm=((d.rows||[]).filter(r=>r.pid!==w.pid&&r.pid!=='dad'&&PROFILES[r.pid]&&(r.n||0)>0&&G[r.pid]&&TM_PZ.cnt(d.ws,r.pid)>=G[r.pid])).map(r=>esc(PROFILES[r.pid].name));
       if(!nm.length) return '';
       const s=nm.length===1?nm[0]:nm.slice(0,-1).join(', ')+' ו'+nm[nm.length-1];
       return '<div style="font-size:17px;color:#fff;font-weight:700;text-align:center">👏 גם '+s+(nm.length===1?' עמדה':' עמדו')+' ביעד השבוע!</div>';
@@ -8548,7 +8550,7 @@ window.TM_LOOK={
   bar.addEventListener('touchend',e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b||b.disabled) return; e.preventDefault(); b.click(); },{passive:false});
   window.tmCeremony=openCeremony; window.tmCeremonyFrame=t=>frame(t,false);
   /* 6.11.2026: טוענים את טקס התלת־ממד */
-  try{ if(!window.TM3D){ const s3=document.createElement('script'); s3.src='t3d.js?v=2'; document.head.appendChild(s3); } }catch(e){}
+  try{ if(!window.TM3D){ const s3=document.createElement('script'); s3.src='t3d.js?v=3'; document.head.appendChild(s3); } }catch(e){}
   function closeCeremony(){ stopAll(); tk.classList.remove('show'); if(startEl){ startEl.remove(); startEl=null; } try{ if(location.hash==='#tekes') history.replaceState(null,'',location.pathname+location.search); }catch(e){} }
   function stopAll(){ PLAY=false; cancelAnimationFrame(raf); speakT.forEach(clearTimeout); speakT=[]; sqReset(); if(REC&&REC.state==='recording'){ REC._abort=true; try{ REC.stop(); }catch(e){} } musicStop(); try{ if(SILENT_EL) SILENT_EL.pause(); }catch(e){} try{ if(AC){ AC.close(); } }catch(e){} AC=null; const r=tk.querySelector('.tk-rec'); if(r) r.remove(); }
 
@@ -9469,6 +9471,11 @@ window.TM_LOOK={
 .tm-cm-yn{margin-top:6px;}
 .tm-ps-done{margin:0 0 10px;padding:0 22px 0 0;line-height:1.6;font-weight:700;}
 .tm-ps-done:empty{display:none;}
+.tm-vs-x{min-height:84px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:1.45rem;line-height:1.35;border:2px dashed var(--line,#E1D6BF);border-radius:16px;padding:10px 14px;margin:8px 0 12px;}
+.tm-vs-x.ok{border-color:var(--good);}.tm-vs-x.no{border-color:var(--bad);}
+.tm-vs-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;}.tm-vs-b .tx-opt{margin:0;min-height:64px;text-align:center;font-weight:800;}
+.tm-vs-n{text-align:center;color:var(--muted,#6b5c48);font-weight:700;margin-top:10px;}
+.tm-vs-r{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 10px;}.tm-vs-r div{border:2px solid var(--line,#E1D6BF);border-radius:14px;padding:8px 10px;}.tm-vs-r b,.tm-vs-r span{display:block;text-align:center;}.tm-vs-r span{margin-top:4px;}
 .tm-ps-done li{background:var(--good-soft);border-radius:10px;padding:4px 8px;margin:0 0 4px;}
 .tm-cm-yn .tx-next{margin:0;}
 .tm-cm-yn .tx-next.ok{outline:3px solid var(--good);}
@@ -9573,7 +9580,7 @@ window.TM_LOOK={
         if(!c.sp){ c.sp=1; c.due=addD(e.t,SP_GAPS[0]); }
         else if(c.sp<3&&e.t>=c.due){ c.sp++; c.due=c.sp<3?addD(e.t,SP_GAPS[c.sp-1]):0; }
       }
-      if(e.ps||/^ps:/.test(key)) c.nq=1;   /* פאזל סידור — לא שאלה עם תשובות */
+      if(e.ps||/^(ps|vs):/.test(key)) c.nq=1;   /* פאזל סידור — לא שאלה עם תשובות */
       (byTp[c.tp]=byTp[c.tp]||new Set()).add(c.c);
     });
     /* חזרה על תשובות נכונות — רק מבחינה שעוד לא נגמרה */
@@ -9726,6 +9733,7 @@ window.TM_LOOK={
     /* 🔍 תפסי את הטעות (אושר 15.12.2026 לילה) */
     if(it.cm){ cmQ(it,c,cfg,R); return; }
     if(it.ps){ psQ(it,c,cfg,R); return; }
+    if(it.vs){ vsQ(it,c,cfg,R); return; }
     /* 📖 דוגמה פתורה ואז את (ישיבת צוות 10.11.2026, מיכל): קודם רואים תרגיל פתור, ואז פותרות תרגיל דומה */
     if(it.we&&!it._weDone){
       const w=it.we;
@@ -9907,6 +9915,52 @@ window.TM_LOOK={
     const k=items.findIndex((x,i)=>i>=3&&!x.rv&&!x.cm&&!x.we); if(k<0) return items;
     const P=L[Math.floor(Math.random()*L.length)];
     items[k]={c:{key:P.key,q:P.title,c:'',tp:items[k].c&&items[k].c.tp,ex:exId},ps:P,opts:null};
+    return items;
+  }
+  /* 🗂️ מה ההבדל? (ישיבת צוות 26.12.2026, אושר ע״י ההורה): 2 מתוך 20 — ממיינים דוגמאות בין שני מושגים שמתבלבלים ביניהם.
+     החומר: mat.vs=[{q,a,b,r,A:[דוגמאות של a],B:[דוגמאות של b]}]. עד 3 דוגמאות מכל צד. נכון רק בלי טעות. */
+  function vsQ(it,c,cfg,R){
+    const V=it.vs, L=shuf(shuf(V.A).slice(0,3).map(t=>({t,s:'a'})).concat(shuf(V.B).slice(0,3).map(t=>({t,s:'b'})))), got={a:[],b:[]};
+    let i=0, errs=0, busy=false;
+    box.innerHTML=bar(cfg.title)+
+      '<div class="tx-pg"><i style="width:'+Math.round(R.i/cfg.items.length*100)+'%"></i></div><div class="tx-cnt">שאלה '+(R.i+1)+' מתוך '+cfg.items.length+'</div>'+
+      '<div class="tx-card tm-vs"><span class="tx-tag">🗂️ מה ההבדל?</span><p class="tx-note">'+esc(V.q)+'</p>'+
+      '<div class="tm-vs-x" id="vsX" aria-live="polite"></div>'+
+      '<div class="tm-vs-b"><button type="button" class="tx-opt" data-s="a" dir="auto">'+esc(V.a)+'</button><button type="button" class="tx-opt" data-s="b" dir="auto">'+esc(V.b)+'</button></div>'+
+      '<div class="tm-vs-n" id="vsN"></div><div id="txFb"></div></div>';
+    wireBar(cfg.back);
+    try{ tStart(); }catch(e){}
+    const t0=Date.now(), bs=[...box.querySelectorAll('.tm-vs-b button')], X=$('vsX'), N=$('vsN');
+    const put=()=>{ X.innerHTML='<bdi>'+esc(L[i].t)+'</bdi>'; X.className='tm-vs-x'; N.textContent=(i+1)+' מתוך '+L.length; bs.forEach(b=>{ b.classList.remove('ok','no'); }); busy=false; };
+    const fin=()=>{
+      const ok=errs===0, ms=Math.min(Date.now()-t0,90000); R.ms+=ms; if(ok) R.ok++; R.res.push({ok,ms});
+      const ce=CUR_EXAM; CUR_EXAM=null;
+      try{ tRec(cfg.game,{q:c.q,tp:c.tp},ok,ok?'בלי טעויות':'טעויות: '+errs,'בלי טעויות',Object.assign({rid:c.key,vs:1},c.ex?{ex:c.ex}:{})); }catch(e){}
+      CUR_EXAM=ce;
+      X.remove(); N.remove(); bs.forEach(b=>b.disabled=true); box.querySelector('.tm-vs-b').remove();
+      const col=s=>'<div><b dir="auto">'+esc(V[s])+'</b>'+got[s].map(t=>'<span dir="auto">'+esc(t)+'</span>').join('')+'</div>';
+      $('txFb').innerHTML='<div class="tm-vs-r">'+col('a')+col('b')+'</div><div class="tx-fb">'+(ok?'מיינת הכול נכון! 🌟':errs===1?'כמעט! טעות אחת בלבד 💪':errs+' טעויות. עכשיו רואים את ההבדל 💪')+'<br>'+esc(V.r)+'</div>'+
+        '<button type="button" class="tx-next" id="txNext">'+(R.i+1<cfg.items.length?'הבאה ←':'לסיום 🏁')+'</button>';
+      $('txNext').onclick=()=>{ R.i++; q(); };
+      $('txNext').scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    bs.forEach(b=>b.onclick=()=>{
+      if(busy) return; busy=true;
+      const w=L[i], ok=b.dataset.s===w.s; if(!ok) errs++;
+      try{ ok?playCorrectSound():playWrongSound(); }catch(e){}
+      b.classList.add(ok?'ok':'no'); if(!ok) bs.find(x=>x!==b).classList.add('ok');
+      X.classList.add(ok?'ok':'no'); got[w.s].push(w.t);
+      setTimeout(()=>{ if(!X.isConnected) return; i++; i<L.length?put():fin(); },ok?550:1500);
+    });
+    put();
+  }
+  function markVs(items,pid,exId){
+    if(!items||items.length<15) return items;
+    const P=[]; try{ (window.TM_UP&&TM_UP.ready?TM_UP.ready(pid,exId):[]).forEach(r=>((r.mat&&r.mat.vs)||[]).forEach((v,k)=>{ if(v&&v.A&&v.B&&v.A.length>1&&v.B.length>1) P.push({v,key:'vs:'+r.id+':'+k}); })); }catch(e){}
+    shuf(P).slice(0,2).forEach(p=>{
+      const ok=items.map((x,i)=>i).filter(i=>{ const x=items[i]; return i>=3&&!x.rv&&!x.cm&&!x.we&&!x.ps&&!x.vs&&!(items[i-1]&&items[i-1].vs)&&!(items[i+1]&&items[i+1].vs); });
+      if(!ok.length) return; const k=ok[Math.floor(Math.random()*ok.length)];
+      items[k]={c:{key:p.key,q:p.v.q+' '+p.v.a+' / '+p.v.b,c:'',tp:p.v.tp?String(items[k].c.tp||'').replace(/📸 .*$/,'📸 '+p.v.tp):items[k].c.tp,ex:exId},vs:p.v,opts:null}; });
     return items;
   }
   /* בוחרים 2 שאלות בסבב (לא הראשונות, לא חזרות, לא אחרי דוגמה פתורה, עם לפחות 3 אפשרויות) */
@@ -10311,7 +10365,7 @@ window.TM_LOOK={
     return p;
   };
 
-  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles,markCm,markPs};
+  window.TM_SMART={stInfo,stBar,cards,srsInfo,buildSet,startMission,openReview,openDuel,allLog,run,open,close,bar,wireBar,optsFor,shuf,streak,didToday,mathFill,hubTiles,markCm,markPs,markVs};
 })();
 </script>
 <style>
@@ -12794,9 +12848,9 @@ window.TM_DICT_BUILTIN={
 </script>
 <!-- 📚 חומר הלימוד: קובץ לכל ילדה (24.12.2026). ה-v מתעדכן ב-scripts/mat-ver.mjs, והקובץ יורד רק כשהוא השתנה -->
 <script src="mat/aviv.js?v=48b0efb2ee"></script>
-<script src="mat/roni.js?v=633f4c7b38"></script>
-<script src="mat/hili.js?v=e6dcb36d60"></script>
-<script src="mat/ziv.js?v=268631122d"></script>
+<script src="mat/roni.js?v=f35c37ef8d"></script>
+<script src="mat/hili.js?v=6d0f90e88c"></script>
+<script src="mat/ziv.js?v=3c92f23f1b"></script>
 <script>
 /* 📸 חומר שנשלח בצ׳אט (14.11.2026) — נבנה בתוך האפליקציה, ונשמר גם בענן בפתיחה הראשונה */
 /* 📖 תושב״ע — הילי (20.11.2026): תפילה (פניני הלכה א–ו, דפי יסודות התפילה) + משנה (מבוא, בבא מציעא, כאמד״ט, ב״מ ב,א) */
@@ -13262,6 +13316,7 @@ window.TM_DICT_BUILTIN={
     /* 🔍 תפסי את הטעות: 2 שאלות בסבב מלא (לא בתרגול נושא אחד) */
     if(!one) try{ items=SM().markCm(items); }catch(e){}
     if(!one) try{ items=SM().markPs(items,pid,exId); }catch(e){}
+    if(!one) try{ items=SM().markVs(items,pid,exId); }catch(e){}
     const title=one?'✏️ '+one.t.t:'✏️ '+(sn||'תרגול');
     window.TM_USE&&TM_USE.hit('up');
     SM().run({title,items,game:'up_q',back,onEnd:res=>{
@@ -13549,7 +13604,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612262100';
+  const TM_BUILD='202612262200';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -17078,9 +17133,7 @@ body:not(.tmT) #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav),body.tmT[data-tt
 #upMmOv .um-hide{min-height:44px;border-radius:12px;border:2px solid var(--acc,#6E8C6A);background:#fff;color:#1F2430;font:700 .95rem 'Heebo',sans-serif;padding:0 12px;cursor:pointer;}
 #upMmOv .um-hint{display:none;text-align:center;font-weight:700;color:#1F2430;margin:0 0 10px;}
 #upMmOv.hid .um-hint{display:block;}
-#upMmOv.hid .um-c li:not(.um-sh),#upMmOv.hid .um-c .tp:not(.um-sh){color:transparent !important;background:#E6DECF;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;margin-bottom:3px;}
-#upMmOv.hid .um-c li:not(.um-sh)::marker{color:#1F2430;}
-#upMmOv.hid .um-c .um-sh{animation:umPop .25s ease-out;}
+#upMmOv.hid .um-c.um-q>ul,#upMmOv.hid .um-c.um-q>.tp,#upMmOv.hid .um-tk{display:none;}
 @keyframes umPop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}
 .um-tk{max-width:760px;margin:12px auto 0;background:#fff;border:2px dashed var(--acc,#6E8C6A);border-radius:16px;padding:10px 12px;font-size:.9rem;color:#1F2430;}
 .um-tk b.w{font-size:1.2rem;letter-spacing:.05em;}
@@ -17127,23 +17180,13 @@ body:not(.tmT) #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav),body.tmT[data-tt
     const D=data(exId); if(!D) return;
     let o=$('upMmOv'); if(!o){ o=document.createElement('div'); o.id='upMmOv'; o.setAttribute('role','dialog'); o.setAttribute('aria-label','מפת זיכרון'); document.body.appendChild(o); }
     o.classList.remove('hid');
-    o.innerHTML='<div class="um-top"><button type="button" class="um-x" id="umX" aria-label="סגירה">✕</button><h2>🗺️ מפת זיכרון</h2><button type="button" class="um-hide" id="umH" aria-pressed="false">🙈 להסתיר</button></div>'+
-      '<div class="um-hint">נזכרים, ואז נוגעים לגלות 👆</div><div class="um-core">'+E(D.title)+'</div><div class="um-grid">'+
+    o.innerHTML='<div class="um-top"><button type="button" class="um-x" id="umX" aria-label="סגירה">✕</button><h2>🗺️ מפת זיכרון</h2><button type="button" class="um-hide" id="umH" aria-pressed="false">❓ לבחון אותי</button></div>'+
+      '<div class="um-hint">עונים, והכרטיס נפתח 👆</div><div class="um-core">'+E(D.title)+'</div><div class="um-grid">'+
       D.T.map((t,i)=>'<div class="um-c" style="--c:'+COLS[i%COLS.length]+'"><h3><i>'+(i+1)+'</i><span>'+E(t.t)+'</span></h3><ul>'+keys(t,3).map(k=>'<li>'+E(k)+'</li>').join('')+'</ul>'+(t.tip?'<div class="tp">🧠 '+E(t.tip)+'</div>':'')+'</div>').join('')+
       '</div>'+(D.tricks.length?'<div class="um-tk"><b>🧠 טריקים לזכור</b>'+D.tricks.map(trickHtml).join('')+'</div>':'');
     $('umX').onclick=()=>o.classList.remove('show');
-    /* 🙈 להסתיר ולגלות (18.11.2026, מיכל): מכסים את המילים, נזכרים, ונוגעים כדי לגלות */
-    const H=$('umH');
-    H.onclick=()=>{
-      const on=!o.classList.contains('hid');
-      o.classList.toggle('hid',on);
-      o.querySelectorAll('.um-c li,.um-c .tp').forEach(x=>x.classList.remove('um-sh'));
-      H.textContent=on?'👀 להראות הכול':'🙈 להסתיר'; H.setAttribute('aria-pressed',on?'true':'false');
-    };
-    o.querySelector('.um-grid').onclick=ev=>{
-      if(!o.classList.contains('hid')) return;
-      const x=ev.target.closest&&ev.target.closest('.um-c li,.um-c .tp'); if(x) x.classList.add('um-sh');
-    };
+    /* 🗺️ המפה שואלת (26.12.2026, אושר ע״י ההורה — במקום "להסתיר ולגלות"): כל כרטיס שואל שאלה אחת, ונפתח אחרי התשובה. tm-2612.js */
+    $('umH').onclick=()=>{ try{ TM_2612.quiz(o,D,exId); }catch(e){ console.warn('mapq',e); } };
     o.classList.add('show'); o.scrollTop=0;
     try{ localStorage.setItem('tm_mm_seen_'+D.pid+'_'+exId,String(Date.now())); }catch(e){}
   }
@@ -18420,6 +18463,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-2512b.js"></script>
 <script src="tm-hist.js"></script>
 <script src="tm-status.js"></script>
+<script src="tm-2612.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){

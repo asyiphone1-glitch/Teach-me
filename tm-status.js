@@ -65,7 +65,7 @@
   /* ---------- כרטיס לכל ילדה ---------- */
   function goalInfo(pid,ws){
     let G=null; try{ G=TM_PZ.goals(ws); }catch(e){}
-    const g=G&&G[pid], r=TM_WK.st(ws).find(x=>x.pid===pid), n=r?(r.n||0):0;
+    const g=G&&G[pid], r=TM_WK.st(ws).find(x=>x.pid===pid), n=TM_PZ.cnt?TM_PZ.cnt(ws,pid):r?(r.n||0):0;
     return {g:g||0,n,ok:!!g&&n>=g,over:Date.now()>=addD(ws,5)+11*36e5};
   }
   function prizeLine(pid,ws,G){
@@ -73,7 +73,7 @@
     const out=L.map(d=>d.st==='wait'?(d.grp==='fam'?'פרס משפחתי':'פרס אישי')+' · עוד לא בחרה':E(d.ch.e+' '+d.ch.n)+(d.st==='ask'?' · ביקשה לממש':''));
     todo().forEach(t=>{ if(t.pid===pid&&t.k.slice(0,3)==='sh:') out.push(E(t.c.e+' '+t.c.n)+(t.w?' · מחכה לאישור שלכם':' · מהחנות')); });
     const has=vch().some(d=>d.pid===pid&&d.ws===ws);
-    if(!has&&G.g&&loaded(pid)){ if(G.ok) out.push(G.over?'עברה את היעד, מגיע לה!':'עברה את היעד, בוחרת בשישי ב-11:00'); else if(!G.over) out.push('עוד '+qs(G.g-G.n)+' ומגיע לה'); }
+    if(!has&&G.g&&loaded(pid)){ if(G.ok) out.push(G.over?'עברה את היעד, מגיע לה!':'עברה את היעד, בוחרת בשישי ב-11:00'); else if(!G.over) out.push('עוד '+(TM_PZ.isF&&TM_PZ.isF(ws)?(G.g-G.n)+' דברים שתדע':qs(G.g-G.n))+' ומגיע לה'); }
     return out.length?out.join('<br>'):'אין כרגע';
   }
   function kid(pid,ws){
@@ -89,7 +89,7 @@
       h+='<p class="ws-l"><b>תרגלה:</b> '+sb.slice(0,4).map(s=>E(sName(s[0]))+' ('+s[1]+')').join(' · ')+(sb.length>4?' ועוד':'')+'</p>';
     }
     const X=examsIn(pid,ws); if(X.length) h+='<p class="ws-l"><b>'+(X.length===1?'מבחן':'מבחנים')+':</b> '+X.map(o=>E(sName(o.x.subj))+', יום '+WD[new Date(o.t).getDay()]).join(' · ')+'</p>';
-    if(G.g&&(ld||w.n)) h+='<p class="ws-l"><b>יעד:</b> '+G.n+' מתוך '+G.g+(G.ok?' ✅':'')+'</p><div class="ws-bar"><i style="width:'+Math.min(100,Math.round(G.n/G.g*100))+'%"></i></div>';
+    if(G.g&&(ld||w.n)) h+='<p class="ws-l"><b>יעד:</b> '+G.n+' מתוך '+G.g+(TM_PZ.isF&&TM_PZ.isF(ws)?' דברים שונים שידעה':'')+(G.ok?' ✅':'')+'</p><div class="ws-bar"><i style="width:'+Math.min(100,Math.round(G.n/G.g*100))+'%"></i></div>';
     return h+'<p class="ws-p"><b>🎁 פרס:</b> '+prizeLine(pid,ws,G)+'</p></section>';
   }
 
