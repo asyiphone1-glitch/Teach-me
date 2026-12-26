@@ -119,6 +119,7 @@ try{
 // 🎁 פרסי חוויה (אושר 13.12.2026, נבנה 14.12 — tm-prize.js): prize/<ילדה>_<שבוע>.
 // • עוד לא בחרה: התראה לילדה בכל זמן בחירה (שישי 11:00/13:00/15:00, מוצ״ש 18:30) — פעם אחת לכל זמן.
 // • 2 שעות אחרי הזמן האחרון ועדיין לא בחרה: התראה אחת להורים.
+// • בחרה פרס: התראה אחת להורים, עד 48 שעות מהבחירה (אושר 26.12.2026). אם כבר לחצה "לממש" — רק ההתראה הבאה.
 // • לחצה "לממש": התראה אחת להורים. זוכר ב-meta/prizeSent. לא בין 21:00 ל-07:00.
 try{
   const pz=(await listCol('prize')).filter(d=>d.kind==='pz'&&d.id&&NM[d.pid]);
@@ -140,6 +141,8 @@ try{
           await send(par,{title:'🎁 '+NM[d.pid]+' עוד לא בחרה פרס',body:'השובר מחכה לה ב"אוצרות"',tag:'tm-pzl-'+d.id}); }
       }else if(d.st==='ask'&&!psent[d.id+'#ask']){ psent[d.id+'#ask']=1; n++;
         await send(par,{title:'🎟️ '+NM[d.pid]+' רוצה לממש פרס',body:((d.ch&&(d.ch.e+' '+d.ch.n))||'')+' — אחרי שמימשתם: ✅ באפליקציה',tag:'tm-pza-'+d.id}); }
+      else if(d.st==='chosen'&&d.ch&&!psent[d.id+'#ch']&&now-(+d.atC||0)<48*36e5){ psent[d.id+'#ch']=1; n++;
+        await send(par,{title:'🎁 '+NM[d.pid]+' בחרה פרס',body:d.ch.e+' '+d.ch.n,tag:'tm-pzc-'+d.id}); }
     }
     if(n){ await putDoc('meta/prizeSent',{sent:psent}); console.log('prize notified',n); }
   }
