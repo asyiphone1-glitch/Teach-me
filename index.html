@@ -7346,6 +7346,17 @@ if(!lsGet('rh_seed_ziv_bio_1214')){ if(!DATES['up-ziv-bio1']){ DATES['up-ziv-bio
     lsSet('rh_del_roni_geom','1');
   }catch(e){} })();
 }catch(e){} })();
+/* 🔤 פעלים חריגים בעבר של רוני והילי — יום שני 28.12.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
+if(!lsGet('rh_seed_rh_verbs_1228')){ let ch=0; ['up-roni-verbs1','up-hili-verbs1'].forEach(k=>{ if(!DATES[k]){ DATES[k]='2026-12-28'; ch=1; } }); if(ch) dSetLocal(DATES); lsSet('rh_seed_rh_verbs_1228','1'); }
+(async function(){ try{
+  if(lsGet('rh_seed_rh_verbs_cloud')) return;
+  for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+  if(!(typeof DB!=='undefined'&&DB)) return;
+  const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
+  if(!('up-roni-verbs1' in cur)) await dateSet('up-roni-verbs1','2026-12-28');
+  if(!('up-hili-verbs1' in cur)) await dateSet('up-hili-verbs1','2026-12-28');
+  lsSet('rh_seed_rh_verbs_cloud','1');
+}catch(e){} })();
 /* 📝 לשון והבעה של זיו — יום שלישי 15.12.2026 */
 if(!lsGet('rh_seed_ziv_lashon_1215')){ if(!DATES['up-ziv-lashon1']){ DATES['up-ziv-lashon1']='2026-12-15'; dSetLocal(DATES); } lsSet('rh_seed_ziv_lashon_1215','1'); }
 (async function(){ try{
@@ -12849,8 +12860,8 @@ window.TM_DICT_BUILTIN={
 </script>
 <!-- 📚 חומר הלימוד: קובץ לכל ילדה (24.12.2026). ה-v מתעדכן ב-scripts/mat-ver.mjs, והקובץ יורד רק כשהוא השתנה -->
 <script src="mat/aviv.js?v=48b0efb2ee"></script>
-<script src="mat/roni.js?v=f35c37ef8d"></script>
-<script src="mat/hili.js?v=6d0f90e88c"></script>
+<script src="mat/roni.js?v=0f11581a57"></script>
+<script src="mat/hili.js?v=4b9ef11c86"></script>
 <script src="mat/ziv.js?v=3c92f23f1b"></script>
 <script>
 /* 📸 חומר שנשלח בצ׳אט (14.11.2026) — נבנה בתוך האפליקציה, ונשמר גם בענן בפתיחה הראשונה */
@@ -13605,7 +13616,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612262300';
+  const TM_BUILD='202612262345';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -15752,6 +15763,12 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
     C('מוטציות','✏️',['מוטציה','מוטציות','לבקנות','חרמשית','המוגלובין','כלניות']),
     C('הגנה על ה-DNA','☢️',['קרינה','רנטגן','UV','אוזון','רדון','סיגריות','צ׳רנוביל'])
   ];
+  /* 🔤 פעלים חריגים בעבר — רוני והילי (26.12.2026) */
+  ICONS['up-roni-verbs1']=ICONS['up-hili-verbs1']=[
+    C("האות i הופכת ל-a","\ud83c\udfa4",["sit", "ring", "sing", "swim", "drink", "give", "begin"],1),
+    C("הסוף ew","\ud83d\udc26",["know", "throw", "grow", "blow", "fly", "draw"],1),
+    C("האות o באמצע ו-e בסוף","\ud83d\udeb2",["speak", "break", "steal", "write", "ride", "drive", "choose"],1)
+  ];
   /* 🔤 פעלים V3 של זיו (22.12.2026) */
   ICONS['up-ziv-v3']=[
     C("V3 זהה ל-V1","\ud83d\udd01",["cost", "cut", "hit", "hurt", "let", "put", "set", "shut", "read", "become", "come", "run"],1),
@@ -16857,6 +16874,13 @@ body:not(.tmT) #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav),body.tmT[data-tt
         {k:'story',t:'ספרדי, אשכנזי וסירכה',s:'🫁 סירכה על הריאה. השולחן ערוך: טריפה ← ספרדים אוכלים רק "חלק" (חָלָק — בלי סירכה).\nהרמ״א: בודקים ← אשכנזים אוכלים גם "כשר".'},
         {k:'story',t:'הביצה והבשר',s:'🥚 דם בלבן — זורקים רק את הדם. דם בצהוב — זורקים הכל.\n🧂 בשר: חצי שעה במים, שעה במלח, 3 שטיפות (½ · 1 · 3).\n🐟 דג: קשקשת = כשר (יש גם סנפיר).'}
       ]},
+    { m:ex=>ex.id==='up-roni-verbs1'||ex.id==='up-hili-verbs1',
+      items:[
+        {k:'story',t:"3 משפחות, לא 20 מילים",s:"🎤 i הופכת ל-a: sing – sang\n🐦 הסוף ew: fly – flew\n🚲 o באמצע ו-e בסוף: ride – rode\nקודם שואלים: לאיזו משפחה הפועל שייך?"},
+        {k:'story',t:"משפט הציפור",s:"🐦 The bird flew, the tree grew, and I drew.\nשלושתם מתחרזים, וכולם נגמרים ב-ew. ככה גם knew, threw, blew."},
+        {k:'story',t:"שלושה עם i שמקבלים o",s:"✍️ write – wrote, 🚲 ride – rode, 🚗 drive – drove.\nכל שאר הפעלים עם i ברשימה מקבלים a."},
+        {k:'story',t:"מלכודות כתיב",s:"🤫 knew: ה-k שקטה, אבל כותבים אותה.\n🎁 gave: ה-e נשארת בסוף.\n☝️ chose: רק o אחת, למרות שב-choose יש שתיים."}
+      ]},
     { m:ex=>ex.id==='up-ziv-v3',
       items:[
         {k:'story',t:"8 משפחות, לא 80 מילים",s:"🔁 זהה ל-V1\n🎵 האות u באמצע\n🎯 הסוף ought או aught\n💥 לוקחים V2 ומוסיפים en\n🎁 לוקחים V1 ומוסיפים en\n🎈 הסוף wn או n\n✂️ נגמר ב-t\n🏠 נגמר ב-d\nקודם שואלים: לאיזו משפחה הפועל שייך?"},
@@ -17483,28 +17507,31 @@ html:has(#vbOv.show) #tmFlag{display:none !important;}   /* כיסה את "↩ �
 /* 🔤 זיו — מ-V1 ל-V3 (22.12.2026, ביקש ההורה): כפתור בטאב "לתרגל" של up-ziv-v3 → verbs.html (רואים V1, כותבים V3).
    כל תשובה נרשמת על אותה עובדה כמו שאלת הבחירה (rid), אז היא נספרת במוכנות, בטעויות וביעד השבועי. */
 (function(){
-  const EX='up-ziv-v3', RID='ziv-v3', $=id=>document.getElementById(id);
+  /* רוני והילי (26.12.2026): אותו מסך, V1 → V2 (צורת העבר) */
+  const SETS={'up-ziv-v3':{rid:'ziv-v3',v:'V3'},'up-roni-verbs1':{rid:'roni-verbs1',v:'V2',set:'v2'},'up-hili-verbs1':{rid:'hili-verbs1',v:'V2',set:'v2'}};
+  const $=id=>document.getElementById(id); let EX='', RID='';
   const SV_B='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h14M13 5.5l6.5 6.5-6.5 6.5"/></svg>';
   let OF='';
-  function open(m){ window.TM_USE&&TM_USE.hit('v3');
+  function open(m,ex){ const S=SETS[ex]; if(!S) return; EX=ex; RID=S.rid; window.TM_USE&&TM_USE.hit('v3');
     let ov=$('vbOv');
     if(!ov){ ov=document.createElement('div'); ov.id='vbOv';
-      ov.innerHTML='<div class="dict-bar"><button type="button" class="nv-sq" id="vbBack" aria-label="מסך אחד אחורה" title="מסך אחד אחורה">'+SV_B+'</button><b>✍️ מ-V1 ל-V3</b></div><iframe id="vbFrame" title="פעלים V3"></iframe>';
+      ov.innerHTML='<div class="dict-bar"><button type="button" class="nv-sq" id="vbBack" aria-label="מסך אחד אחורה" title="מסך אחד אחורה">'+SV_B+'</button><b id="vbT"></b></div><iframe id="vbFrame" title="פעלים חריגים"></iframe>';
       document.body.appendChild(ov); $('vbBack').onclick=close; }
-    $('vbFrame').src='verbs.html#pid='+encodeURIComponent(PROFILE.id)+(m==='cards'?'&m=cards':'');
+    $('vbT').textContent='✍️ מ-V1 ל-'+S.v;
+    $('vbFrame').src='verbs.html#pid='+encodeURIComponent(PROFILE.id)+(S.set?'&set='+S.set:'')+(m==='cards'?'&m=cards':'');
     if(!ov.classList.contains('show')) OF=document.body.style.overflow;
     ov.classList.add('show'); document.body.style.overflow='hidden';
     try{ tStart(); }catch(e){}
   }
   function close(){ const ov=$('vbOv'); if(!ov||!ov.classList.contains('show')) return; $('vbFrame').src='about:blank'; ov.classList.remove('show'); document.body.style.overflow=OF; }
   function btn(){
-    const all=$('upAll'), ok=all&&typeof CUR_EXAM!=='undefined'&&CUR_EXAM&&CUR_EXAM.id===EX;
+    const all=$('upAll'), ex=all&&typeof CUR_EXAM!=='undefined'&&CUR_EXAM?CUR_EXAM.id:'', S=SETS[ex], ok=!!S;
     let c=$('vbCards'), b=$('vbBtn');
     if(!ok){ if(c) c.remove(); if(b) b.remove(); return; }
-    if(c&&b&&all.nextElementSibling===c&&c.nextElementSibling===b) return;
+    if(c&&b&&b._ex===ex&&all.nextElementSibling===c&&c.nextElementSibling===b) return;
     if(c) c.remove(); if(b) b.remove();
-    const mk=(id,t,m)=>{ const x=document.createElement('button'); x.type='button'; x.id=id; x.className='tx-next'; x.dataset.sd='practice'; x.textContent=t; x.onclick=()=>open(m); return x; };
-    c=mk('vbCards','🃏 לתרגל בכרטיסיות: מ-V1 ל-V3','cards'); b=mk('vbBtn','⌨️ לתרגל בכתיבה: מ-V1 ל-V3','');
+    const mk=(id,t,m)=>{ const x=document.createElement('button'); x.type='button'; x.id=id; x.className='tx-next'; x.dataset.sd='practice'; x.textContent=t; x._ex=ex; x.onclick=()=>open(m,ex); return x; };
+    c=mk('vbCards','🃏 לתרגל בכרטיסיות: מ-V1 ל-'+S.v,'cards'); b=mk('vbBtn','⌨️ לתרגל בכתיבה: מ-V1 ל-'+S.v,'');
     all.after(c); c.after(b);
   }
   (window.TM_UPQ=window.TM_UPQ||[]).push(btn); setInterval(btn,900);
@@ -17698,7 +17725,7 @@ html:has(#tmPl.show),html:has(#tmPl.show) body{overflow:hidden;}
       L.forEach(x=>{ const k=x.m+'|'+x.s; const g=G[k]||(G[k]={m:x.m,s:x.s,p:x.p,n:0,t:0,w:new Set()}); g.n+=x.n||1; g.t=Math.max(g.t,x.t||0); if(x.w) g.w.add(x.w); });
       const A=Object.values(G).sort((a,b)=>b.t-a.t);
       if(!A.length){ c.className='tm-hc'; c.innerHTML='<h3>🗃️ תקלות השבוע</h3><div class="e">✅ אין תקלות השבוע</div>'; return; }
-      const where={index:'',dictation:' · בהכתבה',kefel:' · בלוח הכפל',hivur:' · בחיבור וחיסור',verbs:' · בפעלים V3'};
+      const where={index:'',dictation:' · בהכתבה',kefel:' · בלוח הכפל',hivur:' · בחיבור וחיסור',verbs:' · בפעלים חריגים'};
       c.className='tm-hc bad';
       c.innerHTML='<h3>⚠️ תקלות השבוע ('+A.length+')</h3>'+A.slice(0,8).map(g=>'<div class="e">🐞 <b>'+E([...g.w].map(nm).filter(Boolean).join(', ')||'לא ידוע')+'</b>'+E(where[g.p]||'')+' · '+g.n+(g.n===1?' פעם':' פעמים')+' · '+E(ago(g.t))+'<code>'+E(g.m)+' — '+E(g.s)+'</code></div>').join('')+
         (A.length>8?'<div class="note">ועוד '+(A.length-8)+'…</div>':'')+'<div class="note">אפשר להעתיק את זה ל-Claude, והוא יתקן.</div>';
