@@ -233,5 +233,5 @@
     new MutationObserver(()=>{ if(!wT) wT=setTimeout(()=>{ wT=0; try{ goalCard(); vchCard(); }catch(e){} },160); }).observe(hb,{childList:true,subtree:true}); })();
   setInterval(()=>{ try{ makeWeek(); }catch(e){} try{ refresh(); }catch(e){} try{ popCheck(); }catch(e){} },20000);
   setTimeout(()=>{ try{ gateBar(); }catch(e){} },2500);
-  window.TM_PZ={openPar,openPick,goals:goalsOf,docs:()=>PZ.docs,makeWeek,sisOn,turnOf,wsOf,START};
+  window.TM_PZ={used:id=>{ const d=PZ.docs[id]; return d&&d.st!=='used'?setDoc(Object.assign({},d,{st:'used',atU:Date.now()})):Promise.resolve(false); },openPar,openPick,goals:goalsOf,docs:()=>PZ.docs,makeWeek,sisOn,turnOf,wsOf,START};
 })();

@@ -635,7 +635,9 @@ html.tm-dark .al-c,body.tm-dark .al-c{color:#2E2450;}
     .observe(document.body,{childList:true,subtree:true});
   if(typeof window.showHub==='function'){ const _sh2=window.showHub; window.showHub=function(){ towerOff(); return _sh2.apply(this,arguments); }; }
 
-  window.TM_PLAY={openAlbum,albumOf,pbInfo,showChest,badge,combo:()=>Object.assign({},CB),openZoo,eggsOf,openShop,openShopPar,tower:()=>Object.assign({},TW)};
+  /* 📋 26.12.2026: מסך הסטטוס להורים (tm-status.js). gv = הפרס שאושר בחנות כבר ניתן */
+  const shopGiven=async id=>{ const r=SH.req[id]; if(!r||r.st!=='ok') return false; const nr=Object.assign({},r,{gv:Date.now()}); SH.req[id]=nr; shSave(); return shPut('shop/'+id,nr); };
+  window.TM_PLAY={shopReqs:()=>Object.values(SH.req),shopGiven,openAlbum,albumOf,pbInfo,showChest,badge,combo:()=>Object.assign({},CB),openZoo,eggsOf,openShop,openShopPar,tower:()=>Object.assign({},TW)};
 })();
 
 /* ================================================================

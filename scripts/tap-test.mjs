@@ -116,6 +116,8 @@ async function tapSel(page, sel) {
 async function home(page) {
   await page.evaluate(() => { try { localStorage.removeItem('rh_profile'); } catch (e) {} }).catch(() => {});
   await page.goto(BASE + 'index.html'); await page.waitForTimeout(1800);
+  // 26.12.2026: בטלפון הורים קודם מסך "השבוע של הבנות"
+  if (await page.locator('#wsGo:visible').count().catch(() => 0)) { await tapSel(page, '#wsGo'); await page.waitForTimeout(300); }
   // 13.12.2026: בטלפון הורים הפודיום רק פעם ביום — לוחצים רק אם הכפתור באמת מוצג
   if (await page.locator('#tmStGo:visible').count().catch(() => 0)) { await tapSel(page, '#tmStGo'); await page.waitForTimeout(500); }
 }
@@ -240,6 +242,20 @@ try {
     await page.waitForTimeout(1500);
     if (SHOTS) { await page.locator('#dHealth').scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400); await page.screenshot({ path: SHOTS + '/parent.png' }); }
     await monkey(page, 'parent', TAPS, null);
+  }
+
+  // 5ב. 📋 מסך הסטטוס להורים: נפתח ראשון, "מימשנו" בשתי לחיצות נשמר בענן, והכפתור נכנס לאפליקציה
+  await page.goto(BASE + 'index.html'); await page.waitForTimeout(1800);
+  if (!(await page.locator('#wsGo:visible').count())) errors.push('[status] מסך "השבוע של הבנות" לא נפתח בכניסת הורה');
+  else {
+    await page.evaluate(() => { const o = { kind: 'pz', id: 'aviv_test', pid: 'aviv', ws: TM_WK.ws(Date.now()), wk: 'test', grp: 'per', slots: [], st: 'ask', ch: { e: '☕', n: 'בוקר בבית קפה' }, at: Date.now() }; return DB.doc('prize/aviv_test').set(o); });
+    await page.waitForTimeout(3000);
+    if (SHOTS) await page.screenshot({ path: SHOTS + '/status.png' });
+    for (let i = 0; i < 2; i++) if (!(await tapSel(page, '[data-wdone="pz:aviv_test"]'))) errors.push('[status] הכפתור "מימשנו" לא הופיע');
+    const u = await page.evaluate(() => (window.__TM_DB.get('prize/aviv_test') || {}).st);
+    if (u !== 'used') errors.push('[status] "מימשנו" לא נשמר בענן');
+    await tapSel(page, '#wsGo');
+    if (await page.locator('#tmWkSt.show').count()) errors.push('[status] הכפתור לא נכנס לאפליקציה');
   }
 
   // 6. 🗃️ הקופסה השחורה תופסת תקלה

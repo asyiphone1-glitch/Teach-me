@@ -7887,7 +7887,7 @@ showHub=(function(prev){ return function(){
     try{ if(typeof playCorrectSound==='function') playCorrectSound(); }catch(e){}
   }
   function next(){ tidy(); if(open) return; if(!queue.length) queue=due(); const o=queue.shift(); if(o) show(o); }
-  function check(){ tidy(); if(open) return; queue=due(); next(); }
+  function check(){ const s7=document.getElementById('tmWkSt'); if(s7&&s7.classList.contains('show')) return;   /* 26.12: קודם הסטטוס להורים */ tidy(); if(open) return; queue=due(); next(); }
   window.tmReminders=check;
 
   /* בודקים: כשהאפליקציה נפתחת, כשחוזרים אליה, כשמחליפים ילדה, וכל חצי דקה */
@@ -8319,7 +8319,7 @@ window.TM_LOOK={
       return {pid,ms,n,days:days.size};
     }).sort((a,b)=>b.n-a.n||b.ms-a.ms));
   }
-  window.TM_WK={row:pid=>standings(weekStart(Date.now())).find(r=>r.pid===pid),st:standings,ws:weekStart};   /* st/ws — 24.11: שיא אישי ⬆️ */
+  window.TM_WK={row:pid=>standings(weekStart(Date.now())).find(r=>r.pid===pid),st:standings,ws:weekStart,all:eOf};   /* st/ws — 24.11: שיא אישי ⬆️ */
   /* 15.11.2026 (אושר): מי שלא ענתה על אף שאלה לא מקבלת מקום, מדליה, פרס או הכרזה בטקס */
   function gIdx(L){ let g=0; L.forEach(r=>{ if(r) r.gi=(r.pid&&r.pid!=='dad'&&(r.n||0)>0)?g++:null; }); return L; }
   /* 14.12.2026: בלי ₪ בתחרות (החלטת ההורה 13.12) — prizeOf תמיד 0, אז אין סכום בטבלה, בטקס, בסרט ובהקראה */
@@ -9264,7 +9264,7 @@ window.TM_LOOK={
      בכל טלפון במשפחה (הבנות וההורים), פעם אחת לשבוע לכל טלפון (tm_wv_seen_<שבוע>), עד מוצאי שבת.
      הזוכה = הכי הרבה שאלות מראשון עד שישי 11:00 (כמו התחרות). לא קופץ מעל חלון אחר (פרסים/טקס/סרטון). */
   const WV_H=12;
-  async function wvAuto(){
+  async function wvAuto(){ const s7=document.getElementById('tmWkSt'); if(s7&&s7.classList.contains('show')) return;
     try{
       if(document.hidden) return;
       const now=Date.now(), ws=weekStart(now), at=addDays(ws,5)+WV_H*36e5;
@@ -9277,7 +9277,7 @@ window.TM_LOOK={
         for(let i=0;i<20&&!DB;i++) await new Promise(r=>setTimeout(r,300));
         await pubPull(); await loadEveryone();
         const d=(PUB&&PUB.rows&&PUB.ws===ws)?PUB:{ws,rows:standings(ws,relAt(ws)).map(r=>({pid:r.pid,ms:r.ms,n:r.n}))};
-        if(document.getElementById('wvOv')||document.getElementById('pzOv')||(tk&&tk.classList.contains('show'))) return;
+        if(document.getElementById('wvOv')||document.getElementById('pzOv')||(s7&&s7.classList.contains('show'))||(tk&&tk.classList.contains('show'))) return;
         if(!winTop(d)){ localStorage.setItem(key,'0'); return; }
         if(winVid(d,true)) localStorage.setItem(key,'1');
       } finally { wvAuto.busy=0; }
@@ -12011,6 +12011,8 @@ html.tm-guard #gate .gate-box{visibility:visible !important;}
 #rpPin{display:none !important;}
 html.tm-locked .nv-par,html.tm-locked #parentBtn2,html.tm-locked #gateParent{display:none !important;}
 #tmStart{position:fixed;inset:0;z-index:57;background:var(--bg,var(--paper,#FBF4E7));overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding:calc(18px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));font-family:'Heebo',sans-serif;color:var(--ink,#3A2E22);}
+#tmWkSt{position:fixed;inset:0;z-index:59;background:var(--bg,#FBF4E7);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:none;font-family:'Heebo',sans-serif;color:var(--ink,#3A2E22);}
+#tmWkSt.show{display:block;}
 #tmStart.show{display:block;animation:fadeIn .3s ease;}
 #tmStart .st-in{max-width:520px;margin:0 auto;}
 #tmStart .st-app{text-align:center;font-weight:800;font-size:1.05rem;color:var(--muted,#6b5c48);margin:0 0 6px;letter-spacing:.5px;}
@@ -12093,6 +12095,12 @@ html.tm-locked .nv-par,html.tm-locked #parentBtn2,html.tm-locked #gateParent{dis
   }
   function startOrGate(){ if(podiumToday()) show(); else enter(); }
   startOrGate();
+  /* 📋 26.12.2026 (ביקש ההורה): בטלפון הורים קודם "השבוע של הבנות" (tm-status.js), ורק אחריו מסך הפתיחה.
+     לא כשנכנסים מהתראה שמובילה למסך מסוים (?go=). אם הקובץ לא נטען — המסך יורד לבד. */
+  const ws7=document.createElement('div'); ws7.id='tmWkSt'; ws7.setAttribute('role','dialog'); ws7.setAttribute('aria-label','השבוע של הבנות');
+  document.body.appendChild(ws7);
+  if(!lock()&&!old&&!/[?&]go=/.test(location.search)){ window.TM_ST_BOOT=1; ws7.classList.add('show');
+    addEventListener('load',()=>{ if(window.TM_ST_BOOT){ window.TM_ST_BOOT=0; ws7.classList.remove('show'); } }); }
 
   /* 15.11.2026: טלפון של אבא/אמא (לא נעול) — כשחוזרים לאפליקציה תמיד מתחילים במסך הבית, לא אצל הילדה האחרונה.
      באייפון האפליקציה רק "ממשיכה" מהרקע, ולכן מחזירים למסך הבית אחרי דקה ברקע (קפיצה קצרה לוואטסאפ לא מפריעה). */
@@ -12119,9 +12127,10 @@ html.tm-locked .nv-par,html.tm-locked #parentBtn2,html.tm-locked #gateParent{dis
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){ away=Date.now(); return; }
     const pick=picking&&Date.now()-picking<10*60*1000;
-    if(away&&!pick&&Date.now()-away>=2000) goHome(); away=0;
+    const aw=away?Date.now()-away:0;
+    if(aw&&!pick&&aw>=2000){ goHome(); if(aw>=60000&&window.TM_STATUS) TM_STATUS.open(); } away=0;
   });
-  addEventListener('pageshow',e=>{ if(e.persisted) goHome(); });
+  addEventListener('pageshow',e=>{ if(e.persisted){ goHome(); if(window.TM_STATUS) TM_STATUS.open(); } });
   /* 22.11.2026: גיבוי לאייפון — גם pagehide נחשב יציאה */
   addEventListener('pagehide',()=>{ if(!away) away=Date.now(); });
 })();
@@ -13540,7 +13549,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612261900';
+  const TM_BUILD='202612261945';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -18410,6 +18419,7 @@ html:has(#tmSj.show),html:has(#tmSj.show) body{overflow:hidden;}
 <script src="tm-2512.js"></script>
 <script src="tm-2512b.js"></script>
 <script src="tm-hist.js"></script>
+<script src="tm-status.js"></script>
 <script>
 /* 🃏 13.12.2026 (ישיבת צוות, #2): התראת ההכתבה פותחת את הכתובת עם ?go=fc — נכנסים לכרטיסיות של הילדה (רק בטלפון נעול שלה) */
 (function(){
