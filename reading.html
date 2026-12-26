@@ -238,12 +238,106 @@ body.kd-on .trail{padding:6px 12px 4px;}
 /* בטאבלט, ליד השאלות: רק החלק שעליו שואלים. נכנס כולו לדף אחד = בלי כפתורי דפדוף */
 .pane-nav.one{display:none;}
 .qbox .txt{font-size:1.2rem;line-height:1.65;} .qbox .txt p{margin:0 0 .25em;line-height:inherit;}
+/* ==================== 📱 מצב טלפון / 📖 מצב טאבלט (26.12.2026 ערב, ביקש ההורה: "העיצוב שיהיה שונה בין כל אחד") ====================
+   body.ph = טלפון: בהיר, כחול-ים, טור אחד, הכפתור תמיד בתחתית מתחת לאגודל, חלונית מלמטה.
+   body.tab = טאבלט: ספר פתוח על שולחן כהה, שני עמודים, שמות התחנות למעלה, חלונית באמצע.
+   כל מסך חדש חייב להיראות טוב בשניהם. */
+.modes{display:flex;gap:8px;}
+.modes button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1rem;color:var(--soft);padding:0 10px;text-align:center;}
+.modes button.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);}
+.trail em{display:none;}
+.hd.home{display:none;}
+.eps .ep{min-height:72px;}
+
+/* ---------- 📱 טלפון ---------- */
+.ph{--paper:#EDF6F9;--line:#D3E4EA;--acc:#12708A;--acc-soft:#D9EFF5;background:var(--paper);}
+.ph.phbig .app{max-width:500px;}
+.ph .trail i{background:#D3E4EA;} .ph .trail i.done{background:#7FC0CE;} .ph .trail i.now{background:var(--acc);}
+.ph .steps b{background:#D3E4EA;} .ph .steps b.on{background:var(--acc);}
+.ph .card{border:0;border-radius:22px;box-shadow:0 2px 10px rgba(18,80,100,.08);}
+.ph .go,.ph .vbtn.pr,.ph .kbar .kn:not(.ok){box-shadow:none;}
+.ph .go{border-radius:18px;min-height:56px;}
+.ph .scroll>.go{position:sticky;bottom:0;z-index:2;}
+.ph .scroll>.go[disabled]{opacity:1;background:#A9C6CF;}
+.ph .cover{margin:4px 0 0;padding:16px 14px 18px;border-radius:24px;color:#fff;background:linear-gradient(170deg,#3FA9C4,#12708A 75%);}
+.ph .cover .big{font-size:3rem;} .ph .cover h1{font-size:1.5rem;} .ph .cover .mut{color:#EAF8FC;margin:0;}
+.ph .ep{border:0;border-radius:20px;box-shadow:0 2px 10px rgba(18,80,100,.08);}
+.ph .kw{grid-template-columns:1fr;}
+.ph .kwc{min-height:64px;border:0;border-radius:18px;flex-direction:row;justify-content:space-between;padding:12px 16px;box-shadow:0 2px 10px rgba(18,80,100,.08);}
+.ph .kwc.open{flex-direction:column;align-items:stretch;background:var(--acc-soft);}
+.ph .opts .chip{border-radius:18px;padding:13px 14px;min-height:54px;}
+.ph.kd-on{background:#FFFDF8;}
+.ph .kd .leaf{background:transparent;box-shadow:none;border-radius:0;padding:14px 8px 6px;}
+.ph .kd .bk-top{border-bottom:1px solid #EFE7D6;padding-bottom:6px;}
+.ph .split .pane .leaf{border-radius:20px;}
+.ph .qbox{background:#fff;border:0;border-radius:20px;padding:0 0 10px;box-shadow:0 2px 10px rgba(18,80,100,.08);overflow:hidden;}
+.ph .qbox small{background:var(--acc-soft);color:var(--acc);padding:7px 14px;font-size:.88rem;margin:0 0 8px;} .ph .qbox .txt{padding:0 14px;}
+
+/* ---------- 📖 טאבלט ---------- */
+.tab{--desk:#17424B;--pg:#FFFCF5;background:var(--desk);}
+.tab .hd{display:flex;align-items:center;gap:14px;padding:10px 18px 8px;}
+.tab .hd.home{display:none;}
+.tab .stn{padding:0;} .tab .stn span{display:none;} .tab .stn .mnu{height:44px;}
+.tab .trail{flex:1;order:2;padding:0;gap:6px;}
+.tab .trail i{height:34px;border-radius:12px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;font-style:normal;}
+.tab .trail i.done{background:#3C7A80;} .tab .trail i.now{background:#F6C445;}
+.tab .trail em{display:block;font-style:normal;font-weight:700;font-size:.86rem;color:#CFE3E5;white-space:nowrap;} .tab .trail i.now em{color:#3A2E00;}
+.tab.kd-on .hd{padding:10px 18px 0;} .tab.kd-on .trail{padding:0;} .tab.kd-on .trail i{height:6px;border-radius:4px;} .tab.kd-on .trail em{display:none;}
+.tab #main{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));}
+/* מסכים רגילים = דף אחד גדול על השולחן */
+.tab #main>.scroll{background:var(--pg);border-radius:18px;padding:22px 32px;box-shadow:0 10px 30px rgba(0,0,0,.28);margin-top:4px;}
+.tab #main>.scroll>*{max-width:900px;}
+.tab #main>.scroll>.go{max-width:420px;margin-top:20px;}
+.tab .scroll .card{border:0;background:transparent;padding:0;}
+.tab h2{font-size:1.4rem;} .tab .scroll p{font-size:1.1rem;} .tab .mut{font-size:1rem;}
+.tab .opts .chip{border-radius:12px;font-size:1.08rem;padding:13px 16px;min-height:56px;}
+.tab .kw{grid-template-columns:1fr 1fr;gap:14px;} .tab .kwc{min-height:150px;border-radius:12px;} .tab .kwc b{font-size:1.7rem;} .tab .kwc .d{font-size:1.05rem;} .tab .kwc .e{font-size:.96rem;}
+.tab .xr span,.tab .build span,.tab .pieces button{font-size:2.2rem;} .tab .pieces button{min-width:90px;min-height:68px;}
+/* מסך הפרקים: כריכה מצד אחד, פרקים מצד שני */
+.tab .homeS{margin-top:14px !important;}
+.tab .homeS .cover{color:#fff;border-radius:8px 18px 18px 8px;padding:34px 24px;background:linear-gradient(90deg,rgba(0,0,0,.28),transparent 7%),linear-gradient(165deg,#46A8B5,#1E6B7A 80%);box-shadow:0 8px 20px rgba(0,0,0,.22);display:flex;flex-direction:column;justify-content:center;}
+.tab .homeS .cover .big{font-size:5.4rem;} .tab .homeS .cover h1{font-size:2.3rem;font-family:'Frank Ruhl Libre',serif;} .tab .homeS .cover .mut{color:#E9F6F7;}
+.tab .eps{gap:12px;} .tab .ep{border-radius:12px;min-height:84px;padding:14px 18px;font-size:1.12rem;}
+.tab .homeS .modes{margin-top:16px;}
+.wide .homeS{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:1fr auto;column-gap:32px;}
+.wide .homeS>*{max-width:none !important;margin-left:0 !important;margin-right:0 !important;width:100%;}
+.wide .homeS .cover{grid-row:1 / 3;} .wide .homeS .eps{justify-content:center;margin-top:0;}
+.wide .kw{grid-template-columns:repeat(4,1fr);} .wide .kwc{min-height:230px;}
+.wide .curS .opts,.wide .ownS .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.wide .endS .two2{display:grid;grid-template-columns:1fr 1fr;gap:32px;}
+/* הקריאה: ספר פתוח עם שדרה באמצע */
+.tab .kd .bk-top .pg{color:#D7E9EB;font-size:1rem;} .tab .kd .bk-top .sq,.tab .kd .bk-top .spd,.tab .kd .bk-top .mnu{height:44px;} .tab .kd .bk-top .sq{width:44px;}
+.tab .kd .leaf{border-radius:10px;box-shadow:0 0 0 1px #E6DBC2,5px 4px 0 -1px #EFE6D0,-5px 4px 0 -1px #EFE6D0,0 14px 34px rgba(0,0,0,.35);margin:0 6px;}
+.wide .kd .leaf{background:linear-gradient(90deg,transparent 45%,rgba(90,65,20,.05) 48%,rgba(90,65,20,.20) 50%,rgba(90,65,20,.05) 52%,transparent 55%),var(--pg);}
+.wide .kd .txt{column-gap:84px;column-rule:0;}
+.tab .kbar{max-width:640px;width:100%;margin:14px auto 0;} .tab .kbar .kn{box-shadow:none;background:#F6C445;border-color:#F6C445;color:#3A2E00;} .tab .kbar .kn.ok{background:#4DB47B;border-color:#4DB47B;color:#08301A;box-shadow:none;}
+.tab #gateBox>.coach,.tab #gateBox>.go,.tab #gateBox>.ghost{max-width:760px;width:100% !important;margin-left:auto;margin-right:auto;display:flex;justify-content:center;} .tab #gateBox>.coach{justify-content:flex-start;}
+/* השאלות: אותו ספר. עמוד אחד = הסיפור, עמוד שני = השאלה */
+.tab .split .pane .leaf{box-shadow:none;background:transparent;border-radius:0;}
+.tab .split .tview,.tab .split .qview{background:var(--pg);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);}
+.tab .split .qview .work{padding:18px 26px 16px;}
+.tab .pane-nav{padding:6px 16px 12px;}
+.wide .split{gap:0;}
+.wide .split .tview{border-radius:14px 0 0 14px;background:linear-gradient(270deg,rgba(90,65,20,.20),rgba(90,65,20,.05) 3%,transparent 9%),#FBF4E3;}
+.wide .split .qview{border-radius:0 14px 14px 0;background:linear-gradient(90deg,rgba(90,65,20,.20),rgba(90,65,20,.05) 3%,transparent 9%),var(--pg);}
+/* חלונית באמצע המסך */
+.tab #sheet{left:50%;right:auto;top:50%;bottom:auto;width:min(620px,88vw);max-height:84%;border-radius:22px;padding:22px 26px;transform:translate(-50%,-46%);opacity:0;visibility:hidden;transition:transform .2s ease,opacity .2s,visibility .2s;}
+.tab #sheet.on{transform:translate(-50%,-50%);opacity:1;visibility:visible;} .tab #sheet .grab{display:none;} .tab #sheet .x{width:44px;height:44px;} .tab #sheet h3{font-size:1.25rem;padding-left:52px;}
+.tab #veil{background:rgba(0,0,0,.42);}
+#sheet:not(.on){box-shadow:none;}
+.ep{font-size:1.08rem;} .ep small{font-size:.86rem;}
+.tab.kd-on .hd{padding-bottom:10px;} .tab .kd .bk-top{padding-bottom:10px;}
+.tab:not(.wide) .trail em{font-size:.76rem;} .tab:not(.wide) .trail i{flex:1 1 auto;padding:0 6px;}
+.tab.kd-on:not(.wide) .trail i{flex:1;padding:0;}
+@media (max-width:740px){ .tab .trail i:not(.now){flex:1;padding:0;} .tab .trail i:not(.now) em{display:none;} }
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="trail" id="trail"></div>
-  <div class="stn" id="stn"></div>
+  <div class="hd" id="hd">
+    <div class="trail" id="trail"></div>
+    <div class="stn" id="stn"></div>
+  </div>
   <div id="main"></div>
 </div>
 <div id="veil"></div>
@@ -706,7 +800,7 @@ function load(){ try{ const o=JSON.parse(localStorage.getItem(LSK)||'null'); if(
 function save(push){ try{ localStorage.setItem(LSK,JSON.stringify(S)); }catch(e){} if(push) send({tm:'readSave',d:S}); }
 S=load(); S.scr='home';
 setTimeout(()=>{ let tm=null, was='';
-  const again=()=>{ const o=TAB, k=innerWidth+'x'+innerHeight; layout(); if(k===was||(!TAB&&!o)) return; was=k;
+  const again=()=>{ const o=TAB, k=innerWidth+'x'+innerHeight; layout(); if(k===was||(!TAB&&!o)) return; was=k; if(TAB!==o&&S.scr==='home'){ render(); return; }
     if(S.scr==='read'){ const l=$('leaf'); if(l&&l.dataset.stuck!=='1'){ stopSay(); $('main').innerHTML=''; read($('main')); } } else if(curTP&&$('tpLeaf')) curTP.redraw(); };
   was=innerWidth+'x'+innerHeight;
   addEventListener('resize',()=>{ clearTimeout(tm); tm=setTimeout(again,180); });
@@ -778,7 +872,11 @@ function fitText(leaf,key,min){
 }
 /* 📱 טאבלט (26.12.2026): TAB = מסך גדול, WIDE = מאוזן. כמה עמודים מהסיפור נכנסים יחד למסך — נמדד לפי הגודל האמיתי */
 let TAB=false, WIDE=false, curTP=null; const UN={};
-function layout(){ const w=innerWidth,h=innerHeight; TAB=w>=700&&h>=400; WIDE=TAB&&w>h; document.body.classList.toggle('tab',TAB); document.body.classList.toggle('wide',WIDE); }
+/* מצב טלפון / מצב טאבלט: נבחר לבד לפי גודל המסך. במסך גדול אפשר גם לבחור ידנית (rd_mode, נשמר במכשיר) */
+let BIG=false; const rdMode=()=>{ try{ return localStorage.getItem('rd_mode')||''; }catch(e){ return ''; } };
+function layout(){ const w=innerWidth,h=innerHeight,c=document.body.classList; BIG=w>=600&&h>=400; TAB=BIG&&rdMode()!=='ph'; WIDE=TAB&&w>h; c.toggle('tab',TAB); c.toggle('wide',WIDE); c.toggle('ph',!TAB); c.toggle('phbig',BIG&&!TAB); }
+function modesHTML(){ return BIG?'<div class="modes"><button type="button" data-md="ph" class="'+(TAB?'':'on')+'">📱 מצב טלפון</button><button type="button" data-md="tab" class="'+(TAB?'on':'')+'">📖 מצב טאבלט</button></div>':''; }
+function bindModes(root){ root.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{ if((b.dataset.md==='tab')===TAB) return; try{ localStorage.setItem('rd_mode',b.dataset.md); }catch(e){} FIT.kd=1.5; FIT.pane=1.45; stopSay(); unsheet(); render(); }); }
 function parts(list,n){ /* חלוקה רציפה ל-n חלקים, הכי מאוזנת לפי אורך */
   if(n===1) return [list];
   const len=l=>l.reduce((a,p)=>a+PAGES[p].p.join(' ').length+40,0); let best=null, bv=1e9;
@@ -802,7 +900,8 @@ function unitsOf(key,leaf,build,f0,fmin){
 function pagesHTML(list){ return '<div class="txt">'+list.map(p=>pageHTML(p).replace(/^<div class="txt">|<\/div>$/g,'')).join('')+'</div>'; }
 function sentencesOf(root){ return [...root.querySelectorAll('.s')].map(el=>({el,text:SENT[el.dataset.s]})); }
 function trail(n){
-  $('trail').innerHTML=STN.map((x,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"></i>').join('');
+  $('trail').innerHTML=STN.map((x,i)=>'<i class="'+(i<n?'done':i===n?'now':'')+'"><em>'+x+'</em></i>').join('');
+  $('hd').classList.toggle('home',n<0);
   $('stn').innerHTML=n>=0?MNU+'<span>תחנה '+(n+1)+' מתוך 6 · '+STN[n]+'</span>':'';
   bindMenu($('stn'));
 }
@@ -816,7 +915,8 @@ function openMenu(fromHome){
     (fromHome&&!fin?'<button type="button" class="main" id="mnGo">▶️ להמשיך מאיפה שעצרתי</button>':'')+
     '<button type="button" id="mnRead">📖 לקרוא מההתחלה<small>'+(fin?'עמוד ראשון, ואחרי הקריאה השאלות':'עמוד ראשון. התשובות שלך נשמרות')+'</small></button>'+
     '<button type="button" id="mnAll">🔄 להתחיל את כל הפרק מחדש<small>'+(fin?'מהחימום':'מהחימום. התשובות בפרק הזה יימחקו')+'</small></button>'+
-    (fromHome?'':'<button type="button" id="mnHome">📚 לכל הפרקים</button>')+'</div>');
+    (fromHome?'':'<button type="button" id="mnHome">📚 לכל הפרקים</button>'+modesHTML())+'</div>');
+  bindModes($('sheetIn'));
   if($('mnGo')) $('mnGo').onclick=()=>go(S.last);
   if($('mnHome')) $('mnHome').onclick=()=>go('home');
   $('mnRead').onclick=()=>{ if(fin) restart(); S.page=0; go('read'); };
@@ -872,14 +972,15 @@ function home(m){
   const st=u=>{ const o=UNIT===u?S:stOf(u); return {fin:o.done>0,open:o.done>0||o.runs>0,started:!(o.done>0)&&!!o.last}; };
   const s1=st('hb1'), s2=st('hb2'), s3=st('hb3'), s4=st('hb4'), open2=Date.now()>=OPEN2;
   const epB=(u,n,t,x)=>'<button type="button" class="ep'+(x.fin?' done':'')+'" id="ep'+n+'"><span class="n">'+(x.fin?'✓':n)+'</span><div><b>פרק '+n+': '+t+'</b><small>'+(x.fin?'קראת! אפשר לקרוא שוב':x.started?'להמשיך מאיפה שעצרת':'כ־30 דקות · 6 תחנות')+'</small></div><span>←</span></button>';
-  m.innerHTML='<div class="scroll"><div class="cover"><div class="big">🐢🌊</div><h1>הדרך הביתה</h1>'+
+  m.innerHTML='<div class="scroll homeS"><div class="cover"><div class="big">🐢🌊</div><h1>הדרך הביתה</h1>'+
     '<p class="mut">סיפור בהמשכים. הסיפור בדיוני — אבל כל מה שתגלי על צבי ים אמיתי.</p></div>'+
     '<div class="eps">'+
       epB('hb1',1,META1.title,s1)+
       (open2?epB('hb2',2,'המצפן הסודי',s2):'<div class="ep lock"><span class="n">2</span><div><b>פרק 2: המצפן הסודי</b><small>🔒 נפתח ב-17.12 ב-14:00</small></div></div>')+
       /* 24.12.2026: פרק 3 נפתח אחרי שסיימה את פרק 2, ופרק 4 אחרי פרק 3 */
       [['hb3',3,'כולן בנות?',s2.open||s3.open||s3.started],['hb4',4,'אחד מאלף',s3.open||s4.open||s4.started]].map(x=>x[3]?epB(x[0],x[1],x[2],x[1]===3?s3:s4):'<div class="ep lock"><span class="n">'+x[1]+'</span><div><b>פרק '+x[1]+': '+x[2]+'</b><small>🔒 נפתח כשמסיימים את פרק '+(x[1]-1)+'</small></div></div>').join('')+
-    '</div></div>';
+    '</div>'+modesHTML()+'</div>';
+  bindModes(m);
   const openU=u=>{
     if(UNIT!==u){ useUnit(u); S=load(); }
     if(S.done>0||(S.last&&S.last!=='curious')) openMenu(true); else go('curious');
@@ -893,7 +994,7 @@ function home(m){
 /* --- תחנה 1א: שאלת סקרנות --- */
 function curious(m){
   trail(0);
-  m.innerHTML='<div class="scroll"><div class="card"><h2>🤔 רגע לפני שמתחילים</h2>'+
+  m.innerHTML='<div class="scroll curS"><div class="card"><h2>🤔 רגע לפני שמתחילים</h2>'+
     META.cuP+
     '<div class="opts">'+CURIOUS.map((c,i)=>'<button type="button" class="chip'+(S.guess===i?' on':'')+'" data-i="'+i+'">'+esc(c)+'</button>').join('')+'</div>'+
     '<div id="cuFb"></div></div><button type="button" class="go" id="cuGo" '+(S.guess==null?'disabled':'')+'>יאללה, למילים ←</button></div>';
@@ -1176,6 +1277,7 @@ function quest(m){
   function finish(ok){
     if(st.first==null){ st.first=(ok&&st.tries<=1)?1:0; } st.ok=ok?1:0; save(true);
     $('fb').insertAdjacentHTML('beforeend','<button type="button" class="go" id="nx">'+(qi<3?'לשאלה הבאה ←':'כמעט סיימנו ←')+'</button>');
+    $('nx').scrollIntoView({block:'nearest',behavior:'smooth'});
     $('nx').onclick=()=>{ unmark(); go(qi<3?'quest:'+(qi+1):'own'); };
   }
   function mc(){
@@ -1212,7 +1314,7 @@ function quest(m){
 /* --- תחנה 5ב: מה הכי מסקרן אותך? (בחירה, אין תשובה לא נכונה) --- */
 function own(m){
   trail(4);
-  m.innerHTML='<div class="scroll"><div class="card"><h2>❓ מה הכי מסקרן אותך?</h2><p>מה הכי היית רוצה לגלות בפרקים הבאים? אין פה תשובה לא נכונה.</p>'+
+  m.innerHTML='<div class="scroll ownS"><div class="card"><h2>❓ מה הכי מסקרן אותך?</h2><p>מה הכי היית רוצה לגלות בפרקים הבאים? אין פה תשובה לא נכונה.</p>'+
     '<div class="opts">'+OWN.map((o,i)=>'<button type="button" class="chip'+(S.own===o?' on':'')+'" data-i="'+i+'">'+esc(o)+'</button>').join('')+'</div></div>'+
     '<button type="button" class="go" id="nx" '+(OWN.indexOf(S.own)<0?'disabled':'')+'>לתחנה האחרונה ←</button></div>';
   m.querySelectorAll('.opts .chip').forEach(b=>b.onclick=()=>{ S.own=OWN[+b.dataset.i]; save(); m.querySelectorAll('.opts .chip').forEach(x=>x.classList.toggle('on',x===b)); $('nx').disabled=false; });
@@ -1223,12 +1325,12 @@ function own(m){
 function end(m){
   trail(5);
   const first=[0,1,2,3].filter(i=>S.q[i]&&S.q[i].first===1).length;
-  m.innerHTML='<div class="scroll"><h2>📜 הסיכום שלך</h2>'+
+  m.innerHTML='<div class="scroll endS"><h2>📜 הסיכום שלך</h2>'+
     '<div class="ends">'+S.sums.filter(Boolean).map(esc).join(' ')+'</div>'+
     '<p class="mut" style="margin-top:6px">שלושת המשפטים שמצאת בדרך = סיכום של כל הפרק.</p>'+
-    '<div class="card"><h3>💭 מה הכי הפתיע אותך בפרק?</h3><div class="opts" id="sp">'+SURP.map((c,i)=>'<button type="button" class="chip'+(S.resp===c?' on':'')+'" data-i="'+i+'">'+esc(c)+'</button>').join('')+'</div></div>'+
+    '<div class="two2"><div class="card"><h3>💭 מה הכי הפתיע אותך בפרק?</h3><div class="opts" id="sp">'+SURP.map((c,i)=>'<button type="button" class="chip'+(S.resp===c?' on':'')+'" data-i="'+i+'">'+esc(c)+'</button>').join('')+'</div></div>'+
     '<div class="card"><h3>🎯 עד כמה היית בטוחה בתשובות שלך?</h3><div class="chips" id="cf">'+['😬 בכלל לא','🤏 קצת','🙂 די בטוחה','💪 מאוד'].map((c,i)=>'<button type="button" class="chip'+(S.conf===i?' on':'')+'" data-i="'+i+'">'+c+'</button>').join('')+'</div>'+
-    '<h3 style="margin-top:10px">🧰 מה עזר לך היום? (אפשר כמה)</h3><div class="chips" id="tl">'+['🎧 ההקראה','🔬 רנטגן מילים','⏸ שער העצירה','🎯 מה העיקר','🟩 הרמזים'].map(c=>'<button type="button" class="chip'+(S.tools.indexOf(c)>=0?' on':'')+'" data-t="'+esc(c)+'">'+c+'</button>').join('')+'</div></div>'+
+    '<h3 style="margin-top:10px">🧰 מה עזר לך היום? (אפשר כמה)</h3><div class="chips" id="tl">'+['🎧 ההקראה','🔬 רנטגן מילים','⏸ שער העצירה','🎯 מה העיקר','🟩 הרמזים'].map(c=>'<button type="button" class="chip'+(S.tools.indexOf(c)>=0?' on':'')+'" data-t="'+esc(c)+'">'+c+'</button>').join('')+'</div></div></div>'+
     '<div id="fb"></div><button type="button" class="go" id="fin">סיימתי את פרק '+META.n+' 🎉</button></div>';
   m.querySelectorAll('#sp .chip').forEach(b=>b.onclick=()=>{ S.resp=SURP[+b.dataset.i]; save(); m.querySelectorAll('#sp .chip').forEach(x=>x.classList.toggle('on',x===b)); });
   m.querySelectorAll('#cf .chip').forEach(b=>b.onclick=()=>{ S.conf=+b.dataset.i; save(); m.querySelectorAll('#cf .chip').forEach(x=>x.classList.toggle('on',x===b)); });
