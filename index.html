@@ -7377,26 +7377,27 @@ if(!lsGet('rh_seed_aviv_sci_1222')){ if(!DATES['up-aviv-sci1']){ DATES['up-aviv-
   if(!('up-aviv-sci1' in cur)) await dateSet('up-aviv-sci1','2026-12-24');
   lsSet('rh_seed_aviv_sci_cloud','1');
 }catch(e){} })();
-/* ↩️ 23.12.2026 (ביקש ההורה): המבחן נדחה ל-24.12 — הבחינה חוזרת לפעילות.
+/* ↩️ 27.12.2026 (ביקש ההורה): הבחינה חוזרת מהארכיון לתרגול נוסף. עדיין אין תאריך חדש, אז התאריך הישן (24.12) נמחק —
+   תאריך שעבר מחזיר אותה לארכיון. את התאריך ההורה קובע במסך הבנות ("📅 חסר תאריך").
    לא setArch(id,0): זה גובר לתמיד, והבחינה לא הייתה עוברת לארכיון אחרי המבחן. לכן מוחקים את הסימונים. */
 (function(){ try{
-  const EX='up-aviv-sci1', NEW='2026-12-24', F='rh_back_aviv_sci_1224';
+  const EX='up-aviv-sci1', OLD='2026-12-24', F='rh_back_aviv_sci_1227';
   if(lsGet(F)) return;
-  if(DATES[EX]!==NEW){ DATES[EX]=NEW; dSetLocal(DATES); }
-  if(Date.now()>Date.parse('2026-12-24T14:00:00+02:00')){ lsSet(F,'1'); return; }
   (async function(){ try{
     for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
     if(!(typeof DB!=='undefined'&&DB)) return;
-    const m=DB.doc('meta/backAvivSci'), ms=await m.get();
+    const m=DB.doc('meta/backAvivSci2'), ms=await m.get();
     if(!ms.exists){ /* הטלפון הראשון מנקה בענן — פעם אחת לכולם */
       const ar=DB.doc('meta/archived'), as=await ar.get(), arch=Object.assign({},(as.exists&&(as.data()||{}).arch)||{});
       if(EX in arch){ delete arch[EX]; await ar.set({arch,up:Date.now()}); }
       const er=DB.doc('meta/ended'), es=await er.get(), ended=Object.assign({},(es.exists&&(es.data()||{}).ended)||{});
       if(ended[EX]){ ended[EX]=0; await er.set({ended,up:Date.now()}); }
-      if(await dateSet(EX,NEW)!=='ok') return;
+      const ds=await DB.doc('meta/examDates').get(), cd=((ds.exists&&(ds.data()||{}).dates)||{})[EX];
+      if(!cd||cd<=OLD){ if(await dateSet(EX,'')!=='ok') return; } /* תאריך חדש שההורה כבר קבע — לא נוגעים */
       await m.set({up:Date.now()});
     }
     const a=archGet(); if(EX in a){ delete a[EX]; lsSet('rh_archived',JSON.stringify(a)); }
+    if(DATES[EX]&&DATES[EX]<=OLD){ delete DATES[EX]; dSetLocal(DATES); }
     lsSet(F,'1');
     await datesPull();
     try{ renderGate(); }catch(e){}
@@ -13616,7 +13617,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612262345';
+  const TM_BUILD='202612272015';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
