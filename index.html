@@ -7310,6 +7310,17 @@ if(!lsGet('rh_seed_aviv_dict_1224')){ if(!DATES['dict-aviv-20261223']){ DATES['d
   if(!('dict-aviv-20261223' in cur)) await dateSet('dict-aviv-20261223','2026-12-24');
   lsSet('rh_seed_aviv_dict_cloud_1224','1');
 }catch(e){} })();
+/* אנגלית של אביב — Unit 2: מבדק + הכתבה, יום חמישי 31.12.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
+if(!lsGet('rh_seed_aviv_eng2_1231')){ let ch=0; ['up-aviv-eng2','dict-aviv-20261229'].forEach(k=>{ if(!DATES[k]){ DATES[k]='2026-12-31'; ch=1; } }); if(ch) dSetLocal(DATES); lsSet('rh_seed_aviv_eng2_1231','1'); }
+(async function(){ try{
+  if(lsGet('rh_seed_aviv_eng2_cloud_1231')) return;
+  for(let i=0;i<60&&!(typeof DB!=='undefined'&&DB);i++) await new Promise(r=>setTimeout(r,500));
+  if(!(typeof DB!=='undefined'&&DB)) return;
+  const s=await DB.doc('meta/examDates').get(); const cur=(s.exists&&(s.data()||{}).dates)||{};
+  if(!('up-aviv-eng2' in cur)) await dateSet('up-aviv-eng2','2026-12-31');
+  if(!('dict-aviv-20261229' in cur)) await dateSet('dict-aviv-20261229','2026-12-31');
+  lsSet('rh_seed_aviv_eng2_cloud_1231','1');
+}catch(e){} })();
 /* הכתבה באנגלית של רוני והילי — יום רביעי 16.12.2026 (במכשיר, וגם בענן — בשביל התזכורות) */
 if(!lsGet('rh_seed_rh_dict_1216')){ let ch=0; ['dict-roni-20261211','dict-hili-20261211'].forEach(k=>{ if(!DATES[k]){ DATES[k]='2026-12-16'; ch=1; } }); if(ch) dSetLocal(DATES); lsSet('rh_seed_rh_dict_1216','1'); }
 (async function(){ try{
@@ -12853,14 +12864,14 @@ button:not(:disabled):active{filter:brightness(.93);}
 <script>
 /* 📝 רשימות הכתבה מובנות שנוספו בצ׳אט (id חדש = הכתבה פעילה מחדש, גם אם הקודמת סומנה אפורה) */
 window.TM_DICT_BUILTIN={
-  aviv:{id:'dict-aviv-20261223',at:Date.parse('2026-12-23T19:25:00+02:00'),n:10},  /* הכתבה 24.12 */
+  aviv:{id:'dict-aviv-20261229',at:Date.parse('2026-12-29T19:45:00+02:00'),n:75},  /* Vocabulary Unit 2 — 75 מילים, הכתבה ומבדק 31.12 */
   roni:{id:'dict-roni-20261211',at:Date.parse('2026-12-11T11:00:00+02:00'),n:86},  /* Unit 2: 86 מילים — הכתבה 16.12 */
   hili:{id:'dict-hili-20261211',at:Date.parse('2026-12-11T11:00:00+02:00'),n:86},  /* Unit 2: 86 מילים — הכתבה 16.12 */
   ziv:{id:'dict-ziv-20261124',at:Date.parse('2026-11-24T20:45:00+02:00'),n:17}  /* Vocabulary — 17 מילים */
 };
 </script>
 <!-- 📚 חומר הלימוד: קובץ לכל ילדה (24.12.2026). ה-v מתעדכן ב-scripts/mat-ver.mjs, והקובץ יורד רק כשהוא השתנה -->
-<script src="mat/aviv.js?v=48b0efb2ee"></script>
+<script src="mat/aviv.js?v=19e1bd4d04"></script>
 <script src="mat/roni.js?v=0f11581a57"></script>
 <script src="mat/hili.js?v=4b9ef11c86"></script>
 <script src="mat/ziv.js?v=3c92f23f1b"></script>
@@ -13617,7 +13628,7 @@ window.TM_DICT_BUILTIN={
    ▶ להמשיך מאיפה שעצרתי · 🔄 יש עדכון · 🌙 מצב ערב · ⚑ נראה לי שיש פה טעות
    ================================================================ */
 (function(){
-  const TM_BUILD='202612272015';
+  const TM_BUILD='202612291945';
   window.TM_BUILD=TM_BUILD;
   const $=id=>document.getElementById(id);
   const lg=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
@@ -15836,6 +15847,15 @@ body[data-profile="dad"] #hbMoreBtn,body[data-profile="dad"] #hbMore,body[data-p
     C('Got Talent','🎤',['Got Talent','Simon','Cowell','audition','judges','contestant','contestants'],1),
     C('Yael Danon','🎶',['Yael','Fix You','Coldplay','Instagram'],1)
   ];
+  /* 🔤 אנגלית של אביב — Unit 2 (29.12.2026) */
+  ICONS['up-aviv-eng2']=[
+    C('have / has','🔑',['have','has'],1),
+    C('s / es','🚌',['buses','classes','sandwiches','lunches','boxes','dishes','tomatoes'],1),
+    C('ies','👶',['babies','families','hobbies','parties','cities','countries'],1),
+    C('men · women · children','🐭',['men','women','children','feet','mice'],1),
+    C("o'clock · half past","🕰️",["o'clock",'half past','quarter past','quarter to','What time'],1),
+    C('ספורט','🏅',['medal','Olympic Games','table tennis','race','player','winner','prize','club'],1)
+  ];
   /* 📖 נביא של רוני — יהושע פרק ו׳ (12.12.2026) */
   ICONS['up-roni-navi1']=[
     C('יריחו סגורה ומסוגרת','🔒',['סוגרת','מסוגרת','סגורה','נתתי בידך']),
@@ -16926,6 +16946,12 @@ body:not(.tmT) #hubBox.tm-morn-on > :not(#tmMorn):not(.hub-nav),body.tmT[data-tt
         {k:'story',t:'1953 ו-1962',s:'🪜 1953 — ווטסון וקריק מפרסמים את הסליל הכפול (בעזרת המחקר של רוזלינד פרנקלין).\n🏅 1962 — נובל לווטסון, קריק ווילקינס. פרנקלין כבר נפטרה.'},
         {k:'story',t:'מוטציה עוברת לילדים?',s:'✏️ מוטציה = טעות כתיב ב-DNA (החלפה, השמטה, הוספה).\n👶 עוברת רק אם היא בתאי הרבייה. בתא עור — לא.\n🩸 חרמשית: A→T בגן להמוגלובין, כרומוזום 11.'},
         {k:'story',t:'3 הקרינות + רדון',s:'☢️ רנטגן · רדיואקטיבית · UV מהשמש.\n☀️ האוזון בולע את רוב ה-UV.\n🏠 רדון: גז בלי צבע, ריח וטעם, במרתפים — לאוורר!'}
+      ]},
+    { m:ex=>ex.id==='up-aviv-eng2',
+      items:[
+        {k:'story',t:'אחד או כמה?',s:'🐶 אחד (he / she / it) ← has: The dog has a ball.\n👥 כמה (they) ← have: The boys have trucks.\n👤 גם I / you / we ← have.'},
+        {k:'story',t:'שורקת בסוף ← es',s:'🐍 s, ss, sh, ch, x בסוף ← es: buses, classes, dishes, lunches, boxes.\n👶 y בסוף ← ies: babies, families.\n🧒 בלי s בכלל: men, women, children, feet, mice.'},
+        {k:'story',t:'past = עבר · to = אל',s:'🕒 11:15 = a quarter past eleven (ורבע).\n🕣 08:30 = half past eight (וחצי).\n🕞 03:45 = a quarter to four (רבע לארבע — השעה הבאה!).'}
       ]},
     { m:ex=>ex.id==='up-roni-eng2'||ex.id==='up-hili-eng2',
       items:[
